@@ -14,5 +14,39 @@ Sellers don't know the real market price when posting a listing, so they price a
 ## Team
 5 people: ML and lead, backend and DB, frontend, designer, pitcher.
 
-## Run locally
-_Coming soon_
+## Локальный запуск
+
+Из корня проекта выполните `docker compose up --build`. Откройте [ленту](http://localhost:5173) или [Swagger UI](http://localhost:8000/docs). В Compose используются PostgreSQL и медианный оценщик. Для остановки выполните `docker compose down`. Данные сохраняются в томе `pgdata`.
+
+Для проверки создайте объявление «Смартфоны → Apple → Б/у» за 20 000 сом. Блок оценки обновится после паузы в 500 мс. После публикации в ленте появится метка «Ниже рынка».
+
+**Демо использует 72 синтетических примера.** Цены не отражают рынок Бишкека. Авторизации нет, любой клиент API может удалять объявления. Запускайте прототип локально.
+
+### Без Docker
+
+В активном виртуальном окружении Python 3.12 из корня проекта выполните
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+cd backend
+python -m pytest -q
+python -m uvicorn app.main:app --reload
+```
+
+Во втором терминале из корня проекта с Node.js 24 выполните
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+По умолчанию процесс хранит объявления в памяти и возвращает фиксированную оценку 10 000 сом. Для сохранения данных между перезапусками задайте `DATABASE_URL` в формате `postgresql+psycopg://user:password@host/dbname`. Для медианы задайте `ESTIMATOR=baseline` перед запуском сервера. В PowerShell используйте `$env:ESTIMATOR = "baseline"`.
+
+## Документация команды
+
+- [Архитектура и границы модулей](docs/architecture.md)
+- [Контракт HTTP API](docs/api.md)
+- [Данные и обучение LightGBM](ml/README.md)
+
+Для проверки сборки выполните `npm run build` в `frontend/`. Тесты PostgreSQL и LightGBM запускаются при наличии отдельной тестовой БД в `TEST_DATABASE_URL` и локального артефакта соответственно. В GitHub Actions эти условия настраиваются автоматически.
