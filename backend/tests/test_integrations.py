@@ -1,0 +1,42 @@
+import os
+import pytest
+from fastapi.testclient import TestClient
+from app.config import Settings
+from app.main import create_app
+
+
+@pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"), reason="Requires isolated PostgreSQL database"
+)
+def test_postgres_persistence():
+    config = Settings(database_url=os.environ["TEST_DATABASE_URL"])
+    with TestClient(create_app(config)) as c:
+        response = c.post(
+            "/api/listings",
+            json=dict(
+                category="Смартфоны",
+                brand="Apple",
+                condition="new",
+                title="Телефон",
+                price=10000,
+            ),
+        )
+        assert response.status_code == 201
+        row = response.json()
+    with TestClient(create_app(config)) as c:
+        assert row in c.get("/api/listings", params={"q": "телефон"}).json()
+        assert c.delete("/api/listings/" + row["id"]).status_code == 204
+
+
+@pytest.mark.skipif(
+    not (Settings.ml_dir / "artifacts/model.joblib").exists(),
+    reason="Run ml/train.py first",
+)
+def test_model():
+    with TestClient(create_app(Settings(estimator="lgbm"))) as c:
+        response = c.post(
+            "/api/estimate",
+            json=dict(category="Ноутбуки", brand="Lenovo", condition="used"),
+        )
+        assert response.status_code == 200
+        assert response.json()["market_price"] > 0
