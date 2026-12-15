@@ -9,25 +9,26 @@ from sklearn.preprocessing import OneHotEncoder
 
 
 def train(root: Path):
-    df = pd.read_csv(root / "data/demo.csv")
+    df = pd.read_csv(
+        root / "data/demo.csv", dtype={"storage_gb": str}, keep_default_na=False
+    )
     df["brand"] = df.brand.str.casefold()
     model = make_pipeline(
         OneHotEncoder(handle_unknown="ignore", sparse_output=False),
         LGBMRegressor(
-            n_estimators=80,
+            n_estimators=220,
             min_child_samples=2,
             random_state=42,
             n_jobs=1,
             verbosity=-1,
         ),
     )
-    model.fit(df[["category", "brand", "condition"]].to_numpy(), df.price)
-    stats = {
-        key: (len(g), int((g.price.quantile(0.75) - g.price.quantile(0.25)) / 2))
-        for key, g in df.groupby("category")
-    }
+    model.fit(
+        df[["category", "brand", "model", "storage_gb", "condition"]].to_numpy(),
+        df.price,
+    )
     (root / "artifacts").mkdir(exist_ok=True)
-    joblib.dump({"model": model, "stats": stats}, root / "artifacts/model.joblib")
+    joblib.dump({"model": model}, root / "artifacts/model.joblib")
 
 
 if __name__ == "__main__":

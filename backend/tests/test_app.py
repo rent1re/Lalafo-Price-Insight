@@ -39,7 +39,9 @@ def test_use_case():
 
 @pytest.mark.parametrize("sql", [False, True])
 def test_api(sql, tmp_path):
-    settings = Settings(database_url=f"sqlite:///{tmp_path/'test.db'}" if sql else "")
+    settings = Settings(
+        estimator="stub", database_url=f"sqlite:///{tmp_path/'test.db'}" if sql else ""
+    )
     with TestClient(create_app(settings)) as c:
         assert data["category"] in c.get("/api/categories").json()
         assert (
@@ -64,7 +66,7 @@ def test_api(sql, tmp_path):
 
 def test_baseline():
     with TestClient(create_app(Settings(estimator="baseline"))) as c:
-        for brand, count in [("APPLE", 12), ("Other", 24)]:
+        for brand, count in [("APPLE", 150), ("Other", 225)]:
             estimate = c.post(
                 "/api/estimate",
                 json=dict(category="Смартфоны", brand=brand, condition="new"),

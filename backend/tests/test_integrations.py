@@ -40,3 +40,14 @@ def test_model():
         )
         assert response.status_code == 200
         assert response.json()["market_price"] > 0
+        prices = []
+        for title in ("iPhone 15 Pro Max", "iPhone 17 Pro Max"):
+            estimate = c.post(
+                "/api/estimate",
+                json=dict(
+                    category="Смартфоны", brand="Apple", condition="used", title=title
+                ),
+            )
+            assert estimate.status_code == 200
+            prices.append(estimate.json()["market_price"])
+        assert prices[0] < prices[1]

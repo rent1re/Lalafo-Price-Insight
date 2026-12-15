@@ -1,73 +1,1321 @@
-category,brand,condition,price
-Смартфоны,Apple,new,50000
-Смартфоны,Apple,like_new,45000
-Смартфоны,Apple,used,35000
-Смартфоны,Apple,broken,15000
-Смартфоны,Apple,new,50100
-Смартфоны,Apple,like_new,45100
-Смартфоны,Apple,used,35100
-Смартфоны,Apple,broken,15100
-Смартфоны,Apple,new,50200
-Смартфоны,Apple,like_new,45200
-Смартфоны,Apple,used,35200
-Смартфоны,Apple,broken,15200
-Смартфоны,Samsung,new,28000
-Смартфоны,Samsung,like_new,25200
-Смартфоны,Samsung,used,19600
-Смартфоны,Samsung,broken,8400
-Смартфоны,Samsung,new,28100
-Смартфоны,Samsung,like_new,25300
-Смартфоны,Samsung,used,19700
-Смартфоны,Samsung,broken,8500
-Смартфоны,Samsung,new,28200
-Смартфоны,Samsung,like_new,25400
-Смартфоны,Samsung,used,19800
-Смартфоны,Samsung,broken,8600
-Ноутбуки,Lenovo,new,38000
-Ноутбуки,Lenovo,like_new,34200
-Ноутбуки,Lenovo,used,26600
-Ноутбуки,Lenovo,broken,11400
-Ноутбуки,Lenovo,new,38100
-Ноутбуки,Lenovo,like_new,34300
-Ноутбуки,Lenovo,used,26700
-Ноутбуки,Lenovo,broken,11500
-Ноутбуки,Lenovo,new,38200
-Ноутбуки,Lenovo,like_new,34400
-Ноутбуки,Lenovo,used,26800
-Ноутбуки,Lenovo,broken,11600
-Ноутбуки,Asus,new,42000
-Ноутбуки,Asus,like_new,37800
-Ноутбуки,Asus,used,29399.999999999996
-Ноутбуки,Asus,broken,12600
-Ноутбуки,Asus,new,42100
-Ноутбуки,Asus,like_new,37900
-Ноутбуки,Asus,used,29499.999999999996
-Ноутбуки,Asus,broken,12700
-Ноутбуки,Asus,new,42200
-Ноутбуки,Asus,like_new,38000
-Ноутбуки,Asus,used,29599.999999999996
-Ноутбуки,Asus,broken,12800
-Наушники,Sony,new,8000
-Наушники,Sony,like_new,7200
-Наушники,Sony,used,5600
-Наушники,Sony,broken,2400
-Наушники,Sony,new,8100
-Наушники,Sony,like_new,7300
-Наушники,Sony,used,5700
-Наушники,Sony,broken,2500
-Наушники,Sony,new,8200
-Наушники,Sony,like_new,7400
-Наушники,Sony,used,5800
-Наушники,Sony,broken,2600
-Наушники,JBL,new,5000
-Наушники,JBL,like_new,4500
-Наушники,JBL,used,3500
-Наушники,JBL,broken,1500
-Наушники,JBL,new,5100
-Наушники,JBL,like_new,4600
-Наушники,JBL,used,3600
-Наушники,JBL,broken,1600
-Наушники,JBL,new,5200
-Наушники,JBL,like_new,4700
-Наушники,JBL,used,3700
-Наушники,JBL,broken,1700
+category,brand,model,storage_gb,condition,title,description,price
+Смартфоны,Apple,iPhone 17 Pro Max,256,used,iPhone 17 Pro Max 256 ГБ,Заметные потёртости,82800
+Смартфоны,Apple,iPhone 17 Pro Max,256,used,iPhone 17 Pro Max 256 ГБ,Без коробки,86400
+Смартфоны,Apple,iPhone 17 Pro Max,256,used,iPhone 17 Pro Max 256 ГБ,Всё работает,90000
+Смартфоны,Apple,iPhone 17 Pro Max,256,used,iPhone 17 Pro Max 256 ГБ,С коробкой,93600
+Смартфоны,Apple,iPhone 17 Pro Max,256,used,iPhone 17 Pro Max 256 ГБ,Полный комплект,97200
+Смартфоны,Apple,iPhone 17 Pro Max,256,new,iPhone 17 Pro Max 256 ГБ,Без гарантии,103500
+Смартфоны,Apple,iPhone 17 Pro Max,256,new,iPhone 17 Pro Max 256 ГБ,Заводская упаковка,108000
+Смартфоны,Apple,iPhone 17 Pro Max,256,new,iPhone 17 Pro Max 256 ГБ,Не распакован,112500
+Смартфоны,Apple,iPhone 17 Pro Max,256,new,iPhone 17 Pro Max 256 ГБ,Есть чек,117000
+Смартфоны,Apple,iPhone 17 Pro Max,256,new,iPhone 17 Pro Max 256 ГБ,С гарантией магазина,121500
+Смартфоны,Apple,iPhone 17 Pro Max,256,like_new,iPhone 17 Pro Max 256 ГБ,Без упаковки,92740
+Смартфоны,Apple,iPhone 17 Pro Max,256,like_new,iPhone 17 Pro Max 256 ГБ,Без следов износа,96770
+Смартфоны,Apple,iPhone 17 Pro Max,256,like_new,iPhone 17 Pro Max 256 ГБ,Пользовались неделю,100800
+Смартфоны,Apple,iPhone 17 Pro Max,256,like_new,iPhone 17 Pro Max 256 ГБ,Есть чек,104830
+Смартфоны,Apple,iPhone 17 Pro Max,256,like_new,iPhone 17 Pro Max 256 ГБ,На гарантии,108860
+Смартфоны,Apple,iPhone 17 Pro Max,256,broken,iPhone 17 Pro Max 256 ГБ,На запчасти,24840
+Смартфоны,Apple,iPhone 17 Pro Max,256,broken,iPhone 17 Pro Max 256 ГБ,После попадания воды,25920
+Смартфоны,Apple,iPhone 17 Pro Max,256,broken,iPhone 17 Pro Max 256 ГБ,Не включается,27000
+Смартфоны,Apple,iPhone 17 Pro Max,256,broken,iPhone 17 Pro Max 256 ГБ,Не заряжается,28080
+Смартфоны,Apple,iPhone 17 Pro Max,256,broken,iPhone 17 Pro Max 256 ГБ,Требуется замена аккумулятора,29160
+Смартфоны,Apple,iPhone 17 Pro Max,512,used,iPhone 17 Pro Max 512 ГБ,Заметные потёртости,92920
+Смартфоны,Apple,iPhone 17 Pro Max,512,used,iPhone 17 Pro Max 512 ГБ,Без коробки,96960
+Смартфоны,Apple,iPhone 17 Pro Max,512,used,iPhone 17 Pro Max 512 ГБ,Всё работает,101000
+Смартфоны,Apple,iPhone 17 Pro Max,512,used,iPhone 17 Pro Max 512 ГБ,С коробкой,105040
+Смартфоны,Apple,iPhone 17 Pro Max,512,used,iPhone 17 Pro Max 512 ГБ,Полный комплект,109080
+Смартфоны,Apple,iPhone 17 Pro Max,512,new,iPhone 17 Pro Max 512 ГБ,Без гарантии,116150
+Смартфоны,Apple,iPhone 17 Pro Max,512,new,iPhone 17 Pro Max 512 ГБ,Заводская упаковка,121200
+Смартфоны,Apple,iPhone 17 Pro Max,512,new,iPhone 17 Pro Max 512 ГБ,Не распакован,126250
+Смартфоны,Apple,iPhone 17 Pro Max,512,new,iPhone 17 Pro Max 512 ГБ,Есть чек,131300
+Смартфоны,Apple,iPhone 17 Pro Max,512,new,iPhone 17 Pro Max 512 ГБ,С гарантией магазина,136350
+Смартфоны,Apple,iPhone 17 Pro Max,512,like_new,iPhone 17 Pro Max 512 ГБ,Без упаковки,104070
+Смартфоны,Apple,iPhone 17 Pro Max,512,like_new,iPhone 17 Pro Max 512 ГБ,Без следов износа,108600
+Смартфоны,Apple,iPhone 17 Pro Max,512,like_new,iPhone 17 Pro Max 512 ГБ,Пользовались неделю,113120
+Смартфоны,Apple,iPhone 17 Pro Max,512,like_new,iPhone 17 Pro Max 512 ГБ,Есть чек,117640
+Смартфоны,Apple,iPhone 17 Pro Max,512,like_new,iPhone 17 Pro Max 512 ГБ,На гарантии,122170
+Смартфоны,Apple,iPhone 17 Pro Max,512,broken,iPhone 17 Pro Max 512 ГБ,На запчасти,27880
+Смартфоны,Apple,iPhone 17 Pro Max,512,broken,iPhone 17 Pro Max 512 ГБ,После попадания воды,29090
+Смартфоны,Apple,iPhone 17 Pro Max,512,broken,iPhone 17 Pro Max 512 ГБ,Не включается,30300
+Смартфоны,Apple,iPhone 17 Pro Max,512,broken,iPhone 17 Pro Max 512 ГБ,Не заряжается,31510
+Смартфоны,Apple,iPhone 17 Pro Max,512,broken,iPhone 17 Pro Max 512 ГБ,Требуется замена аккумулятора,32720
+Смартфоны,Apple,iPhone 17 Pro Max,1024,used,iPhone 17 Pro Max 1024 ГБ,Заметные потёртости,105800
+Смартфоны,Apple,iPhone 17 Pro Max,1024,used,iPhone 17 Pro Max 1024 ГБ,Без коробки,110400
+Смартфоны,Apple,iPhone 17 Pro Max,1024,used,iPhone 17 Pro Max 1024 ГБ,Всё работает,115000
+Смартфоны,Apple,iPhone 17 Pro Max,1024,used,iPhone 17 Pro Max 1024 ГБ,С коробкой,119600
+Смартфоны,Apple,iPhone 17 Pro Max,1024,used,iPhone 17 Pro Max 1024 ГБ,Полный комплект,124200
+Смартфоны,Apple,iPhone 17 Pro Max,1024,new,iPhone 17 Pro Max 1024 ГБ,Без гарантии,132250
+Смартфоны,Apple,iPhone 17 Pro Max,1024,new,iPhone 17 Pro Max 1024 ГБ,Заводская упаковка,138000
+Смартфоны,Apple,iPhone 17 Pro Max,1024,new,iPhone 17 Pro Max 1024 ГБ,Не распакован,143750
+Смартфоны,Apple,iPhone 17 Pro Max,1024,new,iPhone 17 Pro Max 1024 ГБ,Есть чек,149500
+Смартфоны,Apple,iPhone 17 Pro Max,1024,new,iPhone 17 Pro Max 1024 ГБ,С гарантией магазина,155250
+Смартфоны,Apple,iPhone 17 Pro Max,1024,like_new,iPhone 17 Pro Max 1024 ГБ,Без упаковки,118500
+Смартфоны,Apple,iPhone 17 Pro Max,1024,like_new,iPhone 17 Pro Max 1024 ГБ,Без следов износа,123650
+Смартфоны,Apple,iPhone 17 Pro Max,1024,like_new,iPhone 17 Pro Max 1024 ГБ,Пользовались неделю,128800
+Смартфоны,Apple,iPhone 17 Pro Max,1024,like_new,iPhone 17 Pro Max 1024 ГБ,Есть чек,133950
+Смартфоны,Apple,iPhone 17 Pro Max,1024,like_new,iPhone 17 Pro Max 1024 ГБ,На гарантии,139100
+Смартфоны,Apple,iPhone 17 Pro Max,1024,broken,iPhone 17 Pro Max 1024 ГБ,На запчасти,31740
+Смартфоны,Apple,iPhone 17 Pro Max,1024,broken,iPhone 17 Pro Max 1024 ГБ,После попадания воды,33120
+Смартфоны,Apple,iPhone 17 Pro Max,1024,broken,iPhone 17 Pro Max 1024 ГБ,Не включается,34500
+Смартфоны,Apple,iPhone 17 Pro Max,1024,broken,iPhone 17 Pro Max 1024 ГБ,Не заряжается,35880
+Смартфоны,Apple,iPhone 17 Pro Max,1024,broken,iPhone 17 Pro Max 1024 ГБ,Требуется замена аккумулятора,37260
+Смартфоны,Apple,iPhone 17 Pro,256,used,iPhone 17 Pro 256 ГБ,Заметные потёртости,74520
+Смартфоны,Apple,iPhone 17 Pro,256,used,iPhone 17 Pro 256 ГБ,Без коробки,77760
+Смартфоны,Apple,iPhone 17 Pro,256,used,iPhone 17 Pro 256 ГБ,Всё работает,81000
+Смартфоны,Apple,iPhone 17 Pro,256,used,iPhone 17 Pro 256 ГБ,С коробкой,84240
+Смартфоны,Apple,iPhone 17 Pro,256,used,iPhone 17 Pro 256 ГБ,Полный комплект,87480
+Смартфоны,Apple,iPhone 17 Pro,256,new,iPhone 17 Pro 256 ГБ,Без гарантии,93150
+Смартфоны,Apple,iPhone 17 Pro,256,new,iPhone 17 Pro 256 ГБ,Заводская упаковка,97200
+Смартфоны,Apple,iPhone 17 Pro,256,new,iPhone 17 Pro 256 ГБ,Не распакован,101250
+Смартфоны,Apple,iPhone 17 Pro,256,new,iPhone 17 Pro 256 ГБ,Есть чек,105300
+Смартфоны,Apple,iPhone 17 Pro,256,new,iPhone 17 Pro 256 ГБ,С гарантией магазина,109350
+Смартфоны,Apple,iPhone 17 Pro,256,like_new,iPhone 17 Pro 256 ГБ,Без упаковки,83460
+Смартфоны,Apple,iPhone 17 Pro,256,like_new,iPhone 17 Pro 256 ГБ,Без следов износа,87090
+Смартфоны,Apple,iPhone 17 Pro,256,like_new,iPhone 17 Pro 256 ГБ,Пользовались неделю,90720
+Смартфоны,Apple,iPhone 17 Pro,256,like_new,iPhone 17 Pro 256 ГБ,Есть чек,94350
+Смартфоны,Apple,iPhone 17 Pro,256,like_new,iPhone 17 Pro 256 ГБ,На гарантии,97980
+Смартфоны,Apple,iPhone 17 Pro,256,broken,iPhone 17 Pro 256 ГБ,На запчасти,22360
+Смартфоны,Apple,iPhone 17 Pro,256,broken,iPhone 17 Pro 256 ГБ,После попадания воды,23330
+Смартфоны,Apple,iPhone 17 Pro,256,broken,iPhone 17 Pro 256 ГБ,Не включается,24300
+Смартфоны,Apple,iPhone 17 Pro,256,broken,iPhone 17 Pro 256 ГБ,Не заряжается,25270
+Смартфоны,Apple,iPhone 17 Pro,256,broken,iPhone 17 Pro 256 ГБ,Требуется замена аккумулятора,26240
+Смартфоны,Apple,iPhone 17 Pro,512,used,iPhone 17 Pro 512 ГБ,Заметные потёртости,83720
+Смартфоны,Apple,iPhone 17 Pro,512,used,iPhone 17 Pro 512 ГБ,Без коробки,87360
+Смартфоны,Apple,iPhone 17 Pro,512,used,iPhone 17 Pro 512 ГБ,Всё работает,91000
+Смартфоны,Apple,iPhone 17 Pro,512,used,iPhone 17 Pro 512 ГБ,С коробкой,94640
+Смартфоны,Apple,iPhone 17 Pro,512,used,iPhone 17 Pro 512 ГБ,Полный комплект,98280
+Смартфоны,Apple,iPhone 17 Pro,512,new,iPhone 17 Pro 512 ГБ,Без гарантии,104650
+Смартфоны,Apple,iPhone 17 Pro,512,new,iPhone 17 Pro 512 ГБ,Заводская упаковка,109200
+Смартфоны,Apple,iPhone 17 Pro,512,new,iPhone 17 Pro 512 ГБ,Не распакован,113750
+Смартфоны,Apple,iPhone 17 Pro,512,new,iPhone 17 Pro 512 ГБ,Есть чек,118300
+Смартфоны,Apple,iPhone 17 Pro,512,new,iPhone 17 Pro 512 ГБ,С гарантией магазина,122850
+Смартфоны,Apple,iPhone 17 Pro,512,like_new,iPhone 17 Pro 512 ГБ,Без упаковки,93770
+Смартфоны,Apple,iPhone 17 Pro,512,like_new,iPhone 17 Pro 512 ГБ,Без следов износа,97840
+Смартфоны,Apple,iPhone 17 Pro,512,like_new,iPhone 17 Pro 512 ГБ,Пользовались неделю,101920
+Смартфоны,Apple,iPhone 17 Pro,512,like_new,iPhone 17 Pro 512 ГБ,Есть чек,106000
+Смартфоны,Apple,iPhone 17 Pro,512,like_new,iPhone 17 Pro 512 ГБ,На гарантии,110070
+Смартфоны,Apple,iPhone 17 Pro,512,broken,iPhone 17 Pro 512 ГБ,На запчасти,25120
+Смартфоны,Apple,iPhone 17 Pro,512,broken,iPhone 17 Pro 512 ГБ,После попадания воды,26210
+Смартфоны,Apple,iPhone 17 Pro,512,broken,iPhone 17 Pro 512 ГБ,Не включается,27300
+Смартфоны,Apple,iPhone 17 Pro,512,broken,iPhone 17 Pro 512 ГБ,Не заряжается,28390
+Смартфоны,Apple,iPhone 17 Pro,512,broken,iPhone 17 Pro 512 ГБ,Требуется замена аккумулятора,29480
+Смартфоны,Apple,iPhone 17,256,used,iPhone 17 256 ГБ,Заметные потёртости,61640
+Смартфоны,Apple,iPhone 17,256,used,iPhone 17 256 ГБ,Без коробки,64320
+Смартфоны,Apple,iPhone 17,256,used,iPhone 17 256 ГБ,Всё работает,67000
+Смартфоны,Apple,iPhone 17,256,used,iPhone 17 256 ГБ,С коробкой,69680
+Смартфоны,Apple,iPhone 17,256,used,iPhone 17 256 ГБ,Полный комплект,72360
+Смартфоны,Apple,iPhone 17,256,new,iPhone 17 256 ГБ,Без гарантии,77050
+Смартфоны,Apple,iPhone 17,256,new,iPhone 17 256 ГБ,Заводская упаковка,80400
+Смартфоны,Apple,iPhone 17,256,new,iPhone 17 256 ГБ,Не распакован,83750
+Смартфоны,Apple,iPhone 17,256,new,iPhone 17 256 ГБ,Есть чек,87100
+Смартфоны,Apple,iPhone 17,256,new,iPhone 17 256 ГБ,С гарантией магазина,90450
+Смартфоны,Apple,iPhone 17,256,like_new,iPhone 17 256 ГБ,Без упаковки,69040
+Смартфоны,Apple,iPhone 17,256,like_new,iPhone 17 256 ГБ,Без следов износа,72040
+Смартфоны,Apple,iPhone 17,256,like_new,iPhone 17 256 ГБ,Пользовались неделю,75040
+Смартфоны,Apple,iPhone 17,256,like_new,iPhone 17 256 ГБ,Есть чек,78040
+Смартфоны,Apple,iPhone 17,256,like_new,iPhone 17 256 ГБ,На гарантии,81040
+Смартфоны,Apple,iPhone 17,256,broken,iPhone 17 256 ГБ,На запчасти,18490
+Смартфоны,Apple,iPhone 17,256,broken,iPhone 17 256 ГБ,После попадания воды,19300
+Смартфоны,Apple,iPhone 17,256,broken,iPhone 17 256 ГБ,Не включается,20100
+Смартфоны,Apple,iPhone 17,256,broken,iPhone 17 256 ГБ,Не заряжается,20900
+Смартфоны,Apple,iPhone 17,256,broken,iPhone 17 256 ГБ,Требуется замена аккумулятора,21710
+Смартфоны,Apple,iPhone 16 Pro Max,256,used,iPhone 16 Pro Max 256 ГБ,Заметные потёртости,69000
+Смартфоны,Apple,iPhone 16 Pro Max,256,used,iPhone 16 Pro Max 256 ГБ,Без коробки,72000
+Смартфоны,Apple,iPhone 16 Pro Max,256,used,iPhone 16 Pro Max 256 ГБ,Всё работает,75000
+Смартфоны,Apple,iPhone 16 Pro Max,256,used,iPhone 16 Pro Max 256 ГБ,С коробкой,78000
+Смартфоны,Apple,iPhone 16 Pro Max,256,used,iPhone 16 Pro Max 256 ГБ,Полный комплект,81000
+Смартфоны,Apple,iPhone 16 Pro Max,256,new,iPhone 16 Pro Max 256 ГБ,Без гарантии,86250
+Смартфоны,Apple,iPhone 16 Pro Max,256,new,iPhone 16 Pro Max 256 ГБ,Заводская упаковка,90000
+Смартфоны,Apple,iPhone 16 Pro Max,256,new,iPhone 16 Pro Max 256 ГБ,Не распакован,93750
+Смартфоны,Apple,iPhone 16 Pro Max,256,new,iPhone 16 Pro Max 256 ГБ,Есть чек,97500
+Смартфоны,Apple,iPhone 16 Pro Max,256,new,iPhone 16 Pro Max 256 ГБ,С гарантией магазина,101250
+Смартфоны,Apple,iPhone 16 Pro Max,256,like_new,iPhone 16 Pro Max 256 ГБ,Без упаковки,77280
+Смартфоны,Apple,iPhone 16 Pro Max,256,like_new,iPhone 16 Pro Max 256 ГБ,Без следов износа,80640
+Смартфоны,Apple,iPhone 16 Pro Max,256,like_new,iPhone 16 Pro Max 256 ГБ,Пользовались неделю,84000
+Смартфоны,Apple,iPhone 16 Pro Max,256,like_new,iPhone 16 Pro Max 256 ГБ,Есть чек,87360
+Смартфоны,Apple,iPhone 16 Pro Max,256,like_new,iPhone 16 Pro Max 256 ГБ,На гарантии,90720
+Смартфоны,Apple,iPhone 16 Pro Max,256,broken,iPhone 16 Pro Max 256 ГБ,На запчасти,20700
+Смартфоны,Apple,iPhone 16 Pro Max,256,broken,iPhone 16 Pro Max 256 ГБ,После попадания воды,21600
+Смартфоны,Apple,iPhone 16 Pro Max,256,broken,iPhone 16 Pro Max 256 ГБ,Не включается,22500
+Смартфоны,Apple,iPhone 16 Pro Max,256,broken,iPhone 16 Pro Max 256 ГБ,Не заряжается,23400
+Смартфоны,Apple,iPhone 16 Pro Max,256,broken,iPhone 16 Pro Max 256 ГБ,Требуется замена аккумулятора,24300
+Смартфоны,Apple,iPhone 16 Pro Max,512,used,iPhone 16 Pro Max 512 ГБ,Заметные потёртости,76360
+Смартфоны,Apple,iPhone 16 Pro Max,512,used,iPhone 16 Pro Max 512 ГБ,Без коробки,79680
+Смартфоны,Apple,iPhone 16 Pro Max,512,used,iPhone 16 Pro Max 512 ГБ,Всё работает,83000
+Смартфоны,Apple,iPhone 16 Pro Max,512,used,iPhone 16 Pro Max 512 ГБ,С коробкой,86320
+Смартфоны,Apple,iPhone 16 Pro Max,512,used,iPhone 16 Pro Max 512 ГБ,Полный комплект,89640
+Смартфоны,Apple,iPhone 16 Pro Max,512,new,iPhone 16 Pro Max 512 ГБ,Без гарантии,95450
+Смартфоны,Apple,iPhone 16 Pro Max,512,new,iPhone 16 Pro Max 512 ГБ,Заводская упаковка,99600
+Смартфоны,Apple,iPhone 16 Pro Max,512,new,iPhone 16 Pro Max 512 ГБ,Не распакован,103750
+Смартфоны,Apple,iPhone 16 Pro Max,512,new,iPhone 16 Pro Max 512 ГБ,Есть чек,107900
+Смартфоны,Apple,iPhone 16 Pro Max,512,new,iPhone 16 Pro Max 512 ГБ,С гарантией магазина,112050
+Смартфоны,Apple,iPhone 16 Pro Max,512,like_new,iPhone 16 Pro Max 512 ГБ,Без упаковки,85520
+Смартфоны,Apple,iPhone 16 Pro Max,512,like_new,iPhone 16 Pro Max 512 ГБ,Без следов износа,89240
+Смартфоны,Apple,iPhone 16 Pro Max,512,like_new,iPhone 16 Pro Max 512 ГБ,Пользовались неделю,92960
+Смартфоны,Apple,iPhone 16 Pro Max,512,like_new,iPhone 16 Pro Max 512 ГБ,Есть чек,96680
+Смартфоны,Apple,iPhone 16 Pro Max,512,like_new,iPhone 16 Pro Max 512 ГБ,На гарантии,100400
+Смартфоны,Apple,iPhone 16 Pro Max,512,broken,iPhone 16 Pro Max 512 ГБ,На запчасти,22910
+Смартфоны,Apple,iPhone 16 Pro Max,512,broken,iPhone 16 Pro Max 512 ГБ,После попадания воды,23900
+Смартфоны,Apple,iPhone 16 Pro Max,512,broken,iPhone 16 Pro Max 512 ГБ,Не включается,24900
+Смартфоны,Apple,iPhone 16 Pro Max,512,broken,iPhone 16 Pro Max 512 ГБ,Не заряжается,25900
+Смартфоны,Apple,iPhone 16 Pro Max,512,broken,iPhone 16 Pro Max 512 ГБ,Требуется замена аккумулятора,26890
+Смартфоны,Apple,iPhone 16 Pro,128,used,iPhone 16 Pro 128 ГБ,Заметные потёртости,57960
+Смартфоны,Apple,iPhone 16 Pro,128,used,iPhone 16 Pro 128 ГБ,Без коробки,60480
+Смартфоны,Apple,iPhone 16 Pro,128,used,iPhone 16 Pro 128 ГБ,Всё работает,63000
+Смартфоны,Apple,iPhone 16 Pro,128,used,iPhone 16 Pro 128 ГБ,С коробкой,65520
+Смартфоны,Apple,iPhone 16 Pro,128,used,iPhone 16 Pro 128 ГБ,Полный комплект,68040
+Смартфоны,Apple,iPhone 16 Pro,128,new,iPhone 16 Pro 128 ГБ,Без гарантии,72450
+Смартфоны,Apple,iPhone 16 Pro,128,new,iPhone 16 Pro 128 ГБ,Заводская упаковка,75600
+Смартфоны,Apple,iPhone 16 Pro,128,new,iPhone 16 Pro 128 ГБ,Не распакован,78750
+Смартфоны,Apple,iPhone 16 Pro,128,new,iPhone 16 Pro 128 ГБ,Есть чек,81900
+Смартфоны,Apple,iPhone 16 Pro,128,new,iPhone 16 Pro 128 ГБ,С гарантией магазина,85050
+Смартфоны,Apple,iPhone 16 Pro,128,like_new,iPhone 16 Pro 128 ГБ,Без упаковки,64920
+Смартфоны,Apple,iPhone 16 Pro,128,like_new,iPhone 16 Pro 128 ГБ,Без следов износа,67740
+Смартфоны,Apple,iPhone 16 Pro,128,like_new,iPhone 16 Pro 128 ГБ,Пользовались неделю,70560
+Смартфоны,Apple,iPhone 16 Pro,128,like_new,iPhone 16 Pro 128 ГБ,Есть чек,73380
+Смартфоны,Apple,iPhone 16 Pro,128,like_new,iPhone 16 Pro 128 ГБ,На гарантии,76200
+Смартфоны,Apple,iPhone 16 Pro,128,broken,iPhone 16 Pro 128 ГБ,На запчасти,17390
+Смартфоны,Apple,iPhone 16 Pro,128,broken,iPhone 16 Pro 128 ГБ,После попадания воды,18140
+Смартфоны,Apple,iPhone 16 Pro,128,broken,iPhone 16 Pro 128 ГБ,Не включается,18900
+Смартфоны,Apple,iPhone 16 Pro,128,broken,iPhone 16 Pro 128 ГБ,Не заряжается,19660
+Смартфоны,Apple,iPhone 16 Pro,128,broken,iPhone 16 Pro 128 ГБ,Требуется замена аккумулятора,20410
+Смартфоны,Apple,iPhone 16 Pro,256,used,iPhone 16 Pro 256 ГБ,Заметные потёртости,63480
+Смартфоны,Apple,iPhone 16 Pro,256,used,iPhone 16 Pro 256 ГБ,Без коробки,66240
+Смартфоны,Apple,iPhone 16 Pro,256,used,iPhone 16 Pro 256 ГБ,Всё работает,69000
+Смартфоны,Apple,iPhone 16 Pro,256,used,iPhone 16 Pro 256 ГБ,С коробкой,71760
+Смартфоны,Apple,iPhone 16 Pro,256,used,iPhone 16 Pro 256 ГБ,Полный комплект,74520
+Смартфоны,Apple,iPhone 16 Pro,256,new,iPhone 16 Pro 256 ГБ,Без гарантии,79350
+Смартфоны,Apple,iPhone 16 Pro,256,new,iPhone 16 Pro 256 ГБ,Заводская упаковка,82800
+Смартфоны,Apple,iPhone 16 Pro,256,new,iPhone 16 Pro 256 ГБ,Не распакован,86250
+Смартфоны,Apple,iPhone 16 Pro,256,new,iPhone 16 Pro 256 ГБ,Есть чек,89700
+Смартфоны,Apple,iPhone 16 Pro,256,new,iPhone 16 Pro 256 ГБ,С гарантией магазина,93150
+Смартфоны,Apple,iPhone 16 Pro,256,like_new,iPhone 16 Pro 256 ГБ,Без упаковки,71100
+Смартфоны,Apple,iPhone 16 Pro,256,like_new,iPhone 16 Pro 256 ГБ,Без следов износа,74190
+Смартфоны,Apple,iPhone 16 Pro,256,like_new,iPhone 16 Pro 256 ГБ,Пользовались неделю,77280
+Смартфоны,Apple,iPhone 16 Pro,256,like_new,iPhone 16 Pro 256 ГБ,Есть чек,80370
+Смартфоны,Apple,iPhone 16 Pro,256,like_new,iPhone 16 Pro 256 ГБ,На гарантии,83460
+Смартфоны,Apple,iPhone 16 Pro,256,broken,iPhone 16 Pro 256 ГБ,На запчасти,19040
+Смартфоны,Apple,iPhone 16 Pro,256,broken,iPhone 16 Pro 256 ГБ,После попадания воды,19870
+Смартфоны,Apple,iPhone 16 Pro,256,broken,iPhone 16 Pro 256 ГБ,Не включается,20700
+Смартфоны,Apple,iPhone 16 Pro,256,broken,iPhone 16 Pro 256 ГБ,Не заряжается,21530
+Смартфоны,Apple,iPhone 16 Pro,256,broken,iPhone 16 Pro 256 ГБ,Требуется замена аккумулятора,22360
+Смартфоны,Apple,iPhone 16 Plus,128,used,iPhone 16 Plus 128 ГБ,Заметные потёртости,50140
+Смартфоны,Apple,iPhone 16 Plus,128,used,iPhone 16 Plus 128 ГБ,Без коробки,52320
+Смартфоны,Apple,iPhone 16 Plus,128,used,iPhone 16 Plus 128 ГБ,Всё работает,54500
+Смартфоны,Apple,iPhone 16 Plus,128,used,iPhone 16 Plus 128 ГБ,С коробкой,56680
+Смартфоны,Apple,iPhone 16 Plus,128,used,iPhone 16 Plus 128 ГБ,Полный комплект,58860
+Смартфоны,Apple,iPhone 16 Plus,128,new,iPhone 16 Plus 128 ГБ,Без гарантии,62680
+Смартфоны,Apple,iPhone 16 Plus,128,new,iPhone 16 Plus 128 ГБ,Заводская упаковка,65400
+Смартфоны,Apple,iPhone 16 Plus,128,new,iPhone 16 Plus 128 ГБ,Не распакован,68120
+Смартфоны,Apple,iPhone 16 Plus,128,new,iPhone 16 Plus 128 ГБ,Есть чек,70850
+Смартфоны,Apple,iPhone 16 Plus,128,new,iPhone 16 Plus 128 ГБ,С гарантией магазина,73580
+Смартфоны,Apple,iPhone 16 Plus,128,like_new,iPhone 16 Plus 128 ГБ,Без упаковки,56160
+Смартфоны,Apple,iPhone 16 Plus,128,like_new,iPhone 16 Plus 128 ГБ,Без следов износа,58600
+Смартфоны,Apple,iPhone 16 Plus,128,like_new,iPhone 16 Plus 128 ГБ,Пользовались неделю,61040
+Смартфоны,Apple,iPhone 16 Plus,128,like_new,iPhone 16 Plus 128 ГБ,Есть чек,63480
+Смартфоны,Apple,iPhone 16 Plus,128,like_new,iPhone 16 Plus 128 ГБ,На гарантии,65920
+Смартфоны,Apple,iPhone 16 Plus,128,broken,iPhone 16 Plus 128 ГБ,На запчасти,15040
+Смартфоны,Apple,iPhone 16 Plus,128,broken,iPhone 16 Plus 128 ГБ,После попадания воды,15700
+Смартфоны,Apple,iPhone 16 Plus,128,broken,iPhone 16 Plus 128 ГБ,Не включается,16350
+Смартфоны,Apple,iPhone 16 Plus,128,broken,iPhone 16 Plus 128 ГБ,Не заряжается,17000
+Смартфоны,Apple,iPhone 16 Plus,128,broken,iPhone 16 Plus 128 ГБ,Требуется замена аккумулятора,17660
+Смартфоны,Apple,iPhone 16,128,used,iPhone 16 128 ГБ,Заметные потёртости,45080
+Смартфоны,Apple,iPhone 16,128,used,iPhone 16 128 ГБ,Без коробки,47040
+Смартфоны,Apple,iPhone 16,128,used,iPhone 16 128 ГБ,Всё работает,49000
+Смартфоны,Apple,iPhone 16,128,used,iPhone 16 128 ГБ,С коробкой,50960
+Смартфоны,Apple,iPhone 16,128,used,iPhone 16 128 ГБ,Полный комплект,52920
+Смартфоны,Apple,iPhone 16,128,new,iPhone 16 128 ГБ,Без гарантии,56350
+Смартфоны,Apple,iPhone 16,128,new,iPhone 16 128 ГБ,Заводская упаковка,58800
+Смартфоны,Apple,iPhone 16,128,new,iPhone 16 128 ГБ,Не распакован,61250
+Смартфоны,Apple,iPhone 16,128,new,iPhone 16 128 ГБ,Есть чек,63700
+Смартфоны,Apple,iPhone 16,128,new,iPhone 16 128 ГБ,С гарантией магазина,66150
+Смартфоны,Apple,iPhone 16,128,like_new,iPhone 16 128 ГБ,Без упаковки,50490
+Смартфоны,Apple,iPhone 16,128,like_new,iPhone 16 128 ГБ,Без следов износа,52680
+Смартфоны,Apple,iPhone 16,128,like_new,iPhone 16 128 ГБ,Пользовались неделю,54880
+Смартфоны,Apple,iPhone 16,128,like_new,iPhone 16 128 ГБ,Есть чек,57080
+Смартфоны,Apple,iPhone 16,128,like_new,iPhone 16 128 ГБ,На гарантии,59270
+Смартфоны,Apple,iPhone 16,128,broken,iPhone 16 128 ГБ,На запчасти,13520
+Смартфоны,Apple,iPhone 16,128,broken,iPhone 16 128 ГБ,После попадания воды,14110
+Смартфоны,Apple,iPhone 16,128,broken,iPhone 16 128 ГБ,Не включается,14700
+Смартфоны,Apple,iPhone 16,128,broken,iPhone 16 128 ГБ,Не заряжается,15290
+Смартфоны,Apple,iPhone 16,128,broken,iPhone 16 128 ГБ,Требуется замена аккумулятора,15880
+Смартфоны,Apple,iPhone 16,256,used,iPhone 16 256 ГБ,Заметные потёртости,50600
+Смартфоны,Apple,iPhone 16,256,used,iPhone 16 256 ГБ,Без коробки,52800
+Смартфоны,Apple,iPhone 16,256,used,iPhone 16 256 ГБ,Всё работает,55000
+Смартфоны,Apple,iPhone 16,256,used,iPhone 16 256 ГБ,С коробкой,57200
+Смартфоны,Apple,iPhone 16,256,used,iPhone 16 256 ГБ,Полный комплект,59400
+Смартфоны,Apple,iPhone 16,256,new,iPhone 16 256 ГБ,Без гарантии,63250
+Смартфоны,Apple,iPhone 16,256,new,iPhone 16 256 ГБ,Заводская упаковка,66000
+Смартфоны,Apple,iPhone 16,256,new,iPhone 16 256 ГБ,Не распакован,68750
+Смартфоны,Apple,iPhone 16,256,new,iPhone 16 256 ГБ,Есть чек,71500
+Смартфоны,Apple,iPhone 16,256,new,iPhone 16 256 ГБ,С гарантией магазина,74250
+Смартфоны,Apple,iPhone 16,256,like_new,iPhone 16 256 ГБ,Без упаковки,56670
+Смартфоны,Apple,iPhone 16,256,like_new,iPhone 16 256 ГБ,Без следов износа,59140
+Смартфоны,Apple,iPhone 16,256,like_new,iPhone 16 256 ГБ,Пользовались неделю,61600
+Смартфоны,Apple,iPhone 16,256,like_new,iPhone 16 256 ГБ,Есть чек,64060
+Смартфоны,Apple,iPhone 16,256,like_new,iPhone 16 256 ГБ,На гарантии,66530
+Смартфоны,Apple,iPhone 16,256,broken,iPhone 16 256 ГБ,На запчасти,15180
+Смартфоны,Apple,iPhone 16,256,broken,iPhone 16 256 ГБ,После попадания воды,15840
+Смартфоны,Apple,iPhone 16,256,broken,iPhone 16 256 ГБ,Не включается,16500
+Смартфоны,Apple,iPhone 16,256,broken,iPhone 16 256 ГБ,Не заряжается,17160
+Смартфоны,Apple,iPhone 16,256,broken,iPhone 16 256 ГБ,Требуется замена аккумулятора,17820
+Смартфоны,Apple,iPhone 15 Pro Max,256,used,iPhone 15 Pro Max 256 ГБ,Заметные потёртости,55200
+Смартфоны,Apple,iPhone 15 Pro Max,256,used,iPhone 15 Pro Max 256 ГБ,Без коробки,57600
+Смартфоны,Apple,iPhone 15 Pro Max,256,used,iPhone 15 Pro Max 256 ГБ,Всё работает,60000
+Смартфоны,Apple,iPhone 15 Pro Max,256,used,iPhone 15 Pro Max 256 ГБ,С коробкой,62400
+Смартфоны,Apple,iPhone 15 Pro Max,256,used,iPhone 15 Pro Max 256 ГБ,Полный комплект,64800
+Смартфоны,Apple,iPhone 15 Pro Max,256,new,iPhone 15 Pro Max 256 ГБ,Без гарантии,69000
+Смартфоны,Apple,iPhone 15 Pro Max,256,new,iPhone 15 Pro Max 256 ГБ,Заводская упаковка,72000
+Смартфоны,Apple,iPhone 15 Pro Max,256,new,iPhone 15 Pro Max 256 ГБ,Не распакован,75000
+Смартфоны,Apple,iPhone 15 Pro Max,256,new,iPhone 15 Pro Max 256 ГБ,Есть чек,78000
+Смартфоны,Apple,iPhone 15 Pro Max,256,new,iPhone 15 Pro Max 256 ГБ,С гарантией магазина,81000
+Смартфоны,Apple,iPhone 15 Pro Max,256,like_new,iPhone 15 Pro Max 256 ГБ,Без упаковки,61820
+Смартфоны,Apple,iPhone 15 Pro Max,256,like_new,iPhone 15 Pro Max 256 ГБ,Без следов износа,64510
+Смартфоны,Apple,iPhone 15 Pro Max,256,like_new,iPhone 15 Pro Max 256 ГБ,Пользовались неделю,67200
+Смартфоны,Apple,iPhone 15 Pro Max,256,like_new,iPhone 15 Pro Max 256 ГБ,Есть чек,69890
+Смартфоны,Apple,iPhone 15 Pro Max,256,like_new,iPhone 15 Pro Max 256 ГБ,На гарантии,72580
+Смартфоны,Apple,iPhone 15 Pro Max,256,broken,iPhone 15 Pro Max 256 ГБ,На запчасти,16560
+Смартфоны,Apple,iPhone 15 Pro Max,256,broken,iPhone 15 Pro Max 256 ГБ,После попадания воды,17280
+Смартфоны,Apple,iPhone 15 Pro Max,256,broken,iPhone 15 Pro Max 256 ГБ,Не включается,18000
+Смартфоны,Apple,iPhone 15 Pro Max,256,broken,iPhone 15 Pro Max 256 ГБ,Не заряжается,18720
+Смартфоны,Apple,iPhone 15 Pro Max,256,broken,iPhone 15 Pro Max 256 ГБ,Требуется замена аккумулятора,19440
+Смартфоны,Apple,iPhone 15 Pro Max,512,used,iPhone 15 Pro Max 512 ГБ,Заметные потёртости,62560
+Смартфоны,Apple,iPhone 15 Pro Max,512,used,iPhone 15 Pro Max 512 ГБ,Без коробки,65280
+Смартфоны,Apple,iPhone 15 Pro Max,512,used,iPhone 15 Pro Max 512 ГБ,Всё работает,68000
+Смартфоны,Apple,iPhone 15 Pro Max,512,used,iPhone 15 Pro Max 512 ГБ,С коробкой,70720
+Смартфоны,Apple,iPhone 15 Pro Max,512,used,iPhone 15 Pro Max 512 ГБ,Полный комплект,73440
+Смартфоны,Apple,iPhone 15 Pro Max,512,new,iPhone 15 Pro Max 512 ГБ,Без гарантии,78200
+Смартфоны,Apple,iPhone 15 Pro Max,512,new,iPhone 15 Pro Max 512 ГБ,Заводская упаковка,81600
+Смартфоны,Apple,iPhone 15 Pro Max,512,new,iPhone 15 Pro Max 512 ГБ,Не распакован,85000
+Смартфоны,Apple,iPhone 15 Pro Max,512,new,iPhone 15 Pro Max 512 ГБ,Есть чек,88400
+Смартфоны,Apple,iPhone 15 Pro Max,512,new,iPhone 15 Pro Max 512 ГБ,С гарантией магазина,91800
+Смартфоны,Apple,iPhone 15 Pro Max,512,like_new,iPhone 15 Pro Max 512 ГБ,Без упаковки,70070
+Смартфоны,Apple,iPhone 15 Pro Max,512,like_new,iPhone 15 Pro Max 512 ГБ,Без следов износа,73110
+Смартфоны,Apple,iPhone 15 Pro Max,512,like_new,iPhone 15 Pro Max 512 ГБ,Пользовались неделю,76160
+Смартфоны,Apple,iPhone 15 Pro Max,512,like_new,iPhone 15 Pro Max 512 ГБ,Есть чек,79210
+Смартфоны,Apple,iPhone 15 Pro Max,512,like_new,iPhone 15 Pro Max 512 ГБ,На гарантии,82250
+Смартфоны,Apple,iPhone 15 Pro Max,512,broken,iPhone 15 Pro Max 512 ГБ,На запчасти,18770
+Смартфоны,Apple,iPhone 15 Pro Max,512,broken,iPhone 15 Pro Max 512 ГБ,После попадания воды,19580
+Смартфоны,Apple,iPhone 15 Pro Max,512,broken,iPhone 15 Pro Max 512 ГБ,Не включается,20400
+Смартфоны,Apple,iPhone 15 Pro Max,512,broken,iPhone 15 Pro Max 512 ГБ,Не заряжается,21220
+Смартфоны,Apple,iPhone 15 Pro Max,512,broken,iPhone 15 Pro Max 512 ГБ,Требуется замена аккумулятора,22030
+Смартфоны,Apple,iPhone 15 Pro Max,1024,used,iPhone 15 Pro Max 1024 ГБ,Заметные потёртости,69000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,used,iPhone 15 Pro Max 1024 ГБ,Без коробки,72000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,used,iPhone 15 Pro Max 1024 ГБ,Всё работает,75000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,used,iPhone 15 Pro Max 1024 ГБ,С коробкой,78000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,used,iPhone 15 Pro Max 1024 ГБ,Полный комплект,81000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,new,iPhone 15 Pro Max 1024 ГБ,Без гарантии,86250
+Смартфоны,Apple,iPhone 15 Pro Max,1024,new,iPhone 15 Pro Max 1024 ГБ,Заводская упаковка,90000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,new,iPhone 15 Pro Max 1024 ГБ,Не распакован,93750
+Смартфоны,Apple,iPhone 15 Pro Max,1024,new,iPhone 15 Pro Max 1024 ГБ,Есть чек,97500
+Смартфоны,Apple,iPhone 15 Pro Max,1024,new,iPhone 15 Pro Max 1024 ГБ,С гарантией магазина,101250
+Смартфоны,Apple,iPhone 15 Pro Max,1024,like_new,iPhone 15 Pro Max 1024 ГБ,Без упаковки,77280
+Смартфоны,Apple,iPhone 15 Pro Max,1024,like_new,iPhone 15 Pro Max 1024 ГБ,Без следов износа,80640
+Смартфоны,Apple,iPhone 15 Pro Max,1024,like_new,iPhone 15 Pro Max 1024 ГБ,Пользовались неделю,84000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,like_new,iPhone 15 Pro Max 1024 ГБ,Есть чек,87360
+Смартфоны,Apple,iPhone 15 Pro Max,1024,like_new,iPhone 15 Pro Max 1024 ГБ,На гарантии,90720
+Смартфоны,Apple,iPhone 15 Pro Max,1024,broken,iPhone 15 Pro Max 1024 ГБ,На запчасти,20700
+Смартфоны,Apple,iPhone 15 Pro Max,1024,broken,iPhone 15 Pro Max 1024 ГБ,После попадания воды,21600
+Смартфоны,Apple,iPhone 15 Pro Max,1024,broken,iPhone 15 Pro Max 1024 ГБ,Не включается,22500
+Смартфоны,Apple,iPhone 15 Pro Max,1024,broken,iPhone 15 Pro Max 1024 ГБ,Не заряжается,23400
+Смартфоны,Apple,iPhone 15 Pro Max,1024,broken,iPhone 15 Pro Max 1024 ГБ,Требуется замена аккумулятора,24300
+Смартфоны,Apple,iPhone 15 Pro,128,used,iPhone 15 Pro 128 ГБ,Заметные потёртости,43700
+Смартфоны,Apple,iPhone 15 Pro,128,used,iPhone 15 Pro 128 ГБ,Без коробки,45600
+Смартфоны,Apple,iPhone 15 Pro,128,used,iPhone 15 Pro 128 ГБ,Всё работает,47500
+Смартфоны,Apple,iPhone 15 Pro,128,used,iPhone 15 Pro 128 ГБ,С коробкой,49400
+Смартфоны,Apple,iPhone 15 Pro,128,used,iPhone 15 Pro 128 ГБ,Полный комплект,51300
+Смартфоны,Apple,iPhone 15 Pro,128,new,iPhone 15 Pro 128 ГБ,Без гарантии,54620
+Смартфоны,Apple,iPhone 15 Pro,128,new,iPhone 15 Pro 128 ГБ,Заводская упаковка,57000
+Смартфоны,Apple,iPhone 15 Pro,128,new,iPhone 15 Pro 128 ГБ,Не распакован,59380
+Смартфоны,Apple,iPhone 15 Pro,128,new,iPhone 15 Pro 128 ГБ,Есть чек,61750
+Смартфоны,Apple,iPhone 15 Pro,128,new,iPhone 15 Pro 128 ГБ,С гарантией магазина,64120
+Смартфоны,Apple,iPhone 15 Pro,128,like_new,iPhone 15 Pro 128 ГБ,Без упаковки,48940
+Смартфоны,Apple,iPhone 15 Pro,128,like_new,iPhone 15 Pro 128 ГБ,Без следов износа,51070
+Смартфоны,Apple,iPhone 15 Pro,128,like_new,iPhone 15 Pro 128 ГБ,Пользовались неделю,53200
+Смартфоны,Apple,iPhone 15 Pro,128,like_new,iPhone 15 Pro 128 ГБ,Есть чек,55330
+Смартфоны,Apple,iPhone 15 Pro,128,like_new,iPhone 15 Pro 128 ГБ,На гарантии,57460
+Смартфоны,Apple,iPhone 15 Pro,128,broken,iPhone 15 Pro 128 ГБ,На запчасти,13110
+Смартфоны,Apple,iPhone 15 Pro,128,broken,iPhone 15 Pro 128 ГБ,После попадания воды,13680
+Смартфоны,Apple,iPhone 15 Pro,128,broken,iPhone 15 Pro 128 ГБ,Не включается,14250
+Смартфоны,Apple,iPhone 15 Pro,128,broken,iPhone 15 Pro 128 ГБ,Не заряжается,14820
+Смартфоны,Apple,iPhone 15 Pro,128,broken,iPhone 15 Pro 128 ГБ,Требуется замена аккумулятора,15390
+Смартфоны,Apple,iPhone 15 Pro,256,used,iPhone 15 Pro 256 ГБ,Заметные потёртости,48760
+Смартфоны,Apple,iPhone 15 Pro,256,used,iPhone 15 Pro 256 ГБ,Без коробки,50880
+Смартфоны,Apple,iPhone 15 Pro,256,used,iPhone 15 Pro 256 ГБ,Всё работает,53000
+Смартфоны,Apple,iPhone 15 Pro,256,used,iPhone 15 Pro 256 ГБ,С коробкой,55120
+Смартфоны,Apple,iPhone 15 Pro,256,used,iPhone 15 Pro 256 ГБ,Полный комплект,57240
+Смартфоны,Apple,iPhone 15 Pro,256,new,iPhone 15 Pro 256 ГБ,Без гарантии,60950
+Смартфоны,Apple,iPhone 15 Pro,256,new,iPhone 15 Pro 256 ГБ,Заводская упаковка,63600
+Смартфоны,Apple,iPhone 15 Pro,256,new,iPhone 15 Pro 256 ГБ,Не распакован,66250
+Смартфоны,Apple,iPhone 15 Pro,256,new,iPhone 15 Pro 256 ГБ,Есть чек,68900
+Смартфоны,Apple,iPhone 15 Pro,256,new,iPhone 15 Pro 256 ГБ,С гарантией магазина,71550
+Смартфоны,Apple,iPhone 15 Pro,256,like_new,iPhone 15 Pro 256 ГБ,Без упаковки,54610
+Смартфоны,Apple,iPhone 15 Pro,256,like_new,iPhone 15 Pro 256 ГБ,Без следов износа,56990
+Смартфоны,Apple,iPhone 15 Pro,256,like_new,iPhone 15 Pro 256 ГБ,Пользовались неделю,59360
+Смартфоны,Apple,iPhone 15 Pro,256,like_new,iPhone 15 Pro 256 ГБ,Есть чек,61730
+Смартфоны,Apple,iPhone 15 Pro,256,like_new,iPhone 15 Pro 256 ГБ,На гарантии,64110
+Смартфоны,Apple,iPhone 15 Pro,256,broken,iPhone 15 Pro 256 ГБ,На запчасти,14630
+Смартфоны,Apple,iPhone 15 Pro,256,broken,iPhone 15 Pro 256 ГБ,После попадания воды,15260
+Смартфоны,Apple,iPhone 15 Pro,256,broken,iPhone 15 Pro 256 ГБ,Не включается,15900
+Смартфоны,Apple,iPhone 15 Pro,256,broken,iPhone 15 Pro 256 ГБ,Не заряжается,16540
+Смартфоны,Apple,iPhone 15 Pro,256,broken,iPhone 15 Pro 256 ГБ,Требуется замена аккумулятора,17170
+Смартфоны,Apple,iPhone 15 Plus,128,used,iPhone 15 Plus 128 ГБ,Заметные потёртости,38180
+Смартфоны,Apple,iPhone 15 Plus,128,used,iPhone 15 Plus 128 ГБ,Без коробки,39840
+Смартфоны,Apple,iPhone 15 Plus,128,used,iPhone 15 Plus 128 ГБ,Всё работает,41500
+Смартфоны,Apple,iPhone 15 Plus,128,used,iPhone 15 Plus 128 ГБ,С коробкой,43160
+Смартфоны,Apple,iPhone 15 Plus,128,used,iPhone 15 Plus 128 ГБ,Полный комплект,44820
+Смартфоны,Apple,iPhone 15 Plus,128,new,iPhone 15 Plus 128 ГБ,Без гарантии,47720
+Смартфоны,Apple,iPhone 15 Plus,128,new,iPhone 15 Plus 128 ГБ,Заводская упаковка,49800
+Смартфоны,Apple,iPhone 15 Plus,128,new,iPhone 15 Plus 128 ГБ,Не распакован,51880
+Смартфоны,Apple,iPhone 15 Plus,128,new,iPhone 15 Plus 128 ГБ,Есть чек,53950
+Смартфоны,Apple,iPhone 15 Plus,128,new,iPhone 15 Plus 128 ГБ,С гарантией магазина,56020
+Смартфоны,Apple,iPhone 15 Plus,128,like_new,iPhone 15 Plus 128 ГБ,Без упаковки,42760
+Смартфоны,Apple,iPhone 15 Plus,128,like_new,iPhone 15 Plus 128 ГБ,Без следов износа,44620
+Смартфоны,Apple,iPhone 15 Plus,128,like_new,iPhone 15 Plus 128 ГБ,Пользовались неделю,46480
+Смартфоны,Apple,iPhone 15 Plus,128,like_new,iPhone 15 Plus 128 ГБ,Есть чек,48340
+Смартфоны,Apple,iPhone 15 Plus,128,like_new,iPhone 15 Plus 128 ГБ,На гарантии,50200
+Смартфоны,Apple,iPhone 15 Plus,128,broken,iPhone 15 Plus 128 ГБ,На запчасти,11450
+Смартфоны,Apple,iPhone 15 Plus,128,broken,iPhone 15 Plus 128 ГБ,После попадания воды,11950
+Смартфоны,Apple,iPhone 15 Plus,128,broken,iPhone 15 Plus 128 ГБ,Не включается,12450
+Смартфоны,Apple,iPhone 15 Plus,128,broken,iPhone 15 Plus 128 ГБ,Не заряжается,12950
+Смартфоны,Apple,iPhone 15 Plus,128,broken,iPhone 15 Plus 128 ГБ,Требуется замена аккумулятора,13450
+Смартфоны,Apple,iPhone 15,128,used,iPhone 15 128 ГБ,Заметные потёртости,35420
+Смартфоны,Apple,iPhone 15,128,used,iPhone 15 128 ГБ,Без коробки,36960
+Смартфоны,Apple,iPhone 15,128,used,iPhone 15 128 ГБ,Всё работает,38500
+Смартфоны,Apple,iPhone 15,128,used,iPhone 15 128 ГБ,С коробкой,40040
+Смартфоны,Apple,iPhone 15,128,used,iPhone 15 128 ГБ,Полный комплект,41580
+Смартфоны,Apple,iPhone 15,128,new,iPhone 15 128 ГБ,Без гарантии,44280
+Смартфоны,Apple,iPhone 15,128,new,iPhone 15 128 ГБ,Заводская упаковка,46200
+Смартфоны,Apple,iPhone 15,128,new,iPhone 15 128 ГБ,Не распакован,48120
+Смартфоны,Apple,iPhone 15,128,new,iPhone 15 128 ГБ,Есть чек,50050
+Смартфоны,Apple,iPhone 15,128,new,iPhone 15 128 ГБ,С гарантией магазина,51980
+Смартфоны,Apple,iPhone 15,128,like_new,iPhone 15 128 ГБ,Без упаковки,39670
+Смартфоны,Apple,iPhone 15,128,like_new,iPhone 15 128 ГБ,Без следов износа,41400
+Смартфоны,Apple,iPhone 15,128,like_new,iPhone 15 128 ГБ,Пользовались неделю,43120
+Смартфоны,Apple,iPhone 15,128,like_new,iPhone 15 128 ГБ,Есть чек,44840
+Смартфоны,Apple,iPhone 15,128,like_new,iPhone 15 128 ГБ,На гарантии,46570
+Смартфоны,Apple,iPhone 15,128,broken,iPhone 15 128 ГБ,На запчасти,10630
+Смартфоны,Apple,iPhone 15,128,broken,iPhone 15 128 ГБ,После попадания воды,11090
+Смартфоны,Apple,iPhone 15,128,broken,iPhone 15 128 ГБ,Не включается,11550
+Смартфоны,Apple,iPhone 15,128,broken,iPhone 15 128 ГБ,Не заряжается,12010
+Смартфоны,Apple,iPhone 15,128,broken,iPhone 15 128 ГБ,Требуется замена аккумулятора,12470
+Смартфоны,Apple,iPhone 15,256,used,iPhone 15 256 ГБ,Заметные потёртости,39560
+Смартфоны,Apple,iPhone 15,256,used,iPhone 15 256 ГБ,Без коробки,41280
+Смартфоны,Apple,iPhone 15,256,used,iPhone 15 256 ГБ,Всё работает,43000
+Смартфоны,Apple,iPhone 15,256,used,iPhone 15 256 ГБ,С коробкой,44720
+Смартфоны,Apple,iPhone 15,256,used,iPhone 15 256 ГБ,Полный комплект,46440
+Смартфоны,Apple,iPhone 15,256,new,iPhone 15 256 ГБ,Без гарантии,49450
+Смартфоны,Apple,iPhone 15,256,new,iPhone 15 256 ГБ,Заводская упаковка,51600
+Смартфоны,Apple,iPhone 15,256,new,iPhone 15 256 ГБ,Не распакован,53750
+Смартфоны,Apple,iPhone 15,256,new,iPhone 15 256 ГБ,Есть чек,55900
+Смартфоны,Apple,iPhone 15,256,new,iPhone 15 256 ГБ,С гарантией магазина,58050
+Смартфоны,Apple,iPhone 15,256,like_new,iPhone 15 256 ГБ,Без упаковки,44310
+Смартфоны,Apple,iPhone 15,256,like_new,iPhone 15 256 ГБ,Без следов износа,46230
+Смартфоны,Apple,iPhone 15,256,like_new,iPhone 15 256 ГБ,Пользовались неделю,48160
+Смартфоны,Apple,iPhone 15,256,like_new,iPhone 15 256 ГБ,Есть чек,50090
+Смартфоны,Apple,iPhone 15,256,like_new,iPhone 15 256 ГБ,На гарантии,52010
+Смартфоны,Apple,iPhone 15,256,broken,iPhone 15 256 ГБ,На запчасти,11870
+Смартфоны,Apple,iPhone 15,256,broken,iPhone 15 256 ГБ,После попадания воды,12380
+Смартфоны,Apple,iPhone 15,256,broken,iPhone 15 256 ГБ,Не включается,12900
+Смартфоны,Apple,iPhone 15,256,broken,iPhone 15 256 ГБ,Не заряжается,13420
+Смартфоны,Apple,iPhone 15,256,broken,iPhone 15 256 ГБ,Требуется замена аккумулятора,13930
+Смартфоны,Apple,iPhone 14 Pro Max,128,used,iPhone 14 Pro Max 128 ГБ,Заметные потёртости,41400
+Смартфоны,Apple,iPhone 14 Pro Max,128,used,iPhone 14 Pro Max 128 ГБ,Без коробки,43200
+Смартфоны,Apple,iPhone 14 Pro Max,128,used,iPhone 14 Pro Max 128 ГБ,Всё работает,45000
+Смартфоны,Apple,iPhone 14 Pro Max,128,used,iPhone 14 Pro Max 128 ГБ,С коробкой,46800
+Смартфоны,Apple,iPhone 14 Pro Max,128,used,iPhone 14 Pro Max 128 ГБ,Полный комплект,48600
+Смартфоны,Apple,iPhone 14 Pro Max,128,new,iPhone 14 Pro Max 128 ГБ,Без гарантии,51750
+Смартфоны,Apple,iPhone 14 Pro Max,128,new,iPhone 14 Pro Max 128 ГБ,Заводская упаковка,54000
+Смартфоны,Apple,iPhone 14 Pro Max,128,new,iPhone 14 Pro Max 128 ГБ,Не распакован,56250
+Смартфоны,Apple,iPhone 14 Pro Max,128,new,iPhone 14 Pro Max 128 ГБ,Есть чек,58500
+Смартфоны,Apple,iPhone 14 Pro Max,128,new,iPhone 14 Pro Max 128 ГБ,С гарантией магазина,60750
+Смартфоны,Apple,iPhone 14 Pro Max,128,like_new,iPhone 14 Pro Max 128 ГБ,Без упаковки,46370
+Смартфоны,Apple,iPhone 14 Pro Max,128,like_new,iPhone 14 Pro Max 128 ГБ,Без следов износа,48380
+Смартфоны,Apple,iPhone 14 Pro Max,128,like_new,iPhone 14 Pro Max 128 ГБ,Пользовались неделю,50400
+Смартфоны,Apple,iPhone 14 Pro Max,128,like_new,iPhone 14 Pro Max 128 ГБ,Есть чек,52420
+Смартфоны,Apple,iPhone 14 Pro Max,128,like_new,iPhone 14 Pro Max 128 ГБ,На гарантии,54430
+Смартфоны,Apple,iPhone 14 Pro Max,128,broken,iPhone 14 Pro Max 128 ГБ,На запчасти,12420
+Смартфоны,Apple,iPhone 14 Pro Max,128,broken,iPhone 14 Pro Max 128 ГБ,После попадания воды,12960
+Смартфоны,Apple,iPhone 14 Pro Max,128,broken,iPhone 14 Pro Max 128 ГБ,Не включается,13500
+Смартфоны,Apple,iPhone 14 Pro Max,128,broken,iPhone 14 Pro Max 128 ГБ,Не заряжается,14040
+Смартфоны,Apple,iPhone 14 Pro Max,128,broken,iPhone 14 Pro Max 128 ГБ,Требуется замена аккумулятора,14580
+Смартфоны,Apple,iPhone 14 Pro Max,256,used,iPhone 14 Pro Max 256 ГБ,Заметные потёртости,45080
+Смартфоны,Apple,iPhone 14 Pro Max,256,used,iPhone 14 Pro Max 256 ГБ,Без коробки,47040
+Смартфоны,Apple,iPhone 14 Pro Max,256,used,iPhone 14 Pro Max 256 ГБ,Всё работает,49000
+Смартфоны,Apple,iPhone 14 Pro Max,256,used,iPhone 14 Pro Max 256 ГБ,С коробкой,50960
+Смартфоны,Apple,iPhone 14 Pro Max,256,used,iPhone 14 Pro Max 256 ГБ,Полный комплект,52920
+Смартфоны,Apple,iPhone 14 Pro Max,256,new,iPhone 14 Pro Max 256 ГБ,Без гарантии,56350
+Смартфоны,Apple,iPhone 14 Pro Max,256,new,iPhone 14 Pro Max 256 ГБ,Заводская упаковка,58800
+Смартфоны,Apple,iPhone 14 Pro Max,256,new,iPhone 14 Pro Max 256 ГБ,Не распакован,61250
+Смартфоны,Apple,iPhone 14 Pro Max,256,new,iPhone 14 Pro Max 256 ГБ,Есть чек,63700
+Смартфоны,Apple,iPhone 14 Pro Max,256,new,iPhone 14 Pro Max 256 ГБ,С гарантией магазина,66150
+Смартфоны,Apple,iPhone 14 Pro Max,256,like_new,iPhone 14 Pro Max 256 ГБ,Без упаковки,50490
+Смартфоны,Apple,iPhone 14 Pro Max,256,like_new,iPhone 14 Pro Max 256 ГБ,Без следов износа,52680
+Смартфоны,Apple,iPhone 14 Pro Max,256,like_new,iPhone 14 Pro Max 256 ГБ,Пользовались неделю,54880
+Смартфоны,Apple,iPhone 14 Pro Max,256,like_new,iPhone 14 Pro Max 256 ГБ,Есть чек,57080
+Смартфоны,Apple,iPhone 14 Pro Max,256,like_new,iPhone 14 Pro Max 256 ГБ,На гарантии,59270
+Смартфоны,Apple,iPhone 14 Pro Max,256,broken,iPhone 14 Pro Max 256 ГБ,На запчасти,13520
+Смартфоны,Apple,iPhone 14 Pro Max,256,broken,iPhone 14 Pro Max 256 ГБ,После попадания воды,14110
+Смартфоны,Apple,iPhone 14 Pro Max,256,broken,iPhone 14 Pro Max 256 ГБ,Не включается,14700
+Смартфоны,Apple,iPhone 14 Pro Max,256,broken,iPhone 14 Pro Max 256 ГБ,Не заряжается,15290
+Смартфоны,Apple,iPhone 14 Pro Max,256,broken,iPhone 14 Pro Max 256 ГБ,Требуется замена аккумулятора,15880
+Смартфоны,Apple,iPhone 14 Pro,128,used,iPhone 14 Pro 128 ГБ,Заметные потёртости,35880
+Смартфоны,Apple,iPhone 14 Pro,128,used,iPhone 14 Pro 128 ГБ,Без коробки,37440
+Смартфоны,Apple,iPhone 14 Pro,128,used,iPhone 14 Pro 128 ГБ,Всё работает,39000
+Смартфоны,Apple,iPhone 14 Pro,128,used,iPhone 14 Pro 128 ГБ,С коробкой,40560
+Смартфоны,Apple,iPhone 14 Pro,128,used,iPhone 14 Pro 128 ГБ,Полный комплект,42120
+Смартфоны,Apple,iPhone 14 Pro,128,new,iPhone 14 Pro 128 ГБ,Без гарантии,44850
+Смартфоны,Apple,iPhone 14 Pro,128,new,iPhone 14 Pro 128 ГБ,Заводская упаковка,46800
+Смартфоны,Apple,iPhone 14 Pro,128,new,iPhone 14 Pro 128 ГБ,Не распакован,48750
+Смартфоны,Apple,iPhone 14 Pro,128,new,iPhone 14 Pro 128 ГБ,Есть чек,50700
+Смартфоны,Apple,iPhone 14 Pro,128,new,iPhone 14 Pro 128 ГБ,С гарантией магазина,52650
+Смартфоны,Apple,iPhone 14 Pro,128,like_new,iPhone 14 Pro 128 ГБ,Без упаковки,40190
+Смартфоны,Apple,iPhone 14 Pro,128,like_new,iPhone 14 Pro 128 ГБ,Без следов износа,41930
+Смартфоны,Apple,iPhone 14 Pro,128,like_new,iPhone 14 Pro 128 ГБ,Пользовались неделю,43680
+Смартфоны,Apple,iPhone 14 Pro,128,like_new,iPhone 14 Pro 128 ГБ,Есть чек,45430
+Смартфоны,Apple,iPhone 14 Pro,128,like_new,iPhone 14 Pro 128 ГБ,На гарантии,47170
+Смартфоны,Apple,iPhone 14 Pro,128,broken,iPhone 14 Pro 128 ГБ,На запчасти,10760
+Смартфоны,Apple,iPhone 14 Pro,128,broken,iPhone 14 Pro 128 ГБ,После попадания воды,11230
+Смартфоны,Apple,iPhone 14 Pro,128,broken,iPhone 14 Pro 128 ГБ,Не включается,11700
+Смартфоны,Apple,iPhone 14 Pro,128,broken,iPhone 14 Pro 128 ГБ,Не заряжается,12170
+Смартфоны,Apple,iPhone 14 Pro,128,broken,iPhone 14 Pro 128 ГБ,Требуется замена аккумулятора,12640
+Смартфоны,Apple,iPhone 14,128,used,iPhone 14 128 ГБ,Заметные потёртости,28060
+Смартфоны,Apple,iPhone 14,128,used,iPhone 14 128 ГБ,Без коробки,29280
+Смартфоны,Apple,iPhone 14,128,used,iPhone 14 128 ГБ,Всё работает,30500
+Смартфоны,Apple,iPhone 14,128,used,iPhone 14 128 ГБ,С коробкой,31720
+Смартфоны,Apple,iPhone 14,128,used,iPhone 14 128 ГБ,Полный комплект,32940
+Смартфоны,Apple,iPhone 14,128,new,iPhone 14 128 ГБ,Без гарантии,35080
+Смартфоны,Apple,iPhone 14,128,new,iPhone 14 128 ГБ,Заводская упаковка,36600
+Смартфоны,Apple,iPhone 14,128,new,iPhone 14 128 ГБ,Не распакован,38120
+Смартфоны,Apple,iPhone 14,128,new,iPhone 14 128 ГБ,Есть чек,39650
+Смартфоны,Apple,iPhone 14,128,new,iPhone 14 128 ГБ,С гарантией магазина,41180
+Смартфоны,Apple,iPhone 14,128,like_new,iPhone 14 128 ГБ,Без упаковки,31430
+Смартфоны,Apple,iPhone 14,128,like_new,iPhone 14 128 ГБ,Без следов износа,32790
+Смартфоны,Apple,iPhone 14,128,like_new,iPhone 14 128 ГБ,Пользовались неделю,34160
+Смартфоны,Apple,iPhone 14,128,like_new,iPhone 14 128 ГБ,Есть чек,35530
+Смартфоны,Apple,iPhone 14,128,like_new,iPhone 14 128 ГБ,На гарантии,36890
+Смартфоны,Apple,iPhone 14,128,broken,iPhone 14 128 ГБ,На запчасти,8420
+Смартфоны,Apple,iPhone 14,128,broken,iPhone 14 128 ГБ,После попадания воды,8780
+Смартфоны,Apple,iPhone 14,128,broken,iPhone 14 128 ГБ,Не включается,9150
+Смартфоны,Apple,iPhone 14,128,broken,iPhone 14 128 ГБ,Не заряжается,9520
+Смартфоны,Apple,iPhone 14,128,broken,iPhone 14 128 ГБ,Требуется замена аккумулятора,9880
+Смартфоны,Apple,iPhone 13 Pro Max,128,used,iPhone 13 Pro Max 128 ГБ,Заметные потёртости,34500
+Смартфоны,Apple,iPhone 13 Pro Max,128,used,iPhone 13 Pro Max 128 ГБ,Без коробки,36000
+Смартфоны,Apple,iPhone 13 Pro Max,128,used,iPhone 13 Pro Max 128 ГБ,Всё работает,37500
+Смартфоны,Apple,iPhone 13 Pro Max,128,used,iPhone 13 Pro Max 128 ГБ,С коробкой,39000
+Смартфоны,Apple,iPhone 13 Pro Max,128,used,iPhone 13 Pro Max 128 ГБ,Полный комплект,40500
+Смартфоны,Apple,iPhone 13 Pro Max,128,new,iPhone 13 Pro Max 128 ГБ,Без гарантии,43120
+Смартфоны,Apple,iPhone 13 Pro Max,128,new,iPhone 13 Pro Max 128 ГБ,Заводская упаковка,45000
+Смартфоны,Apple,iPhone 13 Pro Max,128,new,iPhone 13 Pro Max 128 ГБ,Не распакован,46880
+Смартфоны,Apple,iPhone 13 Pro Max,128,new,iPhone 13 Pro Max 128 ГБ,Есть чек,48750
+Смартфоны,Apple,iPhone 13 Pro Max,128,new,iPhone 13 Pro Max 128 ГБ,С гарантией магазина,50620
+Смартфоны,Apple,iPhone 13 Pro Max,128,like_new,iPhone 13 Pro Max 128 ГБ,Без упаковки,38640
+Смартфоны,Apple,iPhone 13 Pro Max,128,like_new,iPhone 13 Pro Max 128 ГБ,Без следов износа,40320
+Смартфоны,Apple,iPhone 13 Pro Max,128,like_new,iPhone 13 Pro Max 128 ГБ,Пользовались неделю,42000
+Смартфоны,Apple,iPhone 13 Pro Max,128,like_new,iPhone 13 Pro Max 128 ГБ,Есть чек,43680
+Смартфоны,Apple,iPhone 13 Pro Max,128,like_new,iPhone 13 Pro Max 128 ГБ,На гарантии,45360
+Смартфоны,Apple,iPhone 13 Pro Max,128,broken,iPhone 13 Pro Max 128 ГБ,На запчасти,10350
+Смартфоны,Apple,iPhone 13 Pro Max,128,broken,iPhone 13 Pro Max 128 ГБ,После попадания воды,10800
+Смартфоны,Apple,iPhone 13 Pro Max,128,broken,iPhone 13 Pro Max 128 ГБ,Не включается,11250
+Смартфоны,Apple,iPhone 13 Pro Max,128,broken,iPhone 13 Pro Max 128 ГБ,Не заряжается,11700
+Смартфоны,Apple,iPhone 13 Pro Max,128,broken,iPhone 13 Pro Max 128 ГБ,Требуется замена аккумулятора,12150
+Смартфоны,Apple,iPhone 13 Pro,128,used,iPhone 13 Pro 128 ГБ,Заметные потёртости,29440
+Смартфоны,Apple,iPhone 13 Pro,128,used,iPhone 13 Pro 128 ГБ,Без коробки,30720
+Смартфоны,Apple,iPhone 13 Pro,128,used,iPhone 13 Pro 128 ГБ,Всё работает,32000
+Смартфоны,Apple,iPhone 13 Pro,128,used,iPhone 13 Pro 128 ГБ,С коробкой,33280
+Смартфоны,Apple,iPhone 13 Pro,128,used,iPhone 13 Pro 128 ГБ,Полный комплект,34560
+Смартфоны,Apple,iPhone 13 Pro,128,new,iPhone 13 Pro 128 ГБ,Без гарантии,36800
+Смартфоны,Apple,iPhone 13 Pro,128,new,iPhone 13 Pro 128 ГБ,Заводская упаковка,38400
+Смартфоны,Apple,iPhone 13 Pro,128,new,iPhone 13 Pro 128 ГБ,Не распакован,40000
+Смартфоны,Apple,iPhone 13 Pro,128,new,iPhone 13 Pro 128 ГБ,Есть чек,41600
+Смартфоны,Apple,iPhone 13 Pro,128,new,iPhone 13 Pro 128 ГБ,С гарантией магазина,43200
+Смартфоны,Apple,iPhone 13 Pro,128,like_new,iPhone 13 Pro 128 ГБ,Без упаковки,32970
+Смартфоны,Apple,iPhone 13 Pro,128,like_new,iPhone 13 Pro 128 ГБ,Без следов износа,34410
+Смартфоны,Apple,iPhone 13 Pro,128,like_new,iPhone 13 Pro 128 ГБ,Пользовались неделю,35840
+Смартфоны,Apple,iPhone 13 Pro,128,like_new,iPhone 13 Pro 128 ГБ,Есть чек,37270
+Смартфоны,Apple,iPhone 13 Pro,128,like_new,iPhone 13 Pro 128 ГБ,На гарантии,38710
+Смартфоны,Apple,iPhone 13 Pro,128,broken,iPhone 13 Pro 128 ГБ,На запчасти,8830
+Смартфоны,Apple,iPhone 13 Pro,128,broken,iPhone 13 Pro 128 ГБ,После попадания воды,9220
+Смартфоны,Apple,iPhone 13 Pro,128,broken,iPhone 13 Pro 128 ГБ,Не включается,9600
+Смартфоны,Apple,iPhone 13 Pro,128,broken,iPhone 13 Pro 128 ГБ,Не заряжается,9980
+Смартфоны,Apple,iPhone 13 Pro,128,broken,iPhone 13 Pro 128 ГБ,Требуется замена аккумулятора,10370
+Смартфоны,Apple,iPhone 13,128,used,iPhone 13 128 ГБ,Заметные потёртости,22540
+Смартфоны,Apple,iPhone 13,128,used,iPhone 13 128 ГБ,Без коробки,23520
+Смартфоны,Apple,iPhone 13,128,used,iPhone 13 128 ГБ,Всё работает,24500
+Смартфоны,Apple,iPhone 13,128,used,iPhone 13 128 ГБ,С коробкой,25480
+Смартфоны,Apple,iPhone 13,128,used,iPhone 13 128 ГБ,Полный комплект,26460
+Смартфоны,Apple,iPhone 13,128,new,iPhone 13 128 ГБ,Без гарантии,28180
+Смартфоны,Apple,iPhone 13,128,new,iPhone 13 128 ГБ,Заводская упаковка,29400
+Смартфоны,Apple,iPhone 13,128,new,iPhone 13 128 ГБ,Не распакован,30620
+Смартфоны,Apple,iPhone 13,128,new,iPhone 13 128 ГБ,Есть чек,31850
+Смартфоны,Apple,iPhone 13,128,new,iPhone 13 128 ГБ,С гарантией магазина,33080
+Смартфоны,Apple,iPhone 13,128,like_new,iPhone 13 128 ГБ,Без упаковки,25240
+Смартфоны,Apple,iPhone 13,128,like_new,iPhone 13 128 ГБ,Без следов износа,26340
+Смартфоны,Apple,iPhone 13,128,like_new,iPhone 13 128 ГБ,Пользовались неделю,27440
+Смартфоны,Apple,iPhone 13,128,like_new,iPhone 13 128 ГБ,Есть чек,28540
+Смартфоны,Apple,iPhone 13,128,like_new,iPhone 13 128 ГБ,На гарантии,29640
+Смартфоны,Apple,iPhone 13,128,broken,iPhone 13 128 ГБ,На запчасти,6760
+Смартфоны,Apple,iPhone 13,128,broken,iPhone 13 128 ГБ,После попадания воды,7060
+Смартфоны,Apple,iPhone 13,128,broken,iPhone 13 128 ГБ,Не включается,7350
+Смартфоны,Apple,iPhone 13,128,broken,iPhone 13 128 ГБ,Не заряжается,7640
+Смартфоны,Apple,iPhone 13,128,broken,iPhone 13 128 ГБ,Требуется замена аккумулятора,7940
+Смартфоны,Apple,iPhone 12,64,used,iPhone 12 64 ГБ,Заметные потёртости,14720
+Смартфоны,Apple,iPhone 12,64,used,iPhone 12 64 ГБ,Без коробки,15360
+Смартфоны,Apple,iPhone 12,64,used,iPhone 12 64 ГБ,Всё работает,16000
+Смартфоны,Apple,iPhone 12,64,used,iPhone 12 64 ГБ,С коробкой,16640
+Смартфоны,Apple,iPhone 12,64,used,iPhone 12 64 ГБ,Полный комплект,17280
+Смартфоны,Apple,iPhone 12,64,new,iPhone 12 64 ГБ,Без гарантии,18400
+Смартфоны,Apple,iPhone 12,64,new,iPhone 12 64 ГБ,Заводская упаковка,19200
+Смартфоны,Apple,iPhone 12,64,new,iPhone 12 64 ГБ,Не распакован,20000
+Смартфоны,Apple,iPhone 12,64,new,iPhone 12 64 ГБ,Есть чек,20800
+Смартфоны,Apple,iPhone 12,64,new,iPhone 12 64 ГБ,С гарантией магазина,21600
+Смартфоны,Apple,iPhone 12,64,like_new,iPhone 12 64 ГБ,Без упаковки,16490
+Смартфоны,Apple,iPhone 12,64,like_new,iPhone 12 64 ГБ,Без следов износа,17200
+Смартфоны,Apple,iPhone 12,64,like_new,iPhone 12 64 ГБ,Пользовались неделю,17920
+Смартфоны,Apple,iPhone 12,64,like_new,iPhone 12 64 ГБ,Есть чек,18640
+Смартфоны,Apple,iPhone 12,64,like_new,iPhone 12 64 ГБ,На гарантии,19350
+Смартфоны,Apple,iPhone 12,64,broken,iPhone 12 64 ГБ,На запчасти,4420
+Смартфоны,Apple,iPhone 12,64,broken,iPhone 12 64 ГБ,После попадания воды,4610
+Смартфоны,Apple,iPhone 12,64,broken,iPhone 12 64 ГБ,Не включается,4800
+Смартфоны,Apple,iPhone 12,64,broken,iPhone 12 64 ГБ,Не заряжается,4990
+Смартфоны,Apple,iPhone 12,64,broken,iPhone 12 64 ГБ,Требуется замена аккумулятора,5180
+Смартфоны,Apple,iPhone 11,64,used,iPhone 11 64 ГБ,Заметные потёртости,10580
+Смартфоны,Apple,iPhone 11,64,used,iPhone 11 64 ГБ,Без коробки,11040
+Смартфоны,Apple,iPhone 11,64,used,iPhone 11 64 ГБ,Всё работает,11500
+Смартфоны,Apple,iPhone 11,64,used,iPhone 11 64 ГБ,С коробкой,11960
+Смартфоны,Apple,iPhone 11,64,used,iPhone 11 64 ГБ,Полный комплект,12420
+Смартфоны,Apple,iPhone 11,64,new,iPhone 11 64 ГБ,Без гарантии,13220
+Смартфоны,Apple,iPhone 11,64,new,iPhone 11 64 ГБ,Заводская упаковка,13800
+Смартфоны,Apple,iPhone 11,64,new,iPhone 11 64 ГБ,Не распакован,14380
+Смартфоны,Apple,iPhone 11,64,new,iPhone 11 64 ГБ,Есть чек,14950
+Смартфоны,Apple,iPhone 11,64,new,iPhone 11 64 ГБ,С гарантией магазина,15520
+Смартфоны,Apple,iPhone 11,64,like_new,iPhone 11 64 ГБ,Без упаковки,11850
+Смартфоны,Apple,iPhone 11,64,like_new,iPhone 11 64 ГБ,Без следов износа,12360
+Смартфоны,Apple,iPhone 11,64,like_new,iPhone 11 64 ГБ,Пользовались неделю,12880
+Смартфоны,Apple,iPhone 11,64,like_new,iPhone 11 64 ГБ,Есть чек,13400
+Смартфоны,Apple,iPhone 11,64,like_new,iPhone 11 64 ГБ,На гарантии,13910
+Смартфоны,Apple,iPhone 11,64,broken,iPhone 11 64 ГБ,На запчасти,3170
+Смартфоны,Apple,iPhone 11,64,broken,iPhone 11 64 ГБ,После попадания воды,3310
+Смартфоны,Apple,iPhone 11,64,broken,iPhone 11 64 ГБ,Не включается,3450
+Смартфоны,Apple,iPhone 11,64,broken,iPhone 11 64 ГБ,Не заряжается,3590
+Смартфоны,Apple,iPhone 11,64,broken,iPhone 11 64 ГБ,Требуется замена аккумулятора,3730
+Смартфоны,Samsung,Galaxy S25 Ultra,256,used,Galaxy S25 Ultra 256 ГБ,Заметные потёртости,63480
+Смартфоны,Samsung,Galaxy S25 Ultra,256,used,Galaxy S25 Ultra 256 ГБ,Без коробки,66240
+Смартфоны,Samsung,Galaxy S25 Ultra,256,used,Galaxy S25 Ultra 256 ГБ,Всё работает,69000
+Смартфоны,Samsung,Galaxy S25 Ultra,256,used,Galaxy S25 Ultra 256 ГБ,С коробкой,71760
+Смартфоны,Samsung,Galaxy S25 Ultra,256,used,Galaxy S25 Ultra 256 ГБ,Полный комплект,74520
+Смартфоны,Samsung,Galaxy S25 Ultra,256,new,Galaxy S25 Ultra 256 ГБ,Без гарантии,79350
+Смартфоны,Samsung,Galaxy S25 Ultra,256,new,Galaxy S25 Ultra 256 ГБ,Заводская упаковка,82800
+Смартфоны,Samsung,Galaxy S25 Ultra,256,new,Galaxy S25 Ultra 256 ГБ,Не распакован,86250
+Смартфоны,Samsung,Galaxy S25 Ultra,256,new,Galaxy S25 Ultra 256 ГБ,Есть чек,89700
+Смартфоны,Samsung,Galaxy S25 Ultra,256,new,Galaxy S25 Ultra 256 ГБ,С гарантией магазина,93150
+Смартфоны,Samsung,Galaxy S25 Ultra,256,like_new,Galaxy S25 Ultra 256 ГБ,Без упаковки,71100
+Смартфоны,Samsung,Galaxy S25 Ultra,256,like_new,Galaxy S25 Ultra 256 ГБ,Без следов износа,74190
+Смартфоны,Samsung,Galaxy S25 Ultra,256,like_new,Galaxy S25 Ultra 256 ГБ,Пользовались неделю,77280
+Смартфоны,Samsung,Galaxy S25 Ultra,256,like_new,Galaxy S25 Ultra 256 ГБ,Есть чек,80370
+Смартфоны,Samsung,Galaxy S25 Ultra,256,like_new,Galaxy S25 Ultra 256 ГБ,На гарантии,83460
+Смартфоны,Samsung,Galaxy S25 Ultra,256,broken,Galaxy S25 Ultra 256 ГБ,На запчасти,19040
+Смартфоны,Samsung,Galaxy S25 Ultra,256,broken,Galaxy S25 Ultra 256 ГБ,После попадания воды,19870
+Смартфоны,Samsung,Galaxy S25 Ultra,256,broken,Galaxy S25 Ultra 256 ГБ,Не включается,20700
+Смартфоны,Samsung,Galaxy S25 Ultra,256,broken,Galaxy S25 Ultra 256 ГБ,Не заряжается,21530
+Смартфоны,Samsung,Galaxy S25 Ultra,256,broken,Galaxy S25 Ultra 256 ГБ,Требуется замена аккумулятора,22360
+Смартфоны,Samsung,Galaxy S25 Ultra,512,used,Galaxy S25 Ultra 512 ГБ,Заметные потёртости,71300
+Смартфоны,Samsung,Galaxy S25 Ultra,512,used,Galaxy S25 Ultra 512 ГБ,Без коробки,74400
+Смартфоны,Samsung,Galaxy S25 Ultra,512,used,Galaxy S25 Ultra 512 ГБ,Всё работает,77500
+Смартфоны,Samsung,Galaxy S25 Ultra,512,used,Galaxy S25 Ultra 512 ГБ,С коробкой,80600
+Смартфоны,Samsung,Galaxy S25 Ultra,512,used,Galaxy S25 Ultra 512 ГБ,Полный комплект,83700
+Смартфоны,Samsung,Galaxy S25 Ultra,512,new,Galaxy S25 Ultra 512 ГБ,Без гарантии,89120
+Смартфоны,Samsung,Galaxy S25 Ultra,512,new,Galaxy S25 Ultra 512 ГБ,Заводская упаковка,93000
+Смартфоны,Samsung,Galaxy S25 Ultra,512,new,Galaxy S25 Ultra 512 ГБ,Не распакован,96880
+Смартфоны,Samsung,Galaxy S25 Ultra,512,new,Galaxy S25 Ultra 512 ГБ,Есть чек,100750
+Смартфоны,Samsung,Galaxy S25 Ultra,512,new,Galaxy S25 Ultra 512 ГБ,С гарантией магазина,104620
+Смартфоны,Samsung,Galaxy S25 Ultra,512,like_new,Galaxy S25 Ultra 512 ГБ,Без упаковки,79860
+Смартфоны,Samsung,Galaxy S25 Ultra,512,like_new,Galaxy S25 Ultra 512 ГБ,Без следов износа,83330
+Смартфоны,Samsung,Galaxy S25 Ultra,512,like_new,Galaxy S25 Ultra 512 ГБ,Пользовались неделю,86800
+Смартфоны,Samsung,Galaxy S25 Ultra,512,like_new,Galaxy S25 Ultra 512 ГБ,Есть чек,90270
+Смартфоны,Samsung,Galaxy S25 Ultra,512,like_new,Galaxy S25 Ultra 512 ГБ,На гарантии,93740
+Смартфоны,Samsung,Galaxy S25 Ultra,512,broken,Galaxy S25 Ultra 512 ГБ,На запчасти,21390
+Смартфоны,Samsung,Galaxy S25 Ultra,512,broken,Galaxy S25 Ultra 512 ГБ,После попадания воды,22320
+Смартфоны,Samsung,Galaxy S25 Ultra,512,broken,Galaxy S25 Ultra 512 ГБ,Не включается,23250
+Смартфоны,Samsung,Galaxy S25 Ultra,512,broken,Galaxy S25 Ultra 512 ГБ,Не заряжается,24180
+Смартфоны,Samsung,Galaxy S25 Ultra,512,broken,Galaxy S25 Ultra 512 ГБ,Требуется замена аккумулятора,25110
+Смартфоны,Samsung,Galaxy S25,128,used,Galaxy S25 128 ГБ,Заметные потёртости,39100
+Смартфоны,Samsung,Galaxy S25,128,used,Galaxy S25 128 ГБ,Без коробки,40800
+Смартфоны,Samsung,Galaxy S25,128,used,Galaxy S25 128 ГБ,Всё работает,42500
+Смартфоны,Samsung,Galaxy S25,128,used,Galaxy S25 128 ГБ,С коробкой,44200
+Смартфоны,Samsung,Galaxy S25,128,used,Galaxy S25 128 ГБ,Полный комплект,45900
+Смартфоны,Samsung,Galaxy S25,128,new,Galaxy S25 128 ГБ,Без гарантии,48880
+Смартфоны,Samsung,Galaxy S25,128,new,Galaxy S25 128 ГБ,Заводская упаковка,51000
+Смартфоны,Samsung,Galaxy S25,128,new,Galaxy S25 128 ГБ,Не распакован,53120
+Смартфоны,Samsung,Galaxy S25,128,new,Galaxy S25 128 ГБ,Есть чек,55250
+Смартфоны,Samsung,Galaxy S25,128,new,Galaxy S25 128 ГБ,С гарантией магазина,57380
+Смартфоны,Samsung,Galaxy S25,128,like_new,Galaxy S25 128 ГБ,Без упаковки,43790
+Смартфоны,Samsung,Galaxy S25,128,like_new,Galaxy S25 128 ГБ,Без следов износа,45700
+Смартфоны,Samsung,Galaxy S25,128,like_new,Galaxy S25 128 ГБ,Пользовались неделю,47600
+Смартфоны,Samsung,Galaxy S25,128,like_new,Galaxy S25 128 ГБ,Есть чек,49500
+Смартфоны,Samsung,Galaxy S25,128,like_new,Galaxy S25 128 ГБ,На гарантии,51410
+Смартфоны,Samsung,Galaxy S25,128,broken,Galaxy S25 128 ГБ,На запчасти,11730
+Смартфоны,Samsung,Galaxy S25,128,broken,Galaxy S25 128 ГБ,После попадания воды,12240
+Смартфоны,Samsung,Galaxy S25,128,broken,Galaxy S25 128 ГБ,Не включается,12750
+Смартфоны,Samsung,Galaxy S25,128,broken,Galaxy S25 128 ГБ,Не заряжается,13260
+Смартфоны,Samsung,Galaxy S25,128,broken,Galaxy S25 128 ГБ,Требуется замена аккумулятора,13770
+Смартфоны,Samsung,Galaxy S24 Ultra,256,used,Galaxy S24 Ultra 256 ГБ,Заметные потёртости,49680
+Смартфоны,Samsung,Galaxy S24 Ultra,256,used,Galaxy S24 Ultra 256 ГБ,Без коробки,51840
+Смартфоны,Samsung,Galaxy S24 Ultra,256,used,Galaxy S24 Ultra 256 ГБ,Всё работает,54000
+Смартфоны,Samsung,Galaxy S24 Ultra,256,used,Galaxy S24 Ultra 256 ГБ,С коробкой,56160
+Смартфоны,Samsung,Galaxy S24 Ultra,256,used,Galaxy S24 Ultra 256 ГБ,Полный комплект,58320
+Смартфоны,Samsung,Galaxy S24 Ultra,256,new,Galaxy S24 Ultra 256 ГБ,Без гарантии,62100
+Смартфоны,Samsung,Galaxy S24 Ultra,256,new,Galaxy S24 Ultra 256 ГБ,Заводская упаковка,64800
+Смартфоны,Samsung,Galaxy S24 Ultra,256,new,Galaxy S24 Ultra 256 ГБ,Не распакован,67500
+Смартфоны,Samsung,Galaxy S24 Ultra,256,new,Galaxy S24 Ultra 256 ГБ,Есть чек,70200
+Смартфоны,Samsung,Galaxy S24 Ultra,256,new,Galaxy S24 Ultra 256 ГБ,С гарантией магазина,72900
+Смартфоны,Samsung,Galaxy S24 Ultra,256,like_new,Galaxy S24 Ultra 256 ГБ,Без упаковки,55640
+Смартфоны,Samsung,Galaxy S24 Ultra,256,like_new,Galaxy S24 Ultra 256 ГБ,Без следов износа,58060
+Смартфоны,Samsung,Galaxy S24 Ultra,256,like_new,Galaxy S24 Ultra 256 ГБ,Пользовались неделю,60480
+Смартфоны,Samsung,Galaxy S24 Ultra,256,like_new,Galaxy S24 Ultra 256 ГБ,Есть чек,62900
+Смартфоны,Samsung,Galaxy S24 Ultra,256,like_new,Galaxy S24 Ultra 256 ГБ,На гарантии,65320
+Смартфоны,Samsung,Galaxy S24 Ultra,256,broken,Galaxy S24 Ultra 256 ГБ,На запчасти,14900
+Смартфоны,Samsung,Galaxy S24 Ultra,256,broken,Galaxy S24 Ultra 256 ГБ,После попадания воды,15550
+Смартфоны,Samsung,Galaxy S24 Ultra,256,broken,Galaxy S24 Ultra 256 ГБ,Не включается,16200
+Смартфоны,Samsung,Galaxy S24 Ultra,256,broken,Galaxy S24 Ultra 256 ГБ,Не заряжается,16850
+Смартфоны,Samsung,Galaxy S24 Ultra,256,broken,Galaxy S24 Ultra 256 ГБ,Требуется замена аккумулятора,17500
+Смартфоны,Samsung,Galaxy S24 Ultra,512,used,Galaxy S24 Ultra 512 ГБ,Заметные потёртости,56580
+Смартфоны,Samsung,Galaxy S24 Ultra,512,used,Galaxy S24 Ultra 512 ГБ,Без коробки,59040
+Смартфоны,Samsung,Galaxy S24 Ultra,512,used,Galaxy S24 Ultra 512 ГБ,Всё работает,61500
+Смартфоны,Samsung,Galaxy S24 Ultra,512,used,Galaxy S24 Ultra 512 ГБ,С коробкой,63960
+Смартфоны,Samsung,Galaxy S24 Ultra,512,used,Galaxy S24 Ultra 512 ГБ,Полный комплект,66420
+Смартфоны,Samsung,Galaxy S24 Ultra,512,new,Galaxy S24 Ultra 512 ГБ,Без гарантии,70720
+Смартфоны,Samsung,Galaxy S24 Ultra,512,new,Galaxy S24 Ultra 512 ГБ,Заводская упаковка,73800
+Смартфоны,Samsung,Galaxy S24 Ultra,512,new,Galaxy S24 Ultra 512 ГБ,Не распакован,76880
+Смартфоны,Samsung,Galaxy S24 Ultra,512,new,Galaxy S24 Ultra 512 ГБ,Есть чек,79950
+Смартфоны,Samsung,Galaxy S24 Ultra,512,new,Galaxy S24 Ultra 512 ГБ,С гарантией магазина,83020
+Смартфоны,Samsung,Galaxy S24 Ultra,512,like_new,Galaxy S24 Ultra 512 ГБ,Без упаковки,63370
+Смартфоны,Samsung,Galaxy S24 Ultra,512,like_new,Galaxy S24 Ultra 512 ГБ,Без следов износа,66120
+Смартфоны,Samsung,Galaxy S24 Ultra,512,like_new,Galaxy S24 Ultra 512 ГБ,Пользовались неделю,68880
+Смартфоны,Samsung,Galaxy S24 Ultra,512,like_new,Galaxy S24 Ultra 512 ГБ,Есть чек,71640
+Смартфоны,Samsung,Galaxy S24 Ultra,512,like_new,Galaxy S24 Ultra 512 ГБ,На гарантии,74390
+Смартфоны,Samsung,Galaxy S24 Ultra,512,broken,Galaxy S24 Ultra 512 ГБ,На запчасти,16970
+Смартфоны,Samsung,Galaxy S24 Ultra,512,broken,Galaxy S24 Ultra 512 ГБ,После попадания воды,17710
+Смартфоны,Samsung,Galaxy S24 Ultra,512,broken,Galaxy S24 Ultra 512 ГБ,Не включается,18450
+Смартфоны,Samsung,Galaxy S24 Ultra,512,broken,Galaxy S24 Ultra 512 ГБ,Не заряжается,19190
+Смартфоны,Samsung,Galaxy S24 Ultra,512,broken,Galaxy S24 Ultra 512 ГБ,Требуется замена аккумулятора,19930
+Смартфоны,Samsung,Galaxy S24,128,used,Galaxy S24 128 ГБ,Заметные потёртости,31740
+Смартфоны,Samsung,Galaxy S24,128,used,Galaxy S24 128 ГБ,Без коробки,33120
+Смартфоны,Samsung,Galaxy S24,128,used,Galaxy S24 128 ГБ,Всё работает,34500
+Смартфоны,Samsung,Galaxy S24,128,used,Galaxy S24 128 ГБ,С коробкой,35880
+Смартфоны,Samsung,Galaxy S24,128,used,Galaxy S24 128 ГБ,Полный комплект,37260
+Смартфоны,Samsung,Galaxy S24,128,new,Galaxy S24 128 ГБ,Без гарантии,39680
+Смартфоны,Samsung,Galaxy S24,128,new,Galaxy S24 128 ГБ,Заводская упаковка,41400
+Смартфоны,Samsung,Galaxy S24,128,new,Galaxy S24 128 ГБ,Не распакован,43120
+Смартфоны,Samsung,Galaxy S24,128,new,Galaxy S24 128 ГБ,Есть чек,44850
+Смартфоны,Samsung,Galaxy S24,128,new,Galaxy S24 128 ГБ,С гарантией магазина,46580
+Смартфоны,Samsung,Galaxy S24,128,like_new,Galaxy S24 128 ГБ,Без упаковки,35550
+Смартфоны,Samsung,Galaxy S24,128,like_new,Galaxy S24 128 ГБ,Без следов износа,37090
+Смартфоны,Samsung,Galaxy S24,128,like_new,Galaxy S24 128 ГБ,Пользовались неделю,38640
+Смартфоны,Samsung,Galaxy S24,128,like_new,Galaxy S24 128 ГБ,Есть чек,40190
+Смартфоны,Samsung,Galaxy S24,128,like_new,Galaxy S24 128 ГБ,На гарантии,41730
+Смартфоны,Samsung,Galaxy S24,128,broken,Galaxy S24 128 ГБ,На запчасти,9520
+Смартфоны,Samsung,Galaxy S24,128,broken,Galaxy S24 128 ГБ,После попадания воды,9940
+Смартфоны,Samsung,Galaxy S24,128,broken,Galaxy S24 128 ГБ,Не включается,10350
+Смартфоны,Samsung,Galaxy S24,128,broken,Galaxy S24 128 ГБ,Не заряжается,10760
+Смартфоны,Samsung,Galaxy S24,128,broken,Galaxy S24 128 ГБ,Требуется замена аккумулятора,11180
+Смартфоны,Samsung,Galaxy S23 Ultra,256,used,Galaxy S23 Ultra 256 ГБ,Заметные потёртости,36340
+Смартфоны,Samsung,Galaxy S23 Ultra,256,used,Galaxy S23 Ultra 256 ГБ,Без коробки,37920
+Смартфоны,Samsung,Galaxy S23 Ultra,256,used,Galaxy S23 Ultra 256 ГБ,Всё работает,39500
+Смартфоны,Samsung,Galaxy S23 Ultra,256,used,Galaxy S23 Ultra 256 ГБ,С коробкой,41080
+Смартфоны,Samsung,Galaxy S23 Ultra,256,used,Galaxy S23 Ultra 256 ГБ,Полный комплект,42660
+Смартфоны,Samsung,Galaxy S23 Ultra,256,new,Galaxy S23 Ultra 256 ГБ,Без гарантии,45420
+Смартфоны,Samsung,Galaxy S23 Ultra,256,new,Galaxy S23 Ultra 256 ГБ,Заводская упаковка,47400
+Смартфоны,Samsung,Galaxy S23 Ultra,256,new,Galaxy S23 Ultra 256 ГБ,Не распакован,49380
+Смартфоны,Samsung,Galaxy S23 Ultra,256,new,Galaxy S23 Ultra 256 ГБ,Есть чек,51350
+Смартфоны,Samsung,Galaxy S23 Ultra,256,new,Galaxy S23 Ultra 256 ГБ,С гарантией магазина,53320
+Смартфоны,Samsung,Galaxy S23 Ultra,256,like_new,Galaxy S23 Ultra 256 ГБ,Без упаковки,40700
+Смартфоны,Samsung,Galaxy S23 Ultra,256,like_new,Galaxy S23 Ultra 256 ГБ,Без следов износа,42470
+Смартфоны,Samsung,Galaxy S23 Ultra,256,like_new,Galaxy S23 Ultra 256 ГБ,Пользовались неделю,44240
+Смартфоны,Samsung,Galaxy S23 Ultra,256,like_new,Galaxy S23 Ultra 256 ГБ,Есть чек,46010
+Смартфоны,Samsung,Galaxy S23 Ultra,256,like_new,Galaxy S23 Ultra 256 ГБ,На гарантии,47780
+Смартфоны,Samsung,Galaxy S23 Ultra,256,broken,Galaxy S23 Ultra 256 ГБ,На запчасти,10900
+Смартфоны,Samsung,Galaxy S23 Ultra,256,broken,Galaxy S23 Ultra 256 ГБ,После попадания воды,11380
+Смартфоны,Samsung,Galaxy S23 Ultra,256,broken,Galaxy S23 Ultra 256 ГБ,Не включается,11850
+Смартфоны,Samsung,Galaxy S23 Ultra,256,broken,Galaxy S23 Ultra 256 ГБ,Не заряжается,12320
+Смартфоны,Samsung,Galaxy S23 Ultra,256,broken,Galaxy S23 Ultra 256 ГБ,Требуется замена аккумулятора,12800
+Смартфоны,Samsung,Galaxy A55,128,used,Galaxy A55 128 ГБ,Заметные потёртости,17020
+Смартфоны,Samsung,Galaxy A55,128,used,Galaxy A55 128 ГБ,Без коробки,17760
+Смартфоны,Samsung,Galaxy A55,128,used,Galaxy A55 128 ГБ,Всё работает,18500
+Смартфоны,Samsung,Galaxy A55,128,used,Galaxy A55 128 ГБ,С коробкой,19240
+Смартфоны,Samsung,Galaxy A55,128,used,Galaxy A55 128 ГБ,Полный комплект,19980
+Смартфоны,Samsung,Galaxy A55,128,new,Galaxy A55 128 ГБ,Без гарантии,21280
+Смартфоны,Samsung,Galaxy A55,128,new,Galaxy A55 128 ГБ,Заводская упаковка,22200
+Смартфоны,Samsung,Galaxy A55,128,new,Galaxy A55 128 ГБ,Не распакован,23120
+Смартфоны,Samsung,Galaxy A55,128,new,Galaxy A55 128 ГБ,Есть чек,24050
+Смартфоны,Samsung,Galaxy A55,128,new,Galaxy A55 128 ГБ,С гарантией магазина,24980
+Смартфоны,Samsung,Galaxy A55,128,like_new,Galaxy A55 128 ГБ,Без упаковки,19060
+Смартфоны,Samsung,Galaxy A55,128,like_new,Galaxy A55 128 ГБ,Без следов износа,19890
+Смартфоны,Samsung,Galaxy A55,128,like_new,Galaxy A55 128 ГБ,Пользовались неделю,20720
+Смартфоны,Samsung,Galaxy A55,128,like_new,Galaxy A55 128 ГБ,Есть чек,21550
+Смартфоны,Samsung,Galaxy A55,128,like_new,Galaxy A55 128 ГБ,На гарантии,22380
+Смартфоны,Samsung,Galaxy A55,128,broken,Galaxy A55 128 ГБ,На запчасти,5110
+Смартфоны,Samsung,Galaxy A55,128,broken,Galaxy A55 128 ГБ,После попадания воды,5330
+Смартфоны,Samsung,Galaxy A55,128,broken,Galaxy A55 128 ГБ,Не включается,5550
+Смартфоны,Samsung,Galaxy A55,128,broken,Galaxy A55 128 ГБ,Не заряжается,5770
+Смартфоны,Samsung,Galaxy A55,128,broken,Galaxy A55 128 ГБ,Требуется замена аккумулятора,5990
+Смартфоны,Samsung,Galaxy A35,128,used,Galaxy A35 128 ГБ,Заметные потёртости,13060
+Смартфоны,Samsung,Galaxy A35,128,used,Galaxy A35 128 ГБ,Без коробки,13630
+Смартфоны,Samsung,Galaxy A35,128,used,Galaxy A35 128 ГБ,Всё работает,14200
+Смартфоны,Samsung,Galaxy A35,128,used,Galaxy A35 128 ГБ,С коробкой,14770
+Смартфоны,Samsung,Galaxy A35,128,used,Galaxy A35 128 ГБ,Полный комплект,15340
+Смартфоны,Samsung,Galaxy A35,128,new,Galaxy A35 128 ГБ,Без гарантии,16330
+Смартфоны,Samsung,Galaxy A35,128,new,Galaxy A35 128 ГБ,Заводская упаковка,17040
+Смартфоны,Samsung,Galaxy A35,128,new,Galaxy A35 128 ГБ,Не распакован,17750
+Смартфоны,Samsung,Galaxy A35,128,new,Galaxy A35 128 ГБ,Есть чек,18460
+Смартфоны,Samsung,Galaxy A35,128,new,Galaxy A35 128 ГБ,С гарантией магазина,19170
+Смартфоны,Samsung,Galaxy A35,128,like_new,Galaxy A35 128 ГБ,Без упаковки,14630
+Смартфоны,Samsung,Galaxy A35,128,like_new,Galaxy A35 128 ГБ,Без следов износа,15270
+Смартфоны,Samsung,Galaxy A35,128,like_new,Galaxy A35 128 ГБ,Пользовались неделю,15900
+Смартфоны,Samsung,Galaxy A35,128,like_new,Galaxy A35 128 ГБ,Есть чек,16540
+Смартфоны,Samsung,Galaxy A35,128,like_new,Galaxy A35 128 ГБ,На гарантии,17180
+Смартфоны,Samsung,Galaxy A35,128,broken,Galaxy A35 128 ГБ,На запчасти,3920
+Смартфоны,Samsung,Galaxy A35,128,broken,Galaxy A35 128 ГБ,После попадания воды,4090
+Смартфоны,Samsung,Galaxy A35,128,broken,Galaxy A35 128 ГБ,Не включается,4260
+Смартфоны,Samsung,Galaxy A35,128,broken,Galaxy A35 128 ГБ,Не заряжается,4430
+Смартфоны,Samsung,Galaxy A35,128,broken,Galaxy A35 128 ГБ,Требуется замена аккумулятора,4600
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,used,Redmi Note 13 Pro 256 ГБ,Заметные потёртости,14260
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,used,Redmi Note 13 Pro 256 ГБ,Без коробки,14880
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,used,Redmi Note 13 Pro 256 ГБ,Всё работает,15500
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,used,Redmi Note 13 Pro 256 ГБ,С коробкой,16120
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,used,Redmi Note 13 Pro 256 ГБ,Полный комплект,16740
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,new,Redmi Note 13 Pro 256 ГБ,Без гарантии,17820
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,new,Redmi Note 13 Pro 256 ГБ,Заводская упаковка,18600
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,new,Redmi Note 13 Pro 256 ГБ,Не распакован,19380
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,new,Redmi Note 13 Pro 256 ГБ,Есть чек,20150
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,new,Redmi Note 13 Pro 256 ГБ,С гарантией магазина,20920
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,like_new,Redmi Note 13 Pro 256 ГБ,Без упаковки,15970
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,like_new,Redmi Note 13 Pro 256 ГБ,Без следов износа,16670
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,like_new,Redmi Note 13 Pro 256 ГБ,Пользовались неделю,17360
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,like_new,Redmi Note 13 Pro 256 ГБ,Есть чек,18050
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,like_new,Redmi Note 13 Pro 256 ГБ,На гарантии,18750
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,broken,Redmi Note 13 Pro 256 ГБ,На запчасти,4280
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,broken,Redmi Note 13 Pro 256 ГБ,После попадания воды,4460
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,broken,Redmi Note 13 Pro 256 ГБ,Не включается,4650
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,broken,Redmi Note 13 Pro 256 ГБ,Не заряжается,4840
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,broken,Redmi Note 13 Pro 256 ГБ,Требуется замена аккумулятора,5020
+Смартфоны,Xiaomi,Redmi Note 13,128,used,Redmi Note 13 128 ГБ,Заметные потёртости,9380
+Смартфоны,Xiaomi,Redmi Note 13,128,used,Redmi Note 13 128 ГБ,Без коробки,9790
+Смартфоны,Xiaomi,Redmi Note 13,128,used,Redmi Note 13 128 ГБ,Всё работает,10200
+Смартфоны,Xiaomi,Redmi Note 13,128,used,Redmi Note 13 128 ГБ,С коробкой,10610
+Смартфоны,Xiaomi,Redmi Note 13,128,used,Redmi Note 13 128 ГБ,Полный комплект,11020
+Смартфоны,Xiaomi,Redmi Note 13,128,new,Redmi Note 13 128 ГБ,Без гарантии,11730
+Смартфоны,Xiaomi,Redmi Note 13,128,new,Redmi Note 13 128 ГБ,Заводская упаковка,12240
+Смартфоны,Xiaomi,Redmi Note 13,128,new,Redmi Note 13 128 ГБ,Не распакован,12750
+Смартфоны,Xiaomi,Redmi Note 13,128,new,Redmi Note 13 128 ГБ,Есть чек,13260
+Смартфоны,Xiaomi,Redmi Note 13,128,new,Redmi Note 13 128 ГБ,С гарантией магазина,13770
+Смартфоны,Xiaomi,Redmi Note 13,128,like_new,Redmi Note 13 128 ГБ,Без упаковки,10510
+Смартфоны,Xiaomi,Redmi Note 13,128,like_new,Redmi Note 13 128 ГБ,Без следов износа,10970
+Смартфоны,Xiaomi,Redmi Note 13,128,like_new,Redmi Note 13 128 ГБ,Пользовались неделю,11420
+Смартфоны,Xiaomi,Redmi Note 13,128,like_new,Redmi Note 13 128 ГБ,Есть чек,11880
+Смартфоны,Xiaomi,Redmi Note 13,128,like_new,Redmi Note 13 128 ГБ,На гарантии,12340
+Смартфоны,Xiaomi,Redmi Note 13,128,broken,Redmi Note 13 128 ГБ,На запчасти,2820
+Смартфоны,Xiaomi,Redmi Note 13,128,broken,Redmi Note 13 128 ГБ,После попадания воды,2940
+Смартфоны,Xiaomi,Redmi Note 13,128,broken,Redmi Note 13 128 ГБ,Не включается,3060
+Смартфоны,Xiaomi,Redmi Note 13,128,broken,Redmi Note 13 128 ГБ,Не заряжается,3180
+Смартфоны,Xiaomi,Redmi Note 13,128,broken,Redmi Note 13 128 ГБ,Требуется замена аккумулятора,3300
+Смартфоны,Xiaomi,Redmi Note 12,128,used,Redmi Note 12 128 ГБ,Заметные потёртости,7180
+Смартфоны,Xiaomi,Redmi Note 12,128,used,Redmi Note 12 128 ГБ,Без коробки,7490
+Смартфоны,Xiaomi,Redmi Note 12,128,used,Redmi Note 12 128 ГБ,Всё работает,7800
+Смартфоны,Xiaomi,Redmi Note 12,128,used,Redmi Note 12 128 ГБ,С коробкой,8110
+Смартфоны,Xiaomi,Redmi Note 12,128,used,Redmi Note 12 128 ГБ,Полный комплект,8420
+Смартфоны,Xiaomi,Redmi Note 12,128,new,Redmi Note 12 128 ГБ,Без гарантии,8970
+Смартфоны,Xiaomi,Redmi Note 12,128,new,Redmi Note 12 128 ГБ,Заводская упаковка,9360
+Смартфоны,Xiaomi,Redmi Note 12,128,new,Redmi Note 12 128 ГБ,Не распакован,9750
+Смартфоны,Xiaomi,Redmi Note 12,128,new,Redmi Note 12 128 ГБ,Есть чек,10140
+Смартфоны,Xiaomi,Redmi Note 12,128,new,Redmi Note 12 128 ГБ,С гарантией магазина,10530
+Смартфоны,Xiaomi,Redmi Note 12,128,like_new,Redmi Note 12 128 ГБ,Без упаковки,8040
+Смартфоны,Xiaomi,Redmi Note 12,128,like_new,Redmi Note 12 128 ГБ,Без следов износа,8390
+Смартфоны,Xiaomi,Redmi Note 12,128,like_new,Redmi Note 12 128 ГБ,Пользовались неделю,8740
+Смартфоны,Xiaomi,Redmi Note 12,128,like_new,Redmi Note 12 128 ГБ,Есть чек,9090
+Смартфоны,Xiaomi,Redmi Note 12,128,like_new,Redmi Note 12 128 ГБ,На гарантии,9430
+Смартфоны,Xiaomi,Redmi Note 12,128,broken,Redmi Note 12 128 ГБ,На запчасти,2150
+Смартфоны,Xiaomi,Redmi Note 12,128,broken,Redmi Note 12 128 ГБ,После попадания воды,2250
+Смартфоны,Xiaomi,Redmi Note 12,128,broken,Redmi Note 12 128 ГБ,Не включается,2340
+Смартфоны,Xiaomi,Redmi Note 12,128,broken,Redmi Note 12 128 ГБ,Не заряжается,2430
+Смартфоны,Xiaomi,Redmi Note 12,128,broken,Redmi Note 12 128 ГБ,Требуется замена аккумулятора,2530
+Смартфоны,Xiaomi,POCO X6 Pro,256,used,POCO X6 Pro 256 ГБ,Заметные потёртости,16380
+Смартфоны,Xiaomi,POCO X6 Pro,256,used,POCO X6 Pro 256 ГБ,Без коробки,17090
+Смартфоны,Xiaomi,POCO X6 Pro,256,used,POCO X6 Pro 256 ГБ,Всё работает,17800
+Смартфоны,Xiaomi,POCO X6 Pro,256,used,POCO X6 Pro 256 ГБ,С коробкой,18510
+Смартфоны,Xiaomi,POCO X6 Pro,256,used,POCO X6 Pro 256 ГБ,Полный комплект,19220
+Смартфоны,Xiaomi,POCO X6 Pro,256,new,POCO X6 Pro 256 ГБ,Без гарантии,20470
+Смартфоны,Xiaomi,POCO X6 Pro,256,new,POCO X6 Pro 256 ГБ,Заводская упаковка,21360
+Смартфоны,Xiaomi,POCO X6 Pro,256,new,POCO X6 Pro 256 ГБ,Не распакован,22250
+Смартфоны,Xiaomi,POCO X6 Pro,256,new,POCO X6 Pro 256 ГБ,Есть чек,23140
+Смартфоны,Xiaomi,POCO X6 Pro,256,new,POCO X6 Pro 256 ГБ,С гарантией магазина,24030
+Смартфоны,Xiaomi,POCO X6 Pro,256,like_new,POCO X6 Pro 256 ГБ,Без упаковки,18340
+Смартфоны,Xiaomi,POCO X6 Pro,256,like_new,POCO X6 Pro 256 ГБ,Без следов износа,19140
+Смартфоны,Xiaomi,POCO X6 Pro,256,like_new,POCO X6 Pro 256 ГБ,Пользовались неделю,19940
+Смартфоны,Xiaomi,POCO X6 Pro,256,like_new,POCO X6 Pro 256 ГБ,Есть чек,20730
+Смартфоны,Xiaomi,POCO X6 Pro,256,like_new,POCO X6 Pro 256 ГБ,На гарантии,21530
+Смартфоны,Xiaomi,POCO X6 Pro,256,broken,POCO X6 Pro 256 ГБ,На запчасти,4910
+Смартфоны,Xiaomi,POCO X6 Pro,256,broken,POCO X6 Pro 256 ГБ,После попадания воды,5130
+Смартфоны,Xiaomi,POCO X6 Pro,256,broken,POCO X6 Pro 256 ГБ,Не включается,5340
+Смартфоны,Xiaomi,POCO X6 Pro,256,broken,POCO X6 Pro 256 ГБ,Не заряжается,5550
+Смартфоны,Xiaomi,POCO X6 Pro,256,broken,POCO X6 Pro 256 ГБ,Требуется замена аккумулятора,5770
+Смартфоны,Google,Pixel 9 Pro,128,used,Pixel 9 Pro 128 ГБ,Заметные потёртости,39560
+Смартфоны,Google,Pixel 9 Pro,128,used,Pixel 9 Pro 128 ГБ,Без коробки,41280
+Смартфоны,Google,Pixel 9 Pro,128,used,Pixel 9 Pro 128 ГБ,Всё работает,43000
+Смартфоны,Google,Pixel 9 Pro,128,used,Pixel 9 Pro 128 ГБ,С коробкой,44720
+Смартфоны,Google,Pixel 9 Pro,128,used,Pixel 9 Pro 128 ГБ,Полный комплект,46440
+Смартфоны,Google,Pixel 9 Pro,128,new,Pixel 9 Pro 128 ГБ,Без гарантии,49450
+Смартфоны,Google,Pixel 9 Pro,128,new,Pixel 9 Pro 128 ГБ,Заводская упаковка,51600
+Смартфоны,Google,Pixel 9 Pro,128,new,Pixel 9 Pro 128 ГБ,Не распакован,53750
+Смартфоны,Google,Pixel 9 Pro,128,new,Pixel 9 Pro 128 ГБ,Есть чек,55900
+Смартфоны,Google,Pixel 9 Pro,128,new,Pixel 9 Pro 128 ГБ,С гарантией магазина,58050
+Смартфоны,Google,Pixel 9 Pro,128,like_new,Pixel 9 Pro 128 ГБ,Без упаковки,44310
+Смартфоны,Google,Pixel 9 Pro,128,like_new,Pixel 9 Pro 128 ГБ,Без следов износа,46230
+Смартфоны,Google,Pixel 9 Pro,128,like_new,Pixel 9 Pro 128 ГБ,Пользовались неделю,48160
+Смартфоны,Google,Pixel 9 Pro,128,like_new,Pixel 9 Pro 128 ГБ,Есть чек,50090
+Смартфоны,Google,Pixel 9 Pro,128,like_new,Pixel 9 Pro 128 ГБ,На гарантии,52010
+Смартфоны,Google,Pixel 9 Pro,128,broken,Pixel 9 Pro 128 ГБ,На запчасти,11870
+Смартфоны,Google,Pixel 9 Pro,128,broken,Pixel 9 Pro 128 ГБ,После попадания воды,12380
+Смартфоны,Google,Pixel 9 Pro,128,broken,Pixel 9 Pro 128 ГБ,Не включается,12900
+Смартфоны,Google,Pixel 9 Pro,128,broken,Pixel 9 Pro 128 ГБ,Не заряжается,13420
+Смартфоны,Google,Pixel 9 Pro,128,broken,Pixel 9 Pro 128 ГБ,Требуется замена аккумулятора,13930
+Смартфоны,Google,Pixel 8,128,used,Pixel 8 128 ГБ,Заметные потёртости,23000
+Смартфоны,Google,Pixel 8,128,used,Pixel 8 128 ГБ,Без коробки,24000
+Смартфоны,Google,Pixel 8,128,used,Pixel 8 128 ГБ,Всё работает,25000
+Смартфоны,Google,Pixel 8,128,used,Pixel 8 128 ГБ,С коробкой,26000
+Смартфоны,Google,Pixel 8,128,used,Pixel 8 128 ГБ,Полный комплект,27000
+Смартфоны,Google,Pixel 8,128,new,Pixel 8 128 ГБ,Без гарантии,28750
+Смартфоны,Google,Pixel 8,128,new,Pixel 8 128 ГБ,Заводская упаковка,30000
+Смартфоны,Google,Pixel 8,128,new,Pixel 8 128 ГБ,Не распакован,31250
+Смартфоны,Google,Pixel 8,128,new,Pixel 8 128 ГБ,Есть чек,32500
+Смартфоны,Google,Pixel 8,128,new,Pixel 8 128 ГБ,С гарантией магазина,33750
+Смартфоны,Google,Pixel 8,128,like_new,Pixel 8 128 ГБ,Без упаковки,25760
+Смартфоны,Google,Pixel 8,128,like_new,Pixel 8 128 ГБ,Без следов износа,26880
+Смартфоны,Google,Pixel 8,128,like_new,Pixel 8 128 ГБ,Пользовались неделю,28000
+Смартфоны,Google,Pixel 8,128,like_new,Pixel 8 128 ГБ,Есть чек,29120
+Смартфоны,Google,Pixel 8,128,like_new,Pixel 8 128 ГБ,На гарантии,30240
+Смартфоны,Google,Pixel 8,128,broken,Pixel 8 128 ГБ,На запчасти,6900
+Смартфоны,Google,Pixel 8,128,broken,Pixel 8 128 ГБ,После попадания воды,7200
+Смартфоны,Google,Pixel 8,128,broken,Pixel 8 128 ГБ,Не включается,7500
+Смартфоны,Google,Pixel 8,128,broken,Pixel 8 128 ГБ,Не заряжается,7800
+Смартфоны,Google,Pixel 8,128,broken,Pixel 8 128 ГБ,Требуется замена аккумулятора,8100
+Ноутбуки,Apple,MacBook Air M1,256,used,MacBook Air M1 256 ГБ,Заметные потёртости,37260
+Ноутбуки,Apple,MacBook Air M1,256,used,MacBook Air M1 256 ГБ,Без коробки,38880
+Ноутбуки,Apple,MacBook Air M1,256,used,MacBook Air M1 256 ГБ,Всё работает,40500
+Ноутбуки,Apple,MacBook Air M1,256,used,MacBook Air M1 256 ГБ,С коробкой,42120
+Ноутбуки,Apple,MacBook Air M1,256,used,MacBook Air M1 256 ГБ,Полный комплект,43740
+Ноутбуки,Apple,MacBook Air M1,256,new,MacBook Air M1 256 ГБ,Без гарантии,46580
+Ноутбуки,Apple,MacBook Air M1,256,new,MacBook Air M1 256 ГБ,Заводская упаковка,48600
+Ноутбуки,Apple,MacBook Air M1,256,new,MacBook Air M1 256 ГБ,Не распакован,50620
+Ноутбуки,Apple,MacBook Air M1,256,new,MacBook Air M1 256 ГБ,Есть чек,52650
+Ноутбуки,Apple,MacBook Air M1,256,new,MacBook Air M1 256 ГБ,С гарантией магазина,54680
+Ноутбуки,Apple,MacBook Air M1,256,like_new,MacBook Air M1 256 ГБ,Без упаковки,41730
+Ноутбуки,Apple,MacBook Air M1,256,like_new,MacBook Air M1 256 ГБ,Без следов износа,43550
+Ноутбуки,Apple,MacBook Air M1,256,like_new,MacBook Air M1 256 ГБ,Пользовались неделю,45360
+Ноутбуки,Apple,MacBook Air M1,256,like_new,MacBook Air M1 256 ГБ,Есть чек,47170
+Ноутбуки,Apple,MacBook Air M1,256,like_new,MacBook Air M1 256 ГБ,На гарантии,48990
+Ноутбуки,Apple,MacBook Air M1,256,broken,MacBook Air M1 256 ГБ,На запчасти,11180
+Ноутбуки,Apple,MacBook Air M1,256,broken,MacBook Air M1 256 ГБ,После попадания воды,11660
+Ноутбуки,Apple,MacBook Air M1,256,broken,MacBook Air M1 256 ГБ,Не включается,12150
+Ноутбуки,Apple,MacBook Air M1,256,broken,MacBook Air M1 256 ГБ,Не заряжается,12640
+Ноутбуки,Apple,MacBook Air M1,256,broken,MacBook Air M1 256 ГБ,Требуется замена аккумулятора,13120
+Ноутбуки,Apple,MacBook Air M2,256,used,MacBook Air M2 256 ГБ,Заметные потёртости,50600
+Ноутбуки,Apple,MacBook Air M2,256,used,MacBook Air M2 256 ГБ,Без коробки,52800
+Ноутбуки,Apple,MacBook Air M2,256,used,MacBook Air M2 256 ГБ,Всё работает,55000
+Ноутбуки,Apple,MacBook Air M2,256,used,MacBook Air M2 256 ГБ,С коробкой,57200
+Ноутбуки,Apple,MacBook Air M2,256,used,MacBook Air M2 256 ГБ,Полный комплект,59400
+Ноутбуки,Apple,MacBook Air M2,256,new,MacBook Air M2 256 ГБ,Без гарантии,63250
+Ноутбуки,Apple,MacBook Air M2,256,new,MacBook Air M2 256 ГБ,Заводская упаковка,66000
+Ноутбуки,Apple,MacBook Air M2,256,new,MacBook Air M2 256 ГБ,Не распакован,68750
+Ноутбуки,Apple,MacBook Air M2,256,new,MacBook Air M2 256 ГБ,Есть чек,71500
+Ноутбуки,Apple,MacBook Air M2,256,new,MacBook Air M2 256 ГБ,С гарантией магазина,74250
+Ноутбуки,Apple,MacBook Air M2,256,like_new,MacBook Air M2 256 ГБ,Без упаковки,56670
+Ноутбуки,Apple,MacBook Air M2,256,like_new,MacBook Air M2 256 ГБ,Без следов износа,59140
+Ноутбуки,Apple,MacBook Air M2,256,like_new,MacBook Air M2 256 ГБ,Пользовались неделю,61600
+Ноутбуки,Apple,MacBook Air M2,256,like_new,MacBook Air M2 256 ГБ,Есть чек,64060
+Ноутбуки,Apple,MacBook Air M2,256,like_new,MacBook Air M2 256 ГБ,На гарантии,66530
+Ноутбуки,Apple,MacBook Air M2,256,broken,MacBook Air M2 256 ГБ,На запчасти,15180
+Ноутбуки,Apple,MacBook Air M2,256,broken,MacBook Air M2 256 ГБ,После попадания воды,15840
+Ноутбуки,Apple,MacBook Air M2,256,broken,MacBook Air M2 256 ГБ,Не включается,16500
+Ноутбуки,Apple,MacBook Air M2,256,broken,MacBook Air M2 256 ГБ,Не заряжается,17160
+Ноутбуки,Apple,MacBook Air M2,256,broken,MacBook Air M2 256 ГБ,Требуется замена аккумулятора,17820
+Ноутбуки,Apple,MacBook Air M2,512,used,MacBook Air M2 512 ГБ,Заметные потёртости,58880
+Ноутбуки,Apple,MacBook Air M2,512,used,MacBook Air M2 512 ГБ,Без коробки,61440
+Ноутбуки,Apple,MacBook Air M2,512,used,MacBook Air M2 512 ГБ,Всё работает,64000
+Ноутбуки,Apple,MacBook Air M2,512,used,MacBook Air M2 512 ГБ,С коробкой,66560
+Ноутбуки,Apple,MacBook Air M2,512,used,MacBook Air M2 512 ГБ,Полный комплект,69120
+Ноутбуки,Apple,MacBook Air M2,512,new,MacBook Air M2 512 ГБ,Без гарантии,73600
+Ноутбуки,Apple,MacBook Air M2,512,new,MacBook Air M2 512 ГБ,Заводская упаковка,76800
+Ноутбуки,Apple,MacBook Air M2,512,new,MacBook Air M2 512 ГБ,Не распакован,80000
+Ноутбуки,Apple,MacBook Air M2,512,new,MacBook Air M2 512 ГБ,Есть чек,83200
+Ноутбуки,Apple,MacBook Air M2,512,new,MacBook Air M2 512 ГБ,С гарантией магазина,86400
+Ноутбуки,Apple,MacBook Air M2,512,like_new,MacBook Air M2 512 ГБ,Без упаковки,65950
+Ноутбуки,Apple,MacBook Air M2,512,like_new,MacBook Air M2 512 ГБ,Без следов износа,68810
+Ноутбуки,Apple,MacBook Air M2,512,like_new,MacBook Air M2 512 ГБ,Пользовались неделю,71680
+Ноутбуки,Apple,MacBook Air M2,512,like_new,MacBook Air M2 512 ГБ,Есть чек,74550
+Ноутбуки,Apple,MacBook Air M2,512,like_new,MacBook Air M2 512 ГБ,На гарантии,77410
+Ноутбуки,Apple,MacBook Air M2,512,broken,MacBook Air M2 512 ГБ,На запчасти,17660
+Ноутбуки,Apple,MacBook Air M2,512,broken,MacBook Air M2 512 ГБ,После попадания воды,18430
+Ноутбуки,Apple,MacBook Air M2,512,broken,MacBook Air M2 512 ГБ,Не включается,19200
+Ноутбуки,Apple,MacBook Air M2,512,broken,MacBook Air M2 512 ГБ,Не заряжается,19970
+Ноутбуки,Apple,MacBook Air M2,512,broken,MacBook Air M2 512 ГБ,Требуется замена аккумулятора,20740
+Ноутбуки,Apple,MacBook Air M3,256,used,MacBook Air M3 256 ГБ,Заметные потёртости,65320
+Ноутбуки,Apple,MacBook Air M3,256,used,MacBook Air M3 256 ГБ,Без коробки,68160
+Ноутбуки,Apple,MacBook Air M3,256,used,MacBook Air M3 256 ГБ,Всё работает,71000
+Ноутбуки,Apple,MacBook Air M3,256,used,MacBook Air M3 256 ГБ,С коробкой,73840
+Ноутбуки,Apple,MacBook Air M3,256,used,MacBook Air M3 256 ГБ,Полный комплект,76680
+Ноутбуки,Apple,MacBook Air M3,256,new,MacBook Air M3 256 ГБ,Без гарантии,81650
+Ноутбуки,Apple,MacBook Air M3,256,new,MacBook Air M3 256 ГБ,Заводская упаковка,85200
+Ноутбуки,Apple,MacBook Air M3,256,new,MacBook Air M3 256 ГБ,Не распакован,88750
+Ноутбуки,Apple,MacBook Air M3,256,new,MacBook Air M3 256 ГБ,Есть чек,92300
+Ноутбуки,Apple,MacBook Air M3,256,new,MacBook Air M3 256 ГБ,С гарантией магазина,95850
+Ноутбуки,Apple,MacBook Air M3,256,like_new,MacBook Air M3 256 ГБ,Без упаковки,73160
+Ноутбуки,Apple,MacBook Air M3,256,like_new,MacBook Air M3 256 ГБ,Без следов износа,76340
+Ноутбуки,Apple,MacBook Air M3,256,like_new,MacBook Air M3 256 ГБ,Пользовались неделю,79520
+Ноутбуки,Apple,MacBook Air M3,256,like_new,MacBook Air M3 256 ГБ,Есть чек,82700
+Ноутбуки,Apple,MacBook Air M3,256,like_new,MacBook Air M3 256 ГБ,На гарантии,85880
+Ноутбуки,Apple,MacBook Air M3,256,broken,MacBook Air M3 256 ГБ,На запчасти,19600
+Ноутбуки,Apple,MacBook Air M3,256,broken,MacBook Air M3 256 ГБ,После попадания воды,20450
+Ноутбуки,Apple,MacBook Air M3,256,broken,MacBook Air M3 256 ГБ,Не включается,21300
+Ноутбуки,Apple,MacBook Air M3,256,broken,MacBook Air M3 256 ГБ,Не заряжается,22150
+Ноутбуки,Apple,MacBook Air M3,256,broken,MacBook Air M3 256 ГБ,Требуется замена аккумулятора,23000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,used,MacBook Pro M3 Pro 512 ГБ,Заметные потёртости,115000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,used,MacBook Pro M3 Pro 512 ГБ,Без коробки,120000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,used,MacBook Pro M3 Pro 512 ГБ,Всё работает,125000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,used,MacBook Pro M3 Pro 512 ГБ,С коробкой,130000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,used,MacBook Pro M3 Pro 512 ГБ,Полный комплект,135000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,new,MacBook Pro M3 Pro 512 ГБ,Без гарантии,143750
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,new,MacBook Pro M3 Pro 512 ГБ,Заводская упаковка,150000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,new,MacBook Pro M3 Pro 512 ГБ,Не распакован,156250
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,new,MacBook Pro M3 Pro 512 ГБ,Есть чек,162500
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,new,MacBook Pro M3 Pro 512 ГБ,С гарантией магазина,168750
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,like_new,MacBook Pro M3 Pro 512 ГБ,Без упаковки,128800
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,like_new,MacBook Pro M3 Pro 512 ГБ,Без следов износа,134400
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,like_new,MacBook Pro M3 Pro 512 ГБ,Пользовались неделю,140000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,like_new,MacBook Pro M3 Pro 512 ГБ,Есть чек,145600
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,like_new,MacBook Pro M3 Pro 512 ГБ,На гарантии,151200
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,broken,MacBook Pro M3 Pro 512 ГБ,На запчасти,34500
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,broken,MacBook Pro M3 Pro 512 ГБ,После попадания воды,36000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,broken,MacBook Pro M3 Pro 512 ГБ,Не включается,37500
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,broken,MacBook Pro M3 Pro 512 ГБ,Не заряжается,39000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,broken,MacBook Pro M3 Pro 512 ГБ,Требуется замена аккумулятора,40500
+Ноутбуки,Lenovo,ThinkPad T480,256,used,ThinkPad T480 256 ГБ,Заметные потёртости,14260
+Ноутбуки,Lenovo,ThinkPad T480,256,used,ThinkPad T480 256 ГБ,Без коробки,14880
+Ноутбуки,Lenovo,ThinkPad T480,256,used,ThinkPad T480 256 ГБ,Всё работает,15500
+Ноутбуки,Lenovo,ThinkPad T480,256,used,ThinkPad T480 256 ГБ,С коробкой,16120
+Ноутбуки,Lenovo,ThinkPad T480,256,used,ThinkPad T480 256 ГБ,Полный комплект,16740
+Ноутбуки,Lenovo,ThinkPad T480,256,new,ThinkPad T480 256 ГБ,Без гарантии,17820
+Ноутбуки,Lenovo,ThinkPad T480,256,new,ThinkPad T480 256 ГБ,Заводская упаковка,18600
+Ноутбуки,Lenovo,ThinkPad T480,256,new,ThinkPad T480 256 ГБ,Не распакован,19380
+Ноутбуки,Lenovo,ThinkPad T480,256,new,ThinkPad T480 256 ГБ,Есть чек,20150
+Ноутбуки,Lenovo,ThinkPad T480,256,new,ThinkPad T480 256 ГБ,С гарантией магазина,20920
+Ноутбуки,Lenovo,ThinkPad T480,256,like_new,ThinkPad T480 256 ГБ,Без упаковки,15970
+Ноутбуки,Lenovo,ThinkPad T480,256,like_new,ThinkPad T480 256 ГБ,Без следов износа,16670
+Ноутбуки,Lenovo,ThinkPad T480,256,like_new,ThinkPad T480 256 ГБ,Пользовались неделю,17360
+Ноутбуки,Lenovo,ThinkPad T480,256,like_new,ThinkPad T480 256 ГБ,Есть чек,18050
+Ноутбуки,Lenovo,ThinkPad T480,256,like_new,ThinkPad T480 256 ГБ,На гарантии,18750
+Ноутбуки,Lenovo,ThinkPad T480,256,broken,ThinkPad T480 256 ГБ,На запчасти,4280
+Ноутбуки,Lenovo,ThinkPad T480,256,broken,ThinkPad T480 256 ГБ,После попадания воды,4460
+Ноутбуки,Lenovo,ThinkPad T480,256,broken,ThinkPad T480 256 ГБ,Не включается,4650
+Ноутбуки,Lenovo,ThinkPad T480,256,broken,ThinkPad T480 256 ГБ,Не заряжается,4840
+Ноутбуки,Lenovo,ThinkPad T480,256,broken,ThinkPad T480 256 ГБ,Требуется замена аккумулятора,5020
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,used,ThinkPad T14 Gen 2 512 ГБ,Заметные потёртости,28520
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,used,ThinkPad T14 Gen 2 512 ГБ,Без коробки,29760
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,used,ThinkPad T14 Gen 2 512 ГБ,Всё работает,31000
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,used,ThinkPad T14 Gen 2 512 ГБ,С коробкой,32240
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,used,ThinkPad T14 Gen 2 512 ГБ,Полный комплект,33480
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,new,ThinkPad T14 Gen 2 512 ГБ,Без гарантии,35650
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,new,ThinkPad T14 Gen 2 512 ГБ,Заводская упаковка,37200
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,new,ThinkPad T14 Gen 2 512 ГБ,Не распакован,38750
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,new,ThinkPad T14 Gen 2 512 ГБ,Есть чек,40300
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,new,ThinkPad T14 Gen 2 512 ГБ,С гарантией магазина,41850
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,like_new,ThinkPad T14 Gen 2 512 ГБ,Без упаковки,31940
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,like_new,ThinkPad T14 Gen 2 512 ГБ,Без следов износа,33330
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,like_new,ThinkPad T14 Gen 2 512 ГБ,Пользовались неделю,34720
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,like_new,ThinkPad T14 Gen 2 512 ГБ,Есть чек,36110
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,like_new,ThinkPad T14 Gen 2 512 ГБ,На гарантии,37500
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,broken,ThinkPad T14 Gen 2 512 ГБ,На запчасти,8560
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,broken,ThinkPad T14 Gen 2 512 ГБ,После попадания воды,8930
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,broken,ThinkPad T14 Gen 2 512 ГБ,Не включается,9300
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,broken,ThinkPad T14 Gen 2 512 ГБ,Не заряжается,9670
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,broken,ThinkPad T14 Gen 2 512 ГБ,Требуется замена аккумулятора,10040
+Ноутбуки,Lenovo,Legion 5,512,used,Legion 5 512 ГБ,Заметные потёртости,60260
+Ноутбуки,Lenovo,Legion 5,512,used,Legion 5 512 ГБ,Без коробки,62880
+Ноутбуки,Lenovo,Legion 5,512,used,Legion 5 512 ГБ,Всё работает,65500
+Ноутбуки,Lenovo,Legion 5,512,used,Legion 5 512 ГБ,С коробкой,68120
+Ноутбуки,Lenovo,Legion 5,512,used,Legion 5 512 ГБ,Полный комплект,70740
+Ноутбуки,Lenovo,Legion 5,512,new,Legion 5 512 ГБ,Без гарантии,75320
+Ноутбуки,Lenovo,Legion 5,512,new,Legion 5 512 ГБ,Заводская упаковка,78600
+Ноутбуки,Lenovo,Legion 5,512,new,Legion 5 512 ГБ,Не распакован,81880
+Ноутбуки,Lenovo,Legion 5,512,new,Legion 5 512 ГБ,Есть чек,85150
+Ноутбуки,Lenovo,Legion 5,512,new,Legion 5 512 ГБ,С гарантией магазина,88420
+Ноутбуки,Lenovo,Legion 5,512,like_new,Legion 5 512 ГБ,Без упаковки,67490
+Ноутбуки,Lenovo,Legion 5,512,like_new,Legion 5 512 ГБ,Без следов износа,70430
+Ноутбуки,Lenovo,Legion 5,512,like_new,Legion 5 512 ГБ,Пользовались неделю,73360
+Ноутбуки,Lenovo,Legion 5,512,like_new,Legion 5 512 ГБ,Есть чек,76290
+Ноутбуки,Lenovo,Legion 5,512,like_new,Legion 5 512 ГБ,На гарантии,79230
+Ноутбуки,Lenovo,Legion 5,512,broken,Legion 5 512 ГБ,На запчасти,18080
+Ноутбуки,Lenovo,Legion 5,512,broken,Legion 5 512 ГБ,После попадания воды,18860
+Ноутбуки,Lenovo,Legion 5,512,broken,Legion 5 512 ГБ,Не включается,19650
+Ноутбуки,Lenovo,Legion 5,512,broken,Legion 5 512 ГБ,Не заряжается,20440
+Ноутбуки,Lenovo,Legion 5,512,broken,Legion 5 512 ГБ,Требуется замена аккумулятора,21220
+Ноутбуки,Lenovo,Legion 5,1024,used,Legion 5 1024 ГБ,Заметные потёртости,65780
+Ноутбуки,Lenovo,Legion 5,1024,used,Legion 5 1024 ГБ,Без коробки,68640
+Ноутбуки,Lenovo,Legion 5,1024,used,Legion 5 1024 ГБ,Всё работает,71500
+Ноутбуки,Lenovo,Legion 5,1024,used,Legion 5 1024 ГБ,С коробкой,74360
+Ноутбуки,Lenovo,Legion 5,1024,used,Legion 5 1024 ГБ,Полный комплект,77220
+Ноутбуки,Lenovo,Legion 5,1024,new,Legion 5 1024 ГБ,Без гарантии,82220
+Ноутбуки,Lenovo,Legion 5,1024,new,Legion 5 1024 ГБ,Заводская упаковка,85800
+Ноутбуки,Lenovo,Legion 5,1024,new,Legion 5 1024 ГБ,Не распакован,89380
+Ноутбуки,Lenovo,Legion 5,1024,new,Legion 5 1024 ГБ,Есть чек,92950
+Ноутбуки,Lenovo,Legion 5,1024,new,Legion 5 1024 ГБ,С гарантией магазина,96520
+Ноутбуки,Lenovo,Legion 5,1024,like_new,Legion 5 1024 ГБ,Без упаковки,73670
+Ноутбуки,Lenovo,Legion 5,1024,like_new,Legion 5 1024 ГБ,Без следов износа,76880
+Ноутбуки,Lenovo,Legion 5,1024,like_new,Legion 5 1024 ГБ,Пользовались неделю,80080
+Ноутбуки,Lenovo,Legion 5,1024,like_new,Legion 5 1024 ГБ,Есть чек,83280
+Ноутбуки,Lenovo,Legion 5,1024,like_new,Legion 5 1024 ГБ,На гарантии,86490
+Ноутбуки,Lenovo,Legion 5,1024,broken,Legion 5 1024 ГБ,На запчасти,19730
+Ноутбуки,Lenovo,Legion 5,1024,broken,Legion 5 1024 ГБ,После попадания воды,20590
+Ноутбуки,Lenovo,Legion 5,1024,broken,Legion 5 1024 ГБ,Не включается,21450
+Ноутбуки,Lenovo,Legion 5,1024,broken,Legion 5 1024 ГБ,Не заряжается,22310
+Ноутбуки,Lenovo,Legion 5,1024,broken,Legion 5 1024 ГБ,Требуется замена аккумулятора,23170
+Ноутбуки,Asus,VivoBook 15,512,used,VivoBook 15 512 ГБ,Заметные потёртости,27140
+Ноутбуки,Asus,VivoBook 15,512,used,VivoBook 15 512 ГБ,Без коробки,28320
+Ноутбуки,Asus,VivoBook 15,512,used,VivoBook 15 512 ГБ,Всё работает,29500
+Ноутбуки,Asus,VivoBook 15,512,used,VivoBook 15 512 ГБ,С коробкой,30680
+Ноутбуки,Asus,VivoBook 15,512,used,VivoBook 15 512 ГБ,Полный комплект,31860
+Ноутбуки,Asus,VivoBook 15,512,new,VivoBook 15 512 ГБ,Без гарантии,33920
+Ноутбуки,Asus,VivoBook 15,512,new,VivoBook 15 512 ГБ,Заводская упаковка,35400
+Ноутбуки,Asus,VivoBook 15,512,new,VivoBook 15 512 ГБ,Не распакован,36880
+Ноутбуки,Asus,VivoBook 15,512,new,VivoBook 15 512 ГБ,Есть чек,38350
+Ноутбуки,Asus,VivoBook 15,512,new,VivoBook 15 512 ГБ,С гарантией магазина,39820
+Ноутбуки,Asus,VivoBook 15,512,like_new,VivoBook 15 512 ГБ,Без упаковки,30400
+Ноутбуки,Asus,VivoBook 15,512,like_new,VivoBook 15 512 ГБ,Без следов износа,31720
+Ноутбуки,Asus,VivoBook 15,512,like_new,VivoBook 15 512 ГБ,Пользовались неделю,33040
+Ноутбуки,Asus,VivoBook 15,512,like_new,VivoBook 15 512 ГБ,Есть чек,34360
+Ноутбуки,Asus,VivoBook 15,512,like_new,VivoBook 15 512 ГБ,На гарантии,35680
+Ноутбуки,Asus,VivoBook 15,512,broken,VivoBook 15 512 ГБ,На запчасти,8140
+Ноутбуки,Asus,VivoBook 15,512,broken,VivoBook 15 512 ГБ,После попадания воды,8500
+Ноутбуки,Asus,VivoBook 15,512,broken,VivoBook 15 512 ГБ,Не включается,8850
+Ноутбуки,Asus,VivoBook 15,512,broken,VivoBook 15 512 ГБ,Не заряжается,9200
+Ноутбуки,Asus,VivoBook 15,512,broken,VivoBook 15 512 ГБ,Требуется замена аккумулятора,9560
+Ноутбуки,Asus,TUF Gaming F15,512,used,TUF Gaming F15 512 ГБ,Заметные потёртости,53820
+Ноутбуки,Asus,TUF Gaming F15,512,used,TUF Gaming F15 512 ГБ,Без коробки,56160
+Ноутбуки,Asus,TUF Gaming F15,512,used,TUF Gaming F15 512 ГБ,Всё работает,58500
+Ноутбуки,Asus,TUF Gaming F15,512,used,TUF Gaming F15 512 ГБ,С коробкой,60840
+Ноутбуки,Asus,TUF Gaming F15,512,used,TUF Gaming F15 512 ГБ,Полный комплект,63180
+Ноутбуки,Asus,TUF Gaming F15,512,new,TUF Gaming F15 512 ГБ,Без гарантии,67280
+Ноутбуки,Asus,TUF Gaming F15,512,new,TUF Gaming F15 512 ГБ,Заводская упаковка,70200
+Ноутбуки,Asus,TUF Gaming F15,512,new,TUF Gaming F15 512 ГБ,Не распакован,73120
+Ноутбуки,Asus,TUF Gaming F15,512,new,TUF Gaming F15 512 ГБ,Есть чек,76050
+Ноутбуки,Asus,TUF Gaming F15,512,new,TUF Gaming F15 512 ГБ,С гарантией магазина,78980
+Ноутбуки,Asus,TUF Gaming F15,512,like_new,TUF Gaming F15 512 ГБ,Без упаковки,60280
+Ноутбуки,Asus,TUF Gaming F15,512,like_new,TUF Gaming F15 512 ГБ,Без следов износа,62900
+Ноутбуки,Asus,TUF Gaming F15,512,like_new,TUF Gaming F15 512 ГБ,Пользовались неделю,65520
+Ноутбуки,Asus,TUF Gaming F15,512,like_new,TUF Gaming F15 512 ГБ,Есть чек,68140
+Ноутбуки,Asus,TUF Gaming F15,512,like_new,TUF Gaming F15 512 ГБ,На гарантии,70760
+Ноутбуки,Asus,TUF Gaming F15,512,broken,TUF Gaming F15 512 ГБ,На запчасти,16150
+Ноутбуки,Asus,TUF Gaming F15,512,broken,TUF Gaming F15 512 ГБ,После попадания воды,16850
+Ноутбуки,Asus,TUF Gaming F15,512,broken,TUF Gaming F15 512 ГБ,Не включается,17550
+Ноутбуки,Asus,TUF Gaming F15,512,broken,TUF Gaming F15 512 ГБ,Не заряжается,18250
+Ноутбуки,Asus,TUF Gaming F15,512,broken,TUF Gaming F15 512 ГБ,Требуется замена аккумулятора,18950
+Ноутбуки,Asus,ROG Zephyrus G14,1024,used,ROG Zephyrus G14 1024 ГБ,Заметные потёртости,86940
+Ноутбуки,Asus,ROG Zephyrus G14,1024,used,ROG Zephyrus G14 1024 ГБ,Без коробки,90720
+Ноутбуки,Asus,ROG Zephyrus G14,1024,used,ROG Zephyrus G14 1024 ГБ,Всё работает,94500
+Ноутбуки,Asus,ROG Zephyrus G14,1024,used,ROG Zephyrus G14 1024 ГБ,С коробкой,98280
+Ноутбуки,Asus,ROG Zephyrus G14,1024,used,ROG Zephyrus G14 1024 ГБ,Полный комплект,102060
+Ноутбуки,Asus,ROG Zephyrus G14,1024,new,ROG Zephyrus G14 1024 ГБ,Без гарантии,108680
+Ноутбуки,Asus,ROG Zephyrus G14,1024,new,ROG Zephyrus G14 1024 ГБ,Заводская упаковка,113400
+Ноутбуки,Asus,ROG Zephyrus G14,1024,new,ROG Zephyrus G14 1024 ГБ,Не распакован,118120
+Ноутбуки,Asus,ROG Zephyrus G14,1024,new,ROG Zephyrus G14 1024 ГБ,Есть чек,122850
+Ноутбуки,Asus,ROG Zephyrus G14,1024,new,ROG Zephyrus G14 1024 ГБ,С гарантией магазина,127580
+Ноутбуки,Asus,ROG Zephyrus G14,1024,like_new,ROG Zephyrus G14 1024 ГБ,Без упаковки,97370
+Ноутбуки,Asus,ROG Zephyrus G14,1024,like_new,ROG Zephyrus G14 1024 ГБ,Без следов износа,101610
+Ноутбуки,Asus,ROG Zephyrus G14,1024,like_new,ROG Zephyrus G14 1024 ГБ,Пользовались неделю,105840
+Ноутбуки,Asus,ROG Zephyrus G14,1024,like_new,ROG Zephyrus G14 1024 ГБ,Есть чек,110070
+Ноутбуки,Asus,ROG Zephyrus G14,1024,like_new,ROG Zephyrus G14 1024 ГБ,На гарантии,114310
+Ноутбуки,Asus,ROG Zephyrus G14,1024,broken,ROG Zephyrus G14 1024 ГБ,На запчасти,26080
+Ноутбуки,Asus,ROG Zephyrus G14,1024,broken,ROG Zephyrus G14 1024 ГБ,После попадания воды,27220
+Ноутбуки,Asus,ROG Zephyrus G14,1024,broken,ROG Zephyrus G14 1024 ГБ,Не включается,28350
+Ноутбуки,Asus,ROG Zephyrus G14,1024,broken,ROG Zephyrus G14 1024 ГБ,Не заряжается,29480
+Ноутбуки,Asus,ROG Zephyrus G14,1024,broken,ROG Zephyrus G14 1024 ГБ,Требуется замена аккумулятора,30620
+Наушники,Apple,AirPods Pro 2,,used,AirPods Pro 2,Заметные потёртости,11500
+Наушники,Apple,AirPods Pro 2,,used,AirPods Pro 2,Без коробки,12000
+Наушники,Apple,AirPods Pro 2,,used,AirPods Pro 2,Всё работает,12500
+Наушники,Apple,AirPods Pro 2,,used,AirPods Pro 2,С коробкой,13000
+Наушники,Apple,AirPods Pro 2,,used,AirPods Pro 2,Полный комплект,13500
+Наушники,Apple,AirPods Pro 2,,new,AirPods Pro 2,Без гарантии,14380
+Наушники,Apple,AirPods Pro 2,,new,AirPods Pro 2,Заводская упаковка,15000
+Наушники,Apple,AirPods Pro 2,,new,AirPods Pro 2,Не распакован,15620
+Наушники,Apple,AirPods Pro 2,,new,AirPods Pro 2,Есть чек,16250
+Наушники,Apple,AirPods Pro 2,,new,AirPods Pro 2,С гарантией магазина,16880
+Наушники,Apple,AirPods Pro 2,,like_new,AirPods Pro 2,Без упаковки,12880
+Наушники,Apple,AirPods Pro 2,,like_new,AirPods Pro 2,Без следов износа,13440
+Наушники,Apple,AirPods Pro 2,,like_new,AirPods Pro 2,Пользовались неделю,14000
+Наушники,Apple,AirPods Pro 2,,like_new,AirPods Pro 2,Есть чек,14560
+Наушники,Apple,AirPods Pro 2,,like_new,AirPods Pro 2,На гарантии,15120
+Наушники,Apple,AirPods Pro 2,,broken,AirPods Pro 2,На запчасти,3450
+Наушники,Apple,AirPods Pro 2,,broken,AirPods Pro 2,После попадания воды,3600
+Наушники,Apple,AirPods Pro 2,,broken,AirPods Pro 2,Не включается,3750
+Наушники,Apple,AirPods Pro 2,,broken,AirPods Pro 2,Не заряжается,3900
+Наушники,Apple,AirPods Pro 2,,broken,AirPods Pro 2,Требуется замена аккумулятора,4050
+Наушники,Apple,AirPods 3,,used,AirPods 3,Заметные потёртости,6900
+Наушники,Apple,AirPods 3,,used,AirPods 3,Без коробки,7200
+Наушники,Apple,AirPods 3,,used,AirPods 3,Всё работает,7500
+Наушники,Apple,AirPods 3,,used,AirPods 3,С коробкой,7800
+Наушники,Apple,AirPods 3,,used,AirPods 3,Полный комплект,8100
+Наушники,Apple,AirPods 3,,new,AirPods 3,Без гарантии,8620
+Наушники,Apple,AirPods 3,,new,AirPods 3,Заводская упаковка,9000
+Наушники,Apple,AirPods 3,,new,AirPods 3,Не распакован,9380
+Наушники,Apple,AirPods 3,,new,AirPods 3,Есть чек,9750
+Наушники,Apple,AirPods 3,,new,AirPods 3,С гарантией магазина,10120
+Наушники,Apple,AirPods 3,,like_new,AirPods 3,Без упаковки,7730
+Наушники,Apple,AirPods 3,,like_new,AirPods 3,Без следов износа,8060
+Наушники,Apple,AirPods 3,,like_new,AirPods 3,Пользовались неделю,8400
+Наушники,Apple,AirPods 3,,like_new,AirPods 3,Есть чек,8740
+Наушники,Apple,AirPods 3,,like_new,AirPods 3,На гарантии,9070
+Наушники,Apple,AirPods 3,,broken,AirPods 3,На запчасти,2070
+Наушники,Apple,AirPods 3,,broken,AirPods 3,После попадания воды,2160
+Наушники,Apple,AirPods 3,,broken,AirPods 3,Не включается,2250
+Наушники,Apple,AirPods 3,,broken,AirPods 3,Не заряжается,2340
+Наушники,Apple,AirPods 3,,broken,AirPods 3,Требуется замена аккумулятора,2430
+Наушники,Apple,AirPods Max,,used,AirPods Max,Заметные потёртости,27600
+Наушники,Apple,AirPods Max,,used,AirPods Max,Без коробки,28800
+Наушники,Apple,AirPods Max,,used,AirPods Max,Всё работает,30000
+Наушники,Apple,AirPods Max,,used,AirPods Max,С коробкой,31200
+Наушники,Apple,AirPods Max,,used,AirPods Max,Полный комплект,32400
+Наушники,Apple,AirPods Max,,new,AirPods Max,Без гарантии,34500
+Наушники,Apple,AirPods Max,,new,AirPods Max,Заводская упаковка,36000
+Наушники,Apple,AirPods Max,,new,AirPods Max,Не распакован,37500
+Наушники,Apple,AirPods Max,,new,AirPods Max,Есть чек,39000
+Наушники,Apple,AirPods Max,,new,AirPods Max,С гарантией магазина,40500
+Наушники,Apple,AirPods Max,,like_new,AirPods Max,Без упаковки,30910
+Наушники,Apple,AirPods Max,,like_new,AirPods Max,Без следов износа,32260
+Наушники,Apple,AirPods Max,,like_new,AirPods Max,Пользовались неделю,33600
+Наушники,Apple,AirPods Max,,like_new,AirPods Max,Есть чек,34940
+Наушники,Apple,AirPods Max,,like_new,AirPods Max,На гарантии,36290
+Наушники,Apple,AirPods Max,,broken,AirPods Max,На запчасти,8280
+Наушники,Apple,AirPods Max,,broken,AirPods Max,После попадания воды,8640
+Наушники,Apple,AirPods Max,,broken,AirPods Max,Не включается,9000
+Наушники,Apple,AirPods Max,,broken,AirPods Max,Не заряжается,9360
+Наушники,Apple,AirPods Max,,broken,AirPods Max,Требуется замена аккумулятора,9720
+Наушники,Sony,WH-1000XM5,,used,WH-1000XM5,Заметные потёртости,18860
+Наушники,Sony,WH-1000XM5,,used,WH-1000XM5,Без коробки,19680
+Наушники,Sony,WH-1000XM5,,used,WH-1000XM5,Всё работает,20500
+Наушники,Sony,WH-1000XM5,,used,WH-1000XM5,С коробкой,21320
+Наушники,Sony,WH-1000XM5,,used,WH-1000XM5,Полный комплект,22140
+Наушники,Sony,WH-1000XM5,,new,WH-1000XM5,Без гарантии,23580
+Наушники,Sony,WH-1000XM5,,new,WH-1000XM5,Заводская упаковка,24600
+Наушники,Sony,WH-1000XM5,,new,WH-1000XM5,Не распакован,25620
+Наушники,Sony,WH-1000XM5,,new,WH-1000XM5,Есть чек,26650
+Наушники,Sony,WH-1000XM5,,new,WH-1000XM5,С гарантией магазина,27680
+Наушники,Sony,WH-1000XM5,,like_new,WH-1000XM5,Без упаковки,21120
+Наушники,Sony,WH-1000XM5,,like_new,WH-1000XM5,Без следов износа,22040
+Наушники,Sony,WH-1000XM5,,like_new,WH-1000XM5,Пользовались неделю,22960
+Наушники,Sony,WH-1000XM5,,like_new,WH-1000XM5,Есть чек,23880
+Наушники,Sony,WH-1000XM5,,like_new,WH-1000XM5,На гарантии,24800
+Наушники,Sony,WH-1000XM5,,broken,WH-1000XM5,На запчасти,5660
+Наушники,Sony,WH-1000XM5,,broken,WH-1000XM5,После попадания воды,5900
+Наушники,Sony,WH-1000XM5,,broken,WH-1000XM5,Не включается,6150
+Наушники,Sony,WH-1000XM5,,broken,WH-1000XM5,Не заряжается,6400
+Наушники,Sony,WH-1000XM5,,broken,WH-1000XM5,Требуется замена аккумулятора,6640
+Наушники,Sony,WH-1000XM4,,used,WH-1000XM4,Заметные потёртости,13800
+Наушники,Sony,WH-1000XM4,,used,WH-1000XM4,Без коробки,14400
+Наушники,Sony,WH-1000XM4,,used,WH-1000XM4,Всё работает,15000
+Наушники,Sony,WH-1000XM4,,used,WH-1000XM4,С коробкой,15600
+Наушники,Sony,WH-1000XM4,,used,WH-1000XM4,Полный комплект,16200
+Наушники,Sony,WH-1000XM4,,new,WH-1000XM4,Без гарантии,17250
+Наушники,Sony,WH-1000XM4,,new,WH-1000XM4,Заводская упаковка,18000
+Наушники,Sony,WH-1000XM4,,new,WH-1000XM4,Не распакован,18750
+Наушники,Sony,WH-1000XM4,,new,WH-1000XM4,Есть чек,19500
+Наушники,Sony,WH-1000XM4,,new,WH-1000XM4,С гарантией магазина,20250
+Наушники,Sony,WH-1000XM4,,like_new,WH-1000XM4,Без упаковки,15460
+Наушники,Sony,WH-1000XM4,,like_new,WH-1000XM4,Без следов износа,16130
+Наушники,Sony,WH-1000XM4,,like_new,WH-1000XM4,Пользовались неделю,16800
+Наушники,Sony,WH-1000XM4,,like_new,WH-1000XM4,Есть чек,17470
+Наушники,Sony,WH-1000XM4,,like_new,WH-1000XM4,На гарантии,18140
+Наушники,Sony,WH-1000XM4,,broken,WH-1000XM4,На запчасти,4140
+Наушники,Sony,WH-1000XM4,,broken,WH-1000XM4,После попадания воды,4320
+Наушники,Sony,WH-1000XM4,,broken,WH-1000XM4,Не включается,4500
+Наушники,Sony,WH-1000XM4,,broken,WH-1000XM4,Не заряжается,4680
+Наушники,Sony,WH-1000XM4,,broken,WH-1000XM4,Требуется замена аккумулятора,4860
+Наушники,Sony,WF-1000XM5,,used,WF-1000XM5,Заметные потёртости,11500
+Наушники,Sony,WF-1000XM5,,used,WF-1000XM5,Без коробки,12000
+Наушники,Sony,WF-1000XM5,,used,WF-1000XM5,Всё работает,12500
+Наушники,Sony,WF-1000XM5,,used,WF-1000XM5,С коробкой,13000
+Наушники,Sony,WF-1000XM5,,used,WF-1000XM5,Полный комплект,13500
+Наушники,Sony,WF-1000XM5,,new,WF-1000XM5,Без гарантии,14380
+Наушники,Sony,WF-1000XM5,,new,WF-1000XM5,Заводская упаковка,15000
+Наушники,Sony,WF-1000XM5,,new,WF-1000XM5,Не распакован,15620
+Наушники,Sony,WF-1000XM5,,new,WF-1000XM5,Есть чек,16250
+Наушники,Sony,WF-1000XM5,,new,WF-1000XM5,С гарантией магазина,16880
+Наушники,Sony,WF-1000XM5,,like_new,WF-1000XM5,Без упаковки,12880
+Наушники,Sony,WF-1000XM5,,like_new,WF-1000XM5,Без следов износа,13440
+Наушники,Sony,WF-1000XM5,,like_new,WF-1000XM5,Пользовались неделю,14000
+Наушники,Sony,WF-1000XM5,,like_new,WF-1000XM5,Есть чек,14560
+Наушники,Sony,WF-1000XM5,,like_new,WF-1000XM5,На гарантии,15120
+Наушники,Sony,WF-1000XM5,,broken,WF-1000XM5,На запчасти,3450
+Наушники,Sony,WF-1000XM5,,broken,WF-1000XM5,После попадания воды,3600
+Наушники,Sony,WF-1000XM5,,broken,WF-1000XM5,Не включается,3750
+Наушники,Sony,WF-1000XM5,,broken,WF-1000XM5,Не заряжается,3900
+Наушники,Sony,WF-1000XM5,,broken,WF-1000XM5,Требуется замена аккумулятора,4050
+Наушники,JBL,Tune 510BT,,used,Tune 510BT,Заметные потёртости,1750
+Наушники,JBL,Tune 510BT,,used,Tune 510BT,Без коробки,1820
+Наушники,JBL,Tune 510BT,,used,Tune 510BT,Всё работает,1900
+Наушники,JBL,Tune 510BT,,used,Tune 510BT,С коробкой,1980
+Наушники,JBL,Tune 510BT,,used,Tune 510BT,Полный комплект,2050
+Наушники,JBL,Tune 510BT,,new,Tune 510BT,Без гарантии,2180
+Наушники,JBL,Tune 510BT,,new,Tune 510BT,Заводская упаковка,2280
+Наушники,JBL,Tune 510BT,,new,Tune 510BT,Не распакован,2380
+Наушники,JBL,Tune 510BT,,new,Tune 510BT,Есть чек,2470
+Наушники,JBL,Tune 510BT,,new,Tune 510BT,С гарантией магазина,2560
+Наушники,JBL,Tune 510BT,,like_new,Tune 510BT,Без упаковки,1960
+Наушники,JBL,Tune 510BT,,like_new,Tune 510BT,Без следов износа,2040
+Наушники,JBL,Tune 510BT,,like_new,Tune 510BT,Пользовались неделю,2130
+Наушники,JBL,Tune 510BT,,like_new,Tune 510BT,Есть чек,2210
+Наушники,JBL,Tune 510BT,,like_new,Tune 510BT,На гарантии,2300
+Наушники,JBL,Tune 510BT,,broken,Tune 510BT,На запчасти,520
+Наушники,JBL,Tune 510BT,,broken,Tune 510BT,После попадания воды,550
+Наушники,JBL,Tune 510BT,,broken,Tune 510BT,Не включается,570
+Наушники,JBL,Tune 510BT,,broken,Tune 510BT,Не заряжается,590
+Наушники,JBL,Tune 510BT,,broken,Tune 510BT,Требуется замена аккумулятора,620
+Наушники,JBL,Tune 720BT,,used,Tune 720BT,Заметные потёртости,3220
+Наушники,JBL,Tune 720BT,,used,Tune 720BT,Без коробки,3360
+Наушники,JBL,Tune 720BT,,used,Tune 720BT,Всё работает,3500
+Наушники,JBL,Tune 720BT,,used,Tune 720BT,С коробкой,3640
+Наушники,JBL,Tune 720BT,,used,Tune 720BT,Полный комплект,3780
+Наушники,JBL,Tune 720BT,,new,Tune 720BT,Без гарантии,4020
+Наушники,JBL,Tune 720BT,,new,Tune 720BT,Заводская упаковка,4200
+Наушники,JBL,Tune 720BT,,new,Tune 720BT,Не распакован,4380
+Наушники,JBL,Tune 720BT,,new,Tune 720BT,Есть чек,4550
+Наушники,JBL,Tune 720BT,,new,Tune 720BT,С гарантией магазина,4720
+Наушники,JBL,Tune 720BT,,like_new,Tune 720BT,Без упаковки,3610
+Наушники,JBL,Tune 720BT,,like_new,Tune 720BT,Без следов износа,3760
+Наушники,JBL,Tune 720BT,,like_new,Tune 720BT,Пользовались неделю,3920
+Наушники,JBL,Tune 720BT,,like_new,Tune 720BT,Есть чек,4080
+Наушники,JBL,Tune 720BT,,like_new,Tune 720BT,На гарантии,4230
+Наушники,JBL,Tune 720BT,,broken,Tune 720BT,На запчасти,970
+Наушники,JBL,Tune 720BT,,broken,Tune 720BT,После попадания воды,1010
+Наушники,JBL,Tune 720BT,,broken,Tune 720BT,Не включается,1050
+Наушники,JBL,Tune 720BT,,broken,Tune 720BT,Не заряжается,1090
+Наушники,JBL,Tune 720BT,,broken,Tune 720BT,Требуется замена аккумулятора,1130
+Наушники,Samsung,Galaxy Buds2 Pro,,used,Galaxy Buds2 Pro,Заметные потёртости,5430
+Наушники,Samsung,Galaxy Buds2 Pro,,used,Galaxy Buds2 Pro,Без коробки,5660
+Наушники,Samsung,Galaxy Buds2 Pro,,used,Galaxy Buds2 Pro,Всё работает,5900
+Наушники,Samsung,Galaxy Buds2 Pro,,used,Galaxy Buds2 Pro,С коробкой,6140
+Наушники,Samsung,Galaxy Buds2 Pro,,used,Galaxy Buds2 Pro,Полный комплект,6370
+Наушники,Samsung,Galaxy Buds2 Pro,,new,Galaxy Buds2 Pro,Без гарантии,6780
+Наушники,Samsung,Galaxy Buds2 Pro,,new,Galaxy Buds2 Pro,Заводская упаковка,7080
+Наушники,Samsung,Galaxy Buds2 Pro,,new,Galaxy Buds2 Pro,Не распакован,7380
+Наушники,Samsung,Galaxy Buds2 Pro,,new,Galaxy Buds2 Pro,Есть чек,7670
+Наушники,Samsung,Galaxy Buds2 Pro,,new,Galaxy Buds2 Pro,С гарантией магазина,7960
+Наушники,Samsung,Galaxy Buds2 Pro,,like_new,Galaxy Buds2 Pro,Без упаковки,6080
+Наушники,Samsung,Galaxy Buds2 Pro,,like_new,Galaxy Buds2 Pro,Без следов износа,6340
+Наушники,Samsung,Galaxy Buds2 Pro,,like_new,Galaxy Buds2 Pro,Пользовались неделю,6610
+Наушники,Samsung,Galaxy Buds2 Pro,,like_new,Galaxy Buds2 Pro,Есть чек,6870
+Наушники,Samsung,Galaxy Buds2 Pro,,like_new,Galaxy Buds2 Pro,На гарантии,7140
+Наушники,Samsung,Galaxy Buds2 Pro,,broken,Galaxy Buds2 Pro,На запчасти,1630
+Наушники,Samsung,Galaxy Buds2 Pro,,broken,Galaxy Buds2 Pro,После попадания воды,1700
+Наушники,Samsung,Galaxy Buds2 Pro,,broken,Galaxy Buds2 Pro,Не включается,1770
+Наушники,Samsung,Galaxy Buds2 Pro,,broken,Galaxy Buds2 Pro,Не заряжается,1840
+Наушники,Samsung,Galaxy Buds2 Pro,,broken,Galaxy Buds2 Pro,Требуется замена аккумулятора,1910

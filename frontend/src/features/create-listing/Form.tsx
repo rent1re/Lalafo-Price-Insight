@@ -68,7 +68,12 @@ export function Form({
       </label>
       <label>
         Название
-        <input required maxLength={160} {...field("title")} />
+        <input
+          required
+          maxLength={160}
+          placeholder="Например, iPhone 17 Pro Max 256 ГБ"
+          {...field("title")}
+        />
       </label>
       <label>
         Описание

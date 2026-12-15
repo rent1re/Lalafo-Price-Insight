@@ -1,22 +1,25 @@
 import joblib
-from app.application.ports import PriceEstimator, EstimateUnavailable
+from app.application.ports import PriceEstimator
 from app.domain.value_objects import PriceEstimate
+from .baseline_estimator import BaselineEstimator
 
 
 class LgbmEstimator(PriceEstimator):
     def __init__(self, path):
-        artifact = joblib.load(path)
-        self.model = artifact["model"]
-        self.stats = artifact["stats"]
+        self.model = joblib.load(path)["model"]
+        self.baseline = BaselineEstimator(path.parent.parent / "data/demo.csv")
 
     def estimate(self, category, brand, condition, title="", description=""):
-        if category not in self.stats:
-            raise EstimateUnavailable(category)
-        n, spread = self.stats[category]
-        price = max(
-            1,
-            round(
-                float(self.model.predict([[category, brand.casefold(), condition]])[0])
-            ),
+        key = self.baseline.resolve(category, brand, condition, title, description)
+        summary = self.baseline.summaries[key]
+        if len(key) != 5:
+            return summary
+        _, condition, _, model, storage = key
+        prediction = self.model.predict(
+            [[category, brand.strip().casefold(), model, storage, condition]]
+        )[0]
+        price = max(1, round(float(prediction)))
+        spread = (summary.range_max - summary.range_min) // 2
+        return PriceEstimate(
+            price, max(1, price - spread), price + spread, summary.sample_size, "low"
         )
-        return PriceEstimate(price, max(1, price - spread), price + spread, n, "low")

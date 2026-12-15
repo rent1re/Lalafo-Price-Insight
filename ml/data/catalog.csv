@@ -1,0 +1,67 @@
+category,brand,model,storage_gb,used
+Смартфоны,Apple,iPhone 17 Pro Max,256,90000
+Смартфоны,Apple,iPhone 17 Pro Max,512,101000
+Смартфоны,Apple,iPhone 17 Pro Max,1024,115000
+Смартфоны,Apple,iPhone 17 Pro,256,81000
+Смартфоны,Apple,iPhone 17 Pro,512,91000
+Смартфоны,Apple,iPhone 17,256,67000
+Смартфоны,Apple,iPhone 16 Pro Max,256,75000
+Смартфоны,Apple,iPhone 16 Pro Max,512,83000
+Смартфоны,Apple,iPhone 16 Pro,128,63000
+Смартфоны,Apple,iPhone 16 Pro,256,69000
+Смартфоны,Apple,iPhone 16 Plus,128,54500
+Смартфоны,Apple,iPhone 16,128,49000
+Смартфоны,Apple,iPhone 16,256,55000
+Смартфоны,Apple,iPhone 15 Pro Max,256,60000
+Смартфоны,Apple,iPhone 15 Pro Max,512,68000
+Смартфоны,Apple,iPhone 15 Pro Max,1024,75000
+Смартфоны,Apple,iPhone 15 Pro,128,47500
+Смартфоны,Apple,iPhone 15 Pro,256,53000
+Смартфоны,Apple,iPhone 15 Plus,128,41500
+Смартфоны,Apple,iPhone 15,128,38500
+Смартфоны,Apple,iPhone 15,256,43000
+Смартфоны,Apple,iPhone 14 Pro Max,128,45000
+Смартфоны,Apple,iPhone 14 Pro Max,256,49000
+Смартфоны,Apple,iPhone 14 Pro,128,39000
+Смартфоны,Apple,iPhone 14,128,30500
+Смартфоны,Apple,iPhone 13 Pro Max,128,37500
+Смартфоны,Apple,iPhone 13 Pro,128,32000
+Смартфоны,Apple,iPhone 13,128,24500
+Смартфоны,Apple,iPhone 12,64,16000
+Смартфоны,Apple,iPhone 11,64,11500
+Смартфоны,Samsung,Galaxy S25 Ultra,256,69000
+Смартфоны,Samsung,Galaxy S25 Ultra,512,77500
+Смартфоны,Samsung,Galaxy S25,128,42500
+Смартфоны,Samsung,Galaxy S24 Ultra,256,54000
+Смартфоны,Samsung,Galaxy S24 Ultra,512,61500
+Смартфоны,Samsung,Galaxy S24,128,34500
+Смартфоны,Samsung,Galaxy S23 Ultra,256,39500
+Смартфоны,Samsung,Galaxy A55,128,18500
+Смартфоны,Samsung,Galaxy A35,128,14200
+Смартфоны,Xiaomi,Redmi Note 13 Pro,256,15500
+Смартфоны,Xiaomi,Redmi Note 13,128,10200
+Смартфоны,Xiaomi,Redmi Note 12,128,7800
+Смартфоны,Xiaomi,POCO X6 Pro,256,17800
+Смартфоны,Google,Pixel 9 Pro,128,43000
+Смартфоны,Google,Pixel 8,128,25000
+Ноутбуки,Apple,MacBook Air M1,256,40500
+Ноутбуки,Apple,MacBook Air M2,256,55000
+Ноутбуки,Apple,MacBook Air M2,512,64000
+Ноутбуки,Apple,MacBook Air M3,256,71000
+Ноутбуки,Apple,MacBook Pro M3 Pro,512,125000
+Ноутбуки,Lenovo,ThinkPad T480,256,15500
+Ноутбуки,Lenovo,ThinkPad T14 Gen 2,512,31000
+Ноутбуки,Lenovo,Legion 5,512,65500
+Ноутбуки,Lenovo,Legion 5,1024,71500
+Ноутбуки,Asus,VivoBook 15,512,29500
+Ноутбуки,Asus,TUF Gaming F15,512,58500
+Ноутбуки,Asus,ROG Zephyrus G14,1024,94500
+Наушники,Apple,AirPods Pro 2,,12500
+Наушники,Apple,AirPods 3,,7500
+Наушники,Apple,AirPods Max,,30000
+Наушники,Sony,WH-1000XM5,,20500
+Наушники,Sony,WH-1000XM4,,15000
+Наушники,Sony,WF-1000XM5,,12500
+Наушники,JBL,Tune 510BT,,1900
+Наушники,JBL,Tune 720BT,,3500
+Наушники,Samsung,Galaxy Buds2 Pro,,5900

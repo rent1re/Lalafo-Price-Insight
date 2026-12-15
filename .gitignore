@@ -10,3 +10,4 @@ dist/
 *.joblib
 ml/data/*
 !ml/data/demo.csv
+!ml/data/catalog.csv

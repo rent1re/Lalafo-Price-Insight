@@ -17,12 +17,18 @@
   "category": "Смартфоны",
   "brand": "Apple",
   "condition": "used",
-  "title": "iPhone",
+  "title": "iPhone 17 Pro Max 256 ГБ",
   "description": "В комплекте чехол"
 }
 ```
 
 Обязательны категория из справочника, бренд и состояние. Допустимые состояния — `new`, `like_new`, `used`, `broken`. Заголовок до 160 символов, описание до 4000. Категория и бренд до 80 символов. Лишние поля запрещены.
+
+Ответ по умолчанию для этой модели
+
+```json
+{"market_price":90000,"range_min":86400,"range_max":93600,"sample_size":5,"confidence":"low"}
+```
 
 Ответ заглушки
 
@@ -40,7 +46,7 @@
   "category":"Смартфоны",
   "brand":"Apple",
   "condition":"used",
-  "title":"iPhone",
+  "title":"iPhone 17 Pro Max 256 ГБ",
   "description":"В комплекте чехол",
   "price":8000,
   "market_price":10000,
