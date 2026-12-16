@@ -125,3 +125,22 @@ def test_feed_shows_only_user_listings_while_market_data_still_prices(tmp_path):
         mine = c.post("/api/listings", json=ESTIMATE | {"price": 40000}, headers=h).json()
         feed = c.get("/api/listings", params={"label": "below_market"}).json()
         assert [r["id"] for r in feed] == [mine["id"]]
+
+
+LAPTOP = dict(category="Ноутбуки", brand="Apple", condition="used", title="MacBook Air M2")
+
+
+def test_real_data_for_one_category_falls_back_to_demo_for_the_rest(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=50)) as c:  # 50 real rows, all smartphones
+        assert c.get("/api/health").json()["data_source"] == "real"
+        phone = c.post("/api/estimate", json=ESTIMATE).json()
+        assert phone["data_source"] == "real" and phone["market_price"] == 70000
+        assert all(s["source_url"] for s in phone["similar"])
+        laptop = c.post("/api/estimate", json=LAPTOP)
+        assert laptop.status_code == 200, laptop.text
+        assert laptop.json()["data_source"] == "demo"
+        assert laptop.json()["similar"] and not laptop.json()["similar"][0]["source_url"]
+        h = auth(c)
+        assert c.post("/api/listings", json=LAPTOP | {"price": 50000}, headers=h).status_code == 201
+        for params in ({"category": "Ноутбуки"}, {"label": "fair"}, {}):
+            assert c.get("/api/listings", params=params).status_code == 200
