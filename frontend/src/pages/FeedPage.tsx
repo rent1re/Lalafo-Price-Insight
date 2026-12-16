@@ -2,9 +2,14 @@ import { useEffect, useState } from "react";
 import { Filters } from "../features/search-filters/Filters";
 import { Card } from "../features/listing-feed/Card";
 import { api } from "../api";
-import type { Listing } from "../entities";
+import type { Label, Listing } from "../entities";
 export function FeedPage({ categories }: { categories: string[] }) {
-  const [filter, set] = useState({ q: "", category: "", offset: 0 });
+  const [filter, set] = useState({
+    q: "",
+    category: "",
+    label: "" as Label | "",
+    offset: 0,
+  });
   const [items, show] = useState<Listing[]>();
   const [error, fail] = useState("");
   useEffect(() => {
@@ -12,7 +17,7 @@ export function FeedPage({ categories }: { categories: string[] }) {
     show(undefined);
     fail("");
     api
-      .listings(filter.q, filter.category, filter.offset)
+      .listings(filter.q, filter.category, filter.label, filter.offset)
       .then((rows) => {
         if (live) show(rows);
       })
@@ -27,7 +32,7 @@ export function FeedPage({ categories }: { categories: string[] }) {
     <>
       <Filters
         categories={categories}
-        change={(q, category) => set({ q, category, offset: 0 })}
+        change={(q, category, label) => set({ q, category, label, offset: 0 })}
       />
       {error && <p role="alert">{error}</p>}
       {!items && !error && "Загрузка…"}

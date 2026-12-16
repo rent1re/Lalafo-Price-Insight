@@ -9,6 +9,7 @@ export const labels = {
   fair: "В рынке",
   overpriced: "Выше рынка",
 };
+export type Label = keyof typeof labels;
 export type Draft = {
   category: string;
   brand: string;
@@ -27,5 +28,5 @@ export type Listing = Draft & {
   price: number;
   id: string;
   market_price: number;
-  label: keyof typeof labels;
+  label: Label;
 };

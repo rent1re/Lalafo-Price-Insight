@@ -1,4 +1,4 @@
-import type { Listing, Draft, Estimate } from "../entities";
+import type { Listing, Draft, Estimate, Label } from "../entities";
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/" + path, init);
   if (!response.ok) {
@@ -18,10 +18,15 @@ const post = (data: unknown) => ({
 });
 export const api = {
   categories: () => request<string[]>("categories"),
-  listings: (q: string, category: string, offset: number) =>
+  listings: (q: string, category: string, label: Label | "", offset: number) =>
     request<Listing[]>(
       "listings?" +
-        new URLSearchParams({ q, category, offset: String(offset) }),
+        new URLSearchParams({
+          q,
+          category,
+          offset: String(offset),
+          ...(label && { label }),
+        }),
     ),
   create: (data: Draft & { price: number }) =>
     request<Listing>("listings", post(data)),

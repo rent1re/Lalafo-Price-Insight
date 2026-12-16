@@ -1,6 +1,6 @@
 from uuid import UUID
 from fastapi import APIRouter, Query, HTTPException
-from app.application.dto import CreateListingDTO
+from app.application.dto import CreateListingDTO, PriceLabel
 from ..dependencies import Cases
 from ..schemas import ListingInput, ListingOutput
 
@@ -21,10 +21,11 @@ def listings(
     q: str = "",
     limit: int = Query(30, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    label: PriceLabel | None = None,
 ) -> list[ListingOutput]:
     return [
         ListingOutput.from_view(v)
-        for v in cases.listings.execute(category, q.strip(), limit, offset)
+        for v in cases.listings.execute(category, q.strip(), limit, offset, label)
     ]
 
 
