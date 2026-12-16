@@ -116,6 +116,18 @@ cd frontend && npm run build               # tsc + vite, обязательно 
 
 Тест PostgreSQL запускается только при заданном `TEST_DATABASE_URL`, тест LightGBM только при готовом артефакте.
 
+### Переменные окружения
+
+| Где | Переменная | Смысл |
+| --- | --- | --- |
+| бэкенд | `DATABASE_URL` | Пусто означает память. `postgres://` и `postgresql://` переводятся на `postgresql+psycopg://`, `sslmode` сохраняется |
+| бэкенд | `ESTIMATOR`, `DATASET` | см. раздел 4 |
+| бэкенд | `FRONTEND_URL` | Origins для CORS через запятую. Пусто означает, что CORS выключен (в разработке работает прокси Vite) |
+| бэкенд | `PORT` | Порт uvicorn в Docker, по умолчанию 8000 |
+| фронтенд | `VITE_API_URL` | Адрес бэкенда без слэша. Пусто означает относительный `/api`. Вшивается при сборке |
+
+`GET /api/health` возвращает `{"status":"ok"}` и служит health check для хостинга.
+
 ## 7. Данные и обучение
 
 - Колонки CSV: `category, brand, model, storage_gb, condition, title, description, price`. `condition` принимает значения `new | like_new | used | broken`, цена целая, больше нуля, в сомах.
@@ -145,7 +157,7 @@ cd frontend && npm run build               # tsc + vite, обязательно 
 ## 9. Известные пробелы (по приоритету для демо)
 
 1. Нет живой подсказки по введённой цене в форме: метку видно только после публикации. План: опциональное `price` в `/estimate` и метка из доменного `PriceLabeler` (ветка `feature/price-hint`).
-2. Нет деплоя: нет CORS, `VITE_API_URL`, `/api/health`, порта из `PORT` и prod-стадии Dockerfile (ветка `feature/deploy`).
+2. Деплой подготовлен, но не выполнен: инструкция в разделе «Деплой» README, переменные в `backend/.env.example` и `frontend/.env.example`.
 3. Нет реальных данных и измеренной точности (ветка `feature/real-data-eval`).
 4. LightGBM всегда возвращает `confidence="low"`, а диапазон берёт из IQR группы. Квантильная регрессия (alpha 0.25 / 0.5 / 0.75) даст честный диапазон.
 5. Нет миграций: `create_all` создаёт только отсутствующие таблицы. Ветка `feature/database` с Alembic пока не подключена к `backend/app`.
