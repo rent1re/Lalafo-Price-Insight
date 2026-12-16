@@ -25,7 +25,12 @@ class ListingRepository(ABC):
     @abstractmethod
     def list(
         self, category: str | None, q: str, limit: int, offset: int
-    ) -> list[Listing]: ...
+    ) -> list[Listing]:
+        """The feed: listings published by users, newest first.
+
+        Market data (seeded lalafo and synthetic rows) only feeds the estimator and
+        the similar listings; it never shows up here.
+        """
     @abstractmethod
     def delete(self, id: UUID) -> bool: ...
 

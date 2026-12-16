@@ -70,7 +70,7 @@ class SQLListingRepository(ListingRepository):
             return session.execute(delete(Row).where(Row.id == id)).rowcount > 0
 
     def list(self, category, q, limit, offset):
-        stmt = select(Row)
+        stmt = select(Row).where(Row.source == ListingSource.USER.value)
         if category:
             stmt = stmt.where(Row.category == category)
         if q:
