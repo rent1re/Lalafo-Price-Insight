@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lalafo-db"
+version = "0.1.0"
+description = "PostgreSQL schema, SQLAlchemy models, and Alembic migrations for Lalafo ML & AI bot"
+requires-python = ">=3.12"
+dependencies = [
+    "sqlalchemy>=2.0.30,<3.0",
+    "alembic>=1.13.2,<2.0",
+    "psycopg[binary]>=3.2.0,<4.0",
+    "python-dotenv>=1.0.1,<2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

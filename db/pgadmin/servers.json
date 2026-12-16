@@ -1,0 +1,22 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Lalafo (ML Read-Only)",
+      "Group": "Lalafo",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "lalafo",
+      "Username": "lalafo_ml_reader",
+      "SSLMode": "require"
+    },
+    "2": {
+      "Name": "Lalafo (Admin)",
+      "Group": "Lalafo",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "lalafo",
+      "Username": "lalafo_admin",
+      "SSLMode": "require"
+    }
+  }
+}

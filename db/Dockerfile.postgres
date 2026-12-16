@@ -1,0 +1,21 @@
+FROM postgres:16-alpine
+
+RUN apk add --no-cache openssl
+
+COPY postgres/postgresql.hardening.conf /etc/postgresql/postgresql.hardening.conf
+COPY postgres/pg_hba.conf /etc/postgresql/pg_hba.conf
+COPY postgres/docker-entrypoint-ssl.sh /usr/local/bin/docker-entrypoint-ssl.sh
+COPY postgres/initdb/00-harden.sh /docker-entrypoint-initdb.d/00-harden.sh
+COPY postgres/initdb/01-roles.sh /docker-entrypoint-initdb.d/01-roles.sh
+
+RUN sed -i 's/\r$//' \
+      /etc/postgresql/postgresql.hardening.conf \
+      /etc/postgresql/pg_hba.conf \
+      /usr/local/bin/docker-entrypoint-ssl.sh \
+      /docker-entrypoint-initdb.d/00-harden.sh \
+      /docker-entrypoint-initdb.d/01-roles.sh \
+    && chmod 644 /etc/postgresql/postgresql.hardening.conf /etc/postgresql/pg_hba.conf \
+    && chmod 755 /usr/local/bin/docker-entrypoint-ssl.sh /docker-entrypoint-initdb.d/00-harden.sh /docker-entrypoint-initdb.d/01-roles.sh
+
+ENTRYPOINT ["docker-entrypoint-ssl.sh"]
+CMD ["postgres"]
