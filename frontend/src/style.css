@@ -658,3 +658,223 @@ aside {
     min-height: 46px;
   }
 }
+
+/* Clickable card: the title link covers the card; buttons stay above it. */
+.listing-card {
+  position: relative;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.listing-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 18px rgb(22 51 39 / 10%);
+}
+.listing-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.listing-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+}
+.listing-card__link:focus-visible {
+  box-shadow: none;
+}
+.listing-card__link:focus-visible::after {
+  box-shadow: var(--focus);
+}
+.listing-card button {
+  position: relative;
+  z-index: 1;
+}
+
+/* Listing page */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--s4);
+  color: var(--action);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+.listing-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s8);
+  align-items: start;
+}
+.listing-page__info {
+  display: grid;
+  gap: var(--s3);
+}
+.listing-page__title {
+  font: var(--t-section);
+  font-size: 26px;
+  line-height: 32px;
+}
+.listing-page__price {
+  font: 700 32px/36px var(--font);
+}
+.market {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--highlight);
+}
+.market__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.market__row div {
+  display: grid;
+}
+.market__row small,
+.market p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.market__row b {
+  font-size: 22px;
+  line-height: 28px;
+}
+.market__range {
+  color: var(--action);
+  font-size: 17px !important;
+}
+.market__bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #9fd8b0 0 25%,
+    var(--action) 25% 75%,
+    #f3b88c 75%
+  );
+}
+.market__bar span {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.source-link {
+  color: var(--action);
+  font-weight: 600;
+}
+.button--danger {
+  justify-self: start;
+  border-color: var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+}
+.button--danger:hover {
+  background: var(--danger-bg);
+}
+.listing-section {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s8);
+}
+.listing-section h2 {
+  font: var(--t-section);
+}
+.listing-description {
+  max-width: 760px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.similar-list {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.similar-list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.similar-list span {
+  flex: 1;
+}
+.similar-list a {
+  color: var(--action);
+  font-size: 13px;
+}
+.skeleton--media i:first-child {
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 860px) {
+  .listing-page {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+}
+@media (max-width: 600px) {
+  .listing-page__price {
+    font-size: 26px;
+    line-height: 30px;
+  }
+  .market__row {
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .similar-list li {
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s3);
+  }
+}
+
+/* Header links are real <a> so the address can be copied and opened in a new tab. */
+.logo,
+.site-nav__link {
+  text-decoration: none;
+}
+
+.market__scale {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.market__scale span:nth-child(2) {
+  text-align: center;
+}
+.market__scale span:last-child {
+  text-align: right;
+}

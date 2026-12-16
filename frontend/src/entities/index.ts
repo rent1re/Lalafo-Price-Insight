@@ -50,3 +50,16 @@ export type Listing = Draft & {
   market_price: number;
   label: Label;
 };
+// GET /api/listings/{id}: the feed fields plus the estimate range, similar and is_owner.
+export type ListingDetail = Listing & {
+  model: string;
+  storage_gb: string;
+  range_min: number;
+  range_max: number;
+  sample_size: number;
+  confidence: Estimate["confidence"];
+  quick_sale_price: number;
+  data_source: DataSource;
+  similar: Similar[];
+  is_owner: boolean;
+};

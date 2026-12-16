@@ -1,5 +1,6 @@
 import type {
   Listing,
+  ListingDetail,
   Draft,
   Estimate,
   Label,
@@ -19,6 +20,16 @@ export class NetworkError extends Error {
     this.name = "NetworkError";
   }
 }
+// An HTTP error with its status, so pages can tell «not found» from other failures.
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = session.get()?.token;
   const headers = new Headers(init.headers);
@@ -34,7 +45,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const detail = (await response.json().catch(() => null))?.detail;
     // An expired or invalid token: forget it and send the user back to the login screen.
     if (response.status === 401 && token) session.expire();
-    throw new Error(
+    throw new HttpError(
+      response.status,
       typeof detail === "string"
         ? detail
         : "Не удалось выполнить запрос. Проверьте данные.",
@@ -67,6 +79,7 @@ export const api = {
     body.append("file", photo, "photo.jpg");
     return request<{ photo_url: string }>("photos", { method: "POST", body });
   },
+  listing: (id: string) => request<ListingDetail>("listings/" + id),
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
   estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),
