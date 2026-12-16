@@ -112,7 +112,19 @@ def test_user_listings_do_not_feed_the_estimator(tmp_path):
     with TestClient(app) as c:  # a restart rebuilds the estimator from the database
         assert c.post("/api/estimate", json=ESTIMATE).json()["market_price"] == 60000
         feed = c.get("/api/listings", params={"limit": 100}).json()
-        assert {r["source"] for r in feed} == {"user", "synthetic"}
+        assert len(feed) == 30 and {r["source"] for r in feed} == {"user"}
+
+
+def test_feed_shows_only_user_listings_while_market_data_still_prices(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=0)) as c:
+        assert c.get("/api/listings").json() == []
+        assert c.get("/api/listings", params={"label": "fair"}).json() == []
+        estimate = c.post("/api/estimate", json=ESTIMATE).json()
+        assert estimate["market_price"] == 60000 and len(estimate["similar"]) == 5
+        h = auth(c)
+        mine = c.post("/api/listings", json=ESTIMATE | {"price": 40000}, headers=h).json()
+        feed = c.get("/api/listings", params={"label": "below_market"}).json()
+        assert [r["id"] for r in feed] == [mine["id"]]
 
 
 LAPTOP = dict(category="Ноутбуки", brand="Apple", condition="used", title="MacBook Air M2")
