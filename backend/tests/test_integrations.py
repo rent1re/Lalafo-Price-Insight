@@ -4,12 +4,14 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from helpers import auth
+from test_unified_db import migrate
 
 
 @pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL"), reason="Requires isolated PostgreSQL database"
 )
 def test_postgres_persistence():
+    migrate(os.environ["TEST_DATABASE_URL"])  # PostgreSQL schema comes only from Alembic
     config = Settings(
         database_url=os.environ["TEST_DATABASE_URL"], jwt_secret="test-secret-0123456789abcdef0123456789"
     )
