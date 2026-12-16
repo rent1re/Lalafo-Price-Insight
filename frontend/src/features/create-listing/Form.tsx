@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../../api";
-import { conditions, type Draft } from "../../entities";
+import { conditions, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
 import { money } from "../../shared/ui/Price";
 
@@ -20,7 +20,10 @@ export function Form({
   });
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
-  const estimate = useEstimatePrice(data);
+  const [price, setPrice] = useState("");
+  const typed = Number(price);
+  const valid = Number.isInteger(typed) && typed > 0 && typed <= 1e12;
+  const estimate = useEstimatePrice(data, valid ? typed : undefined);
   const field = (key: keyof Draft) => ({
     value: data[key],
     onChange: (
@@ -33,10 +36,9 @@ export function Form({
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        const price = Number(new FormData(e.currentTarget).get("price"));
         wait(true);
         try {
-          await api.create({ ...data, price });
+          await api.create({ ...data, price: typed });
           done();
         } catch (e) {
           fail((e as Error).message);
@@ -99,10 +101,27 @@ export function Form({
           min="1"
           max="1000000000000"
           required
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
         />
       </label>
+      {typeof estimate !== "string" && estimate.label && valid && (
+        <p className={"hint " + estimate.label} aria-live="polite">
+          <b>{hints[estimate.label]}</b>
+          <br />
+          {difference(typed, estimate.market_price)}
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       <button disabled={busy}>Опубликовать</button>
     </form>
   );
+}
+
+// Display only: the label itself always comes from the API.
+function difference(price: number, market: number) {
+  const delta = price - market;
+  if (delta === 0) return "Совпадает с оценкой";
+  const percent = Math.round((Math.abs(delta) / market) * 100);
+  return `На ${money(Math.abs(delta))} (${percent}%) ${delta < 0 ? "ниже" : "выше"} оценки`;
 }

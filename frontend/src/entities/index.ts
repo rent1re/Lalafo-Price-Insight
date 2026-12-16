@@ -23,6 +23,12 @@ export type Estimate = {
   range_max: number;
   sample_size: number;
   confidence: "low" | "medium" | "high";
+  label?: Label;
+};
+export const hints: Record<Label, string> = {
+  below_market: "Ваша цена ниже рынка",
+  fair: "Ваша цена в рынке",
+  overpriced: "Ваша цена выше рынка",
 };
 export type Listing = Draft & {
   price: number;

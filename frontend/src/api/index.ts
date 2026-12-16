@@ -33,6 +33,6 @@ export const api = {
   create: (data: Draft & { price: number }) =>
     request<Listing>("listings", post(data)),
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
-  estimate: (data: Draft, signal: AbortSignal) =>
+  estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),
 };
