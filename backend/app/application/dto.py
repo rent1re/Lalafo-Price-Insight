@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from app.domain.entities import Listing
+from app.domain.entities import Listing, User
 from app.domain.value_objects import Condition, PriceLabel, PriceEstimate
 
 
@@ -39,5 +39,6 @@ __all__ = [
     "EstimatePriceDTO",
     "CreateListingDTO",
     "ListingView",
+    "User",
     "EstimateView",
 ]

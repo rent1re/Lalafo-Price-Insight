@@ -6,6 +6,19 @@ from app.domain.value_objects import Condition
 from .models import ListingRow as Row
 
 
+def _listing(r: Row) -> Listing:
+    return Listing(
+        r.category,
+        r.brand,
+        Condition(r.condition),
+        r.title,
+        r.price,
+        r.description,
+        r.id,
+        r.owner_id,
+    )
+
+
 class SQLListingRepository(ListingRepository):
     def __init__(self, sessions):
         self.sessions = sessions
@@ -14,6 +27,11 @@ class SQLListingRepository(ListingRepository):
         with self.sessions.begin() as session:
             session.add(Row(**asdict(listing)))
         return listing
+
+    def get(self, id):
+        with self.sessions() as session:
+            row = session.get(Row, id)
+            return _listing(row) if row else None
 
     def delete(self, id):
         with self.sessions.begin() as session:
@@ -34,15 +52,4 @@ class SQLListingRepository(ListingRepository):
             )
         stmt = stmt.order_by(Row.created_at.desc(), Row.id).limit(limit).offset(offset)
         with self.sessions() as session:
-            return [
-                Listing(
-                    r.category,
-                    r.brand,
-                    Condition(r.condition),
-                    r.title,
-                    r.price,
-                    r.description,
-                    r.id,
-                )
-                for r in session.scalars(stmt)
-            ]
+            return [_listing(r) for r in session.scalars(stmt)]

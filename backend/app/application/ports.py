@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
-from app.domain.entities import Listing
+from app.domain.entities import Listing, User
 from app.domain.value_objects import PriceEstimate
 
 
@@ -20,6 +20,8 @@ class ListingRepository(ABC):
     @abstractmethod
     def add(self, listing: Listing) -> Listing: ...
     @abstractmethod
+    def get(self, id: UUID) -> Listing | None: ...
+    @abstractmethod
     def list(
         self, category: str | None, q: str, limit: int, offset: int
     ) -> list[Listing]: ...
@@ -32,5 +34,46 @@ class CategoryRepository(ABC):
     def list(self) -> list[str]: ...
 
 
+class UserRepository(ABC):
+    @abstractmethod
+    def add(self, user: User) -> User:
+        """Store a new user. Raise EmailTaken if the email already exists."""
+
+    @abstractmethod
+    def by_email(self, email: str) -> User | None: ...
+    @abstractmethod
+    def get(self, id: UUID) -> User | None: ...
+
+
+class PasswordHasher(ABC):
+    @abstractmethod
+    def hash(self, password: str) -> str: ...
+    @abstractmethod
+    def verify(self, password: str, password_hash: str) -> bool: ...
+
+
+class TokenService(ABC):
+    @abstractmethod
+    def issue(self, user_id: UUID) -> str: ...
+    @abstractmethod
+    def verify(self, token: str) -> UUID | None:
+        """Return the user id of a valid, unexpired token, otherwise None."""
+
+
+class LoginAttempts(ABC):
+    """Counts failed logins per key (email) to slow down password guessing."""
+
+    @abstractmethod
+    def blocked(self, key: str) -> bool: ...
+    @abstractmethod
+    def failed(self, key: str) -> None: ...
+    @abstractmethod
+    def reset(self, key: str) -> None: ...
+
+
 class EstimateUnavailable(Exception):
+    pass
+
+
+class EmailTaken(Exception):
     pass

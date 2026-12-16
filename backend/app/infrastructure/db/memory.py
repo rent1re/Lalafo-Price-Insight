@@ -12,6 +12,10 @@ class InMemoryListingRepository(ListingRepository):
             self.items[listing.id] = listing
         return listing
 
+    def get(self, id):
+        with self.lock:
+            return self.items.get(id)
+
     def delete(self, id):
         with self.lock:
             return self.items.pop(id, None) is not None
