@@ -1,4 +1,7 @@
-"""Train a demo model. Run from any working directory."""
+"""Train the LightGBM price model. Run from any working directory.
+
+DATASET selects the CSV in ml/data (default demo.csv).
+"""
 
 import os
 from pathlib import Path
@@ -8,12 +11,16 @@ from lightgbm import LGBMRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+FEATURES = ["category", "brand", "model", "storage_gb", "condition"]
 
-def train(root: Path, dataset: str = "demo.csv"):
-    df = pd.read_csv(
-        root / "data" / dataset, dtype={"storage_gb": str}, keep_default_na=False
-    )
+
+def load(path: Path) -> pd.DataFrame:
+    df = pd.read_csv(path, dtype={"storage_gb": str}, keep_default_na=False)
     df["brand"] = df.brand.str.casefold()
+    return df
+
+
+def fit(df: pd.DataFrame):
     model = make_pipeline(
         OneHotEncoder(handle_unknown="ignore", sparse_output=False),
         LGBMRegressor(
@@ -24,12 +31,19 @@ def train(root: Path, dataset: str = "demo.csv"):
             verbosity=-1,
         ),
     )
-    model.fit(
-        df[["category", "brand", "model", "storage_gb", "condition"]].to_numpy(),
-        df.price,
-    )
-    (root / "artifacts").mkdir(exist_ok=True)
-    joblib.dump({"model": model}, root / "artifacts/model.joblib")
+    model.fit(df[FEATURES].to_numpy(), df.price)
+    return model
+
+
+def save(model, artifacts: Path) -> Path:
+    artifacts.mkdir(parents=True, exist_ok=True)
+    path = artifacts / "model.joblib"
+    joblib.dump({"model": model}, path)
+    return path
+
+
+def train(root: Path, dataset: str = "demo.csv"):
+    return save(fit(load(root / "data" / dataset)), root / "artifacts")
 
 
 if __name__ == "__main__":
