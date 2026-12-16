@@ -1,5 +1,7 @@
-"""Train the LightGBM price model. Run from any working directory.
+"""Train the LightGBM price models. Run from any working directory.
 
+Three quantile regressions on the same features: the median is the market price, the 25th and
+75th percentiles are the typical range, the same quartiles the baseline shows (KAN-11).
 DATASET selects the CSV in ml/data (default demo.csv).
 """
 
@@ -12,6 +14,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 FEATURES = ["category", "brand", "model", "storage_gb", "condition"]
+# Artifact key -> quantile. "model" keeps its old name so older code still finds the price model.
+QUANTILES = {"model": 0.5, "low": 0.25, "high": 0.75}
 
 
 def load(path: Path) -> pd.DataFrame:
@@ -20,10 +24,12 @@ def load(path: Path) -> pd.DataFrame:
     return df
 
 
-def fit(df: pd.DataFrame):
-    model = make_pipeline(
+def quantile_model(alpha: float):
+    return make_pipeline(
         OneHotEncoder(handle_unknown="ignore", sparse_output=False),
         LGBMRegressor(
+            objective="quantile",
+            alpha=alpha,
             n_estimators=220,
             min_child_samples=2,
             random_state=42,
@@ -31,14 +37,17 @@ def fit(df: pd.DataFrame):
             verbosity=-1,
         ),
     )
-    model.fit(df[FEATURES].to_numpy(), df.price)
-    return model
 
 
-def save(model, artifacts: Path) -> Path:
+def fit(df: pd.DataFrame) -> dict:
+    x = df[FEATURES].to_numpy()
+    return {name: quantile_model(a).fit(x, df.price) for name, a in QUANTILES.items()}
+
+
+def save(models: dict, artifacts: Path) -> Path:
     artifacts.mkdir(parents=True, exist_ok=True)
     path = artifacts / "model.joblib"
-    joblib.dump({"model": model}, path)
+    joblib.dump(models, path)
     return path
 
 

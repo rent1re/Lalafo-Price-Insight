@@ -36,9 +36,12 @@ MIN_ROWS = 40
 TOLERANCE = 0.15
 
 
-def metrics(pairs: list[tuple[int, int]], total: int) -> dict:
+def metrics(pairs: list[tuple], total: int) -> dict:
+    """pairs: (real price, estimate[, range_min, range_max])."""
     if not pairs:
-        return dict(covered=0, total=total, mae=None, mape=None, within=None)
+        return dict(covered=0, total=total, mae=None, mape=None, within=None, in_range=None)
+    ranged = [p for p in pairs if len(p) == 4]
+    pairs = [p[:2] for p in pairs]
     errors = [abs(pred - real) for real, pred in pairs]
     return dict(
         covered=len(pairs),
@@ -47,10 +50,14 @@ def metrics(pairs: list[tuple[int, int]], total: int) -> dict:
         mape=sum(e / real for e, (real, _) in zip(errors, pairs)) / len(pairs),
         within=sum(e <= TOLERANCE * real for e, (real, _) in zip(errors, pairs))
         / len(pairs),
+        # How often the real price falls inside the shown range: about 50% for honest quartiles.
+        in_range=sum(low <= real <= high for real, _, low, high in ranged) / len(ranged)
+        if ranged
+        else None,
     )
 
 
-def predict(estimator, test: pd.DataFrame) -> list[tuple[int, int]]:
+def predict(estimator, test: pd.DataFrame) -> list[tuple[int, int, int, int]]:
     pairs = []
     for row in test.itertuples():
         try:
@@ -59,7 +66,9 @@ def predict(estimator, test: pd.DataFrame) -> list[tuple[int, int]]:
             )
         except EstimateUnavailable:
             continue
-        pairs.append((int(row.price), estimate.market_price))
+        pairs.append(
+            (int(row.price), estimate.market_price, estimate.range_min, estimate.range_max)
+        )
     return pairs
 
 
@@ -106,13 +115,13 @@ def fmt(value, kind):
 
 def table(report: dict) -> str:
     lines = [
-        "| Оценщик | Покрытие | MAE | MAPE | В пределах ±15% |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Оценщик | Покрытие | MAE | MAPE | В пределах ±15% | Цена в диапазоне |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, m in report["results"].items():
         lines.append(
             f"| {name} | {m['covered']} из {m['total']} | {fmt(m['mae'], 'som')} "
-            f"| {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} |"
+            f"| {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} | {fmt(m['in_range'], '%')} |"
         )
     return "\n".join(lines)
 
@@ -133,7 +142,7 @@ def markdown(report: dict) -> str:
 
 {table(report)}
 
-**Как читать.** MAE — средняя ошибка в сомах. MAPE — средняя ошибка в процентах от реальной цены. «В пределах ±15%» — доля оценок, которые отличаются от цены объявления не больше чем на 15%. Это та же граница, что у метки «в рынке».
+**Как читать.** MAE — средняя ошибка в сомах. MAPE — средняя ошибка в процентах от реальной цены. «В пределах ±15%» — доля оценок, которые отличаются от цены объявления не больше чем на 15%. Это та же граница, что у метки «в рынке». «Цена в диапазоне» — как часто реальная цена попадает в показанный типичный диапазон (25–75-й процентили): у честного диапазона это около 50%, сильно больше — диапазон слишком широкий, сильно меньше — слишком узкий.
 
 **Ограничения.** Цена объявления — это цена, которую попросил продавец, а не цена сделки. Выборка небольшая и собрана вручную, поэтому цифры показывают порядок ошибки, а не гарантию.
 """

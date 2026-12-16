@@ -99,3 +99,4 @@ def test_evaluate_writes_report(evaluate, tmp_path):
     assert "45 для обучения, 15 отложено" in report
     result = evaluate.evaluate(sample)["results"]["baseline"]
     assert 0 <= result["mape"] < 0.2 and 0 <= result["within"] <= 1
+    assert 0 <= result["in_range"] <= 1
