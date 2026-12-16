@@ -42,7 +42,10 @@ export function FeedPage({
       />
       {error && <p role="alert">{error}</p>}
       {!items && !error && "Загрузка…"}
-      {items?.length === 0 && "Объявлений пока нет"}
+      {items?.length === 0 &&
+        (filter.q || filter.category || filter.label
+          ? "Ничего не нашлось. Попробуйте изменить запрос или фильтры"
+          : "Объявлений пока нет. Разместите первое и посмотрите оценку цены")}
       {items?.map((item) => (
         <Card
           key={item.id}
