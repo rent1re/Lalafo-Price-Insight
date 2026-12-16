@@ -1374,3 +1374,32 @@ form:not(.filters) > label {
 .site-header__back {
   margin-left: auto;
 }
+
+/* Phones (KAN-65): every tap target at least 44 px */
+@media (max-width: 600px) {
+  .logo,
+  .back-link,
+  .site-header__back,
+  .listing-card__seller {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .profile__button {
+    width: 44px;
+    height: 44px;
+  }
+  .filters select {
+    min-height: 44px;
+  }
+  .listing-card .link,
+  .link {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* The seller link sits above the card's stretched link, so it keeps its own tap area. */
+  .listing-card__seller {
+    position: relative;
+    z-index: 1;
+  }
+}
