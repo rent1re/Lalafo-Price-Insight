@@ -1,6 +1,8 @@
 # Lalafo Price Insight
 
-**Живое демо:** <ссылка> · **API:** <ссылка>/docs · [Как развернуть](#деплой)
+**Живое демо:** https://lalafo-price-insight.vercel.app · **API:** https://lalafo-price-insight-api.onrender.com/docs · [Как развернуть](#деплой)
+
+Бесплатный сервер засыпает без запросов: если первая загрузка не прошла, подождите минуту и нажмите «Повторить».
 
 A prototype feature for the Lalafo marketplace, built at Hack Bishkek (Track 3: Lalafo Challenge).
 
@@ -87,7 +89,7 @@ npm run dev
 1. Add New… → Project → импортируйте этот репозиторий.
 2. Root Directory: `frontend`, Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`.
 3. Переменная `VITE_API_URL`: адрес бэкенда без слэша в конце, например `https://lalafo-price-insight-api.onrender.com`.
-4. Deploy. Затем вставьте адрес `*.vercel.app` в `FRONTEND_URL` на Render (без слэша, несколько адресов через запятую) и сохраните: сервис перезапустится.
+4. Deploy. Затем вставьте адрес сайта в `FRONTEND_URL` на Render, например `https://lalafo-price-insight.vercel.app`, и сохраните: сервис перезапустится. Нужен именно тот адрес, который открывают в браузере (production-домен, не адрес отдельного деплоя). Несколько адресов пишутся через запятую. Если адрес не совпадает, браузер пишет «Failed to fetch», а в логах Render при старте видно строку `CORS allows ...` со списком разрешённых адресов.
 
 `VITE_API_URL` вшивается при сборке: после изменения нужен Deployments → … → Redeploy. Судьям даём короткий production-домен `*.vercel.app`. Проверьте Settings → Deployment Protection и откройте ссылку в приватном окне и с телефона.
 
