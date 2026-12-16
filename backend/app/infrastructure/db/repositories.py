@@ -71,8 +71,16 @@ class SQLListingRepository(ListingRepository):
         with self.sessions.begin() as session:
             return session.execute(delete(Row).where(Row.id == id)).rowcount > 0
 
-    def list(self, category, q, limit, offset):
+    def count_by_owner(self, owner_id):
+        with self.sessions() as session:
+            return session.scalar(
+                select(func.count()).select_from(Row).where(Row.owner_id == owner_id)
+            )
+
+    def list(self, category, q, limit, offset, owner_id=None):
         stmt = select(Row).where(Row.source == ListingSource.USER.value)
+        if owner_id is not None:
+            stmt = stmt.where(Row.owner_id == owner_id)
         if category:
             stmt = stmt.where(Row.category == category)
         if q:

@@ -27,6 +27,9 @@ class UserRow(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(default=_now)
+    display_name: Mapped[str] = mapped_column(String(50), server_default="Продавец")
+    city: Mapped[str] = mapped_column(String(50), server_default="")
+    about: Mapped[str] = mapped_column(String(300), server_default="")
 
 
 class ListingRow(Base):

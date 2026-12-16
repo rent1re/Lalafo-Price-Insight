@@ -1,3 +1,4 @@
+from app.infrastructure.db.users import InMemoryUserRepository
 import pytest
 from fastapi.testclient import TestClient
 from app.main import create_app
@@ -33,7 +34,9 @@ def test_thresholds(price, label):
 def test_use_case():
     repo = InMemoryListingRepository()
     result = CreateListing(
-        repo, EstimatePrice(StubEstimator(), StaticCategories(), PriceLabeler())
+        repo,
+        EstimatePrice(StubEstimator(), StaticCategories(), PriceLabeler()),
+        InMemoryUserRepository(),
     ).execute(CreateListingDTO(**data), uuid4())
     assert result.label == "below_market"
     assert repo.list(None, "", 1, 0) == [result.listing]

@@ -29,7 +29,7 @@ Hack Bishkek, Track 3: Lalafo Challenge. Это **прототип фичи дл
 | Тесты | pytest, httpx и TestClient. Фронтенд проверяется сборкой `npm run build` |
 | CI | GitHub Actions `.github/workflows/checks.yml`: pytest с PostgreSQL, обучение модели, сборка фронтенда |
 
-Осознанно **не** используем Tailwind, React Router, MongoDB и отдельный ML-сервис. Не добавляй их без запроса. Двух экранов (лента и форма), которые переключаются в `main.tsx`, для прототипа достаточно.
+Осознанно **не** используем Tailwind, React Router, MongoDB и отдельный ML-сервис. Не добавляй их без запроса. Маршруты (`/`, `/new`, `/login`, `/listings/<id>`, `/sellers/<id>`, `/profile/edit`) разбирает маленький роутер на History API в `frontend/src/shared/router.ts`; `frontend/vercel.json` отдаёт `index.html` на любой путь.
 
 ## 3. Архитектура (Clean Architecture)
 
@@ -40,7 +40,8 @@ backend/app/
 ├── domain/          Listing, Condition, PriceLabel, PriceEstimate, PriceLabeler (пороги 0.85 / 1.15)
 │                    только стандартная библиотека Python
 ├── application/     use cases, DTO и порты (PriceEstimator, ListingRepository, CategoryRepository)
-│   └── use_cases/   CreateListing, DeleteListing, ListListings, EstimatePrice, GetCategories
+│   └── use_cases/   CreateListing, DeleteListing, ListListings, GetListing, EstimatePrice, GetCategories,
+│                    UploadPhoto, GetSellerProfile, UpdateProfile, auth (Register/Login/GetCurrentUser)
 ├── infrastructure/
 │   ├── db/          SQLAlchemy-репозиторий, in-memory репозиторий, StaticCategories (seed.py)
 │   └── ml/          StubEstimator, BaselineEstimator, LgbmEstimator

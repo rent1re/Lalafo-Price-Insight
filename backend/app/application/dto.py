@@ -53,10 +53,26 @@ class EstimateView:
 
 
 @dataclass(frozen=True)
+class SellerView:
+    """What a listing shows about its seller: only what the seller filled in to be public."""
+
+    id: UUID
+    display_name: str
+    city: str
+
+
+@dataclass(frozen=True)
 class ListingView:
     listing: Listing
     market_price: int
     label: PriceLabel
+    seller: SellerView | None = None  # None for market data and for a deleted account
+
+
+@dataclass(frozen=True)
+class SellerProfile:
+    user: User
+    listings_count: int
 
 
 __all__ = [
@@ -69,6 +85,8 @@ __all__ = [
     "EstimatePriceDTO",
     "CreateListingDTO",
     "ListingView",
+    "SellerView",
+    "SellerProfile",
     "User",
     "EstimateView",
 ]

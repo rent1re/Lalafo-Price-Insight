@@ -6,7 +6,13 @@ from app.application.ports import (
     TokenService,
     UserRepository,
 )
-from app.domain.entities import MIN_PASSWORD_LENGTH, User, normalize_email
+from app.domain.entities import (
+    DEFAULT_DISPLAY_NAME,
+    MIN_PASSWORD_LENGTH,
+    User,
+    clean_profile,
+    normalize_email,
+)
 
 
 class InvalidRegistration(Exception):
@@ -35,18 +41,26 @@ class RegisterUser:
     def __init__(self, users: UserRepository, hasher: PasswordHasher):
         self.users, self.hasher = users, hasher
 
-    def execute(self, email: str, password: str) -> User:
+    def execute(
+        self, email: str, password: str, display_name: str | None = None
+    ) -> User:
         try:
             email = normalize_email(email)
         except ValueError:
             raise InvalidRegistration("Некорректный email") from None
+        try:
+            name, _, _ = clean_profile(display_name or DEFAULT_DISPLAY_NAME, "", "")
+        except ValueError as exc:
+            raise InvalidRegistration(str(exc)) from None
         if len(password) < MIN_PASSWORD_LENGTH:
             raise InvalidRegistration(
                 f"Пароль должен быть не короче {MIN_PASSWORD_LENGTH} символов"
             )
         if self.users.by_email(email) is not None:
             raise EmailTaken(email)
-        return self.users.add(User(email, self.hasher.hash(password)))
+        return self.users.add(
+            User(email, self.hasher.hash(password), display_name=name)
+        )
 
 
 class LoginUser:

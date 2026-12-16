@@ -33,6 +33,11 @@ from app.application.use_cases.estimate_price import (
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.get_listing import GetListing
+from app.application.use_cases.sellers import (
+    GetSellerProfile,
+    InvalidProfile,
+    UpdateProfile,
+)
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
 from app.infrastructure.auth.passwords import ScryptPasswordHasher
@@ -44,7 +49,15 @@ from app.infrastructure.ml.similar import RowsSimilarListings
 from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
-from app.presentation.routers import auth, listings, categories, estimate, health, photos
+from app.presentation.routers import (
+    auth,
+    listings,
+    categories,
+    estimate,
+    health,
+    photos,
+    sellers,
+)
 
 log = logging.getLogger("uvicorn.error")
 
@@ -161,16 +174,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         hasher = ScryptPasswordHasher()
         try:
             app.state.cases = UseCases(
-                CreateListing(repo, pricing),
+                CreateListing(repo, pricing, users),
                 DeleteListing(repo),
-                ListListings(repo, pricing),
+                ListListings(repo, pricing, users),
                 pricing,
                 GetCategories(cats),
                 RegisterUser(users, hasher),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
                 UploadPhoto(photos),
-                GetListing(repo, pricing),
+                GetListing(repo, pricing, users),
+                GetSellerProfile(users, repo),
+                UpdateProfile(users),
             )
             yield
         finally:
@@ -184,7 +199,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         api.add_middleware(
             CORSMiddleware,
             allow_origins=config.cors_origins,
-            allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
             allow_headers=["Content-Type", "Authorization"],
         )
     elif not config.is_development:
@@ -196,6 +211,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         health.router,
         auth.router,
         photos.router,
+        sellers.router,
     ]:
         api.include_router(router, prefix="/api")
 
@@ -213,6 +229,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     api.add_exception_handler(
         InvalidRegistration,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 422),
+    )
+    api.add_exception_handler(
+        InvalidProfile,
         lambda request, exc: JSONResponse({"detail": str(exc)}, 422),
     )
     api.add_exception_handler(

@@ -24,13 +24,20 @@ class ListingRepository(ABC):
     def get(self, id: UUID) -> Listing | None: ...
     @abstractmethod
     def list(
-        self, category: str | None, q: str, limit: int, offset: int
+        self,
+        category: str | None,
+        q: str,
+        limit: int,
+        offset: int,
+        owner_id: UUID | None = None,
     ) -> list[Listing]:
-        """The feed: listings published by users, newest first.
+        """The feed: listings published by users, newest first; owner_id narrows it to one seller.
 
         Market data (seeded lalafo and synthetic rows) only feeds the estimator and
         the similar listings; it never shows up here.
         """
+    @abstractmethod
+    def count_by_owner(self, owner_id: UUID) -> int: ...
     @abstractmethod
     def delete(self, id: UUID) -> bool: ...
 
@@ -68,6 +75,12 @@ class UserRepository(ABC):
     def by_email(self, email: str) -> User | None: ...
     @abstractmethod
     def get(self, id: UUID) -> User | None: ...
+    @abstractmethod
+    def get_many(self, ids: set[UUID]) -> dict[UUID, User]:
+        """Users by id in one query, for the sellers of a feed page. Unknown ids are left out."""
+    @abstractmethod
+    def update_profile(self, user: User) -> User:
+        """Save display_name, city and about. Email, password and created_at do not change."""
 
 
 class PasswordHasher(ABC):
