@@ -1,0 +1,249 @@
+import { useEffect, useState } from "react";
+import { api, HttpError, photoSrc } from "../api";
+import { conditions, dataNotes, labels, type ListingDetail } from "../entities";
+import { money } from "../shared/ui/Price";
+import { ListingMedia } from "../shared/ui/ListingMedia";
+import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
+import { linkTo, navigate } from "../shared/router";
+
+type State =
+  | { status: "loading" }
+  | { status: "missing" }
+  | { status: "error"; message: string }
+  | { status: "ready"; item: ListingDetail };
+
+const confidence = { low: "низкая", medium: "средняя", high: "высокая" };
+
+function BackLink() {
+  return (
+    <a className="back-link" {...linkTo("/")}>
+      <BackIcon size={18} /> К ленте
+    </a>
+  );
+}
+
+export function ListingPage({ id }: { id: string }) {
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [attempt, retry] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    setState({ status: "loading" });
+    api
+      .listing(id)
+      .then((item) => live && setState({ status: "ready", item }))
+      .catch((e) => {
+        if (!live) return;
+        if (e instanceof HttpError && (e.status === 404 || e.status === 422))
+          setState({ status: "missing" });
+        else setState({ status: "error", message: (e as Error).message });
+      });
+    return () => {
+      live = false;
+    };
+  }, [id, attempt]);
+  useEffect(() => {
+    if (state.status === "ready")
+      document.title = `${state.item.title} · Price Insight`;
+    return () => {
+      document.title = "Lalafo · Оценка цены";
+    };
+  }, [state]);
+
+  if (state.status === "loading")
+    return (
+      <>
+        <BackLink />
+        <div className="listing-page" aria-hidden="true">
+          <div className="skeleton skeleton--media">
+            <i />
+          </div>
+          <div className="skeleton">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+        <p className="loading-note" role="status">
+          Загружаем объявление…
+        </p>
+      </>
+    );
+  if (state.status === "missing")
+    return (
+      <>
+        <BackLink />
+        <section className="state">
+          <span className="state__icon">
+            <SearchIcon size={32} />
+          </span>
+          <h2>Объявление не найдено</h2>
+          <p>Возможно, его удалили или в ссылке ошибка.</p>
+          <button type="button" onClick={() => navigate("/")}>
+            К ленте
+          </button>
+        </section>
+      </>
+    );
+  if (state.status === "error")
+    return (
+      <>
+        <BackLink />
+        <section className="state" role="alert">
+          <span className="state__icon state__icon--error">
+            <AlertIcon size={32} />
+          </span>
+          <h2>Не удалось загрузить объявление</h2>
+          <p>{state.message}</p>
+          <button type="button" onClick={() => retry((n) => n + 1)}>
+            Повторить
+          </button>
+        </section>
+      </>
+    );
+
+  const { item } = state;
+  // The bar runs from 70% to 130% of the market price. Its zones use the same ±15% thresholds
+  // as the badge (display only: the label itself always comes from the API).
+  const position = Math.min(
+    100,
+    Math.max(0, ((item.price / item.market_price - 0.7) / 0.6) * 100),
+  );
+  const details: [string, string][] = [
+    ["Категория", item.category],
+    ["Бренд", item.brand],
+    ["Модель", item.model],
+    ["Память", item.storage_gb ? `${item.storage_gb} ГБ` : ""],
+    ["Состояние", conditions[item.condition]],
+  ];
+  const remove = async () => {
+    if (!confirm("Удалить объявление? Это действие нельзя отменить.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.remove(item.id);
+      navigate("/", true);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <BackLink />
+      <article className="listing-page">
+        <ListingMedia
+          category={item.category}
+          photo={item.photo_url ? photoSrc(item.photo_url) : ""}
+          alt={item.title}
+          large
+        />
+        <div className="listing-page__info">
+          <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+          <h1 className="listing-page__title">{item.title}</h1>
+          <strong className="listing-page__price">{money(item.price)}</strong>
+
+          <section className="market" aria-label="Рыночная оценка">
+            <div className="market__row">
+              <div>
+                <small>Рыночная цена</small>
+                <b>{money(item.market_price)}</b>
+              </div>
+              <div>
+                <small>Типичный диапазон</small>
+                <b className="market__range">
+                  {money(item.range_min).replace(" сом", "")}–
+                  {money(item.range_max)}
+                </b>
+              </div>
+            </div>
+            <div
+              className="market__bar"
+              role="img"
+              aria-label={`${labels[item.label]}: ${money(item.price)} при рыночной ${money(item.market_price)}`}
+            >
+              <span style={{ left: `${position}%` }} />
+            </div>
+            <div className="market__scale" aria-hidden="true">
+              <span>ниже</span>
+              <span>в рынке</span>
+              <span>выше</span>
+            </div>
+            <p>
+              Для быстрой продажи: {money(item.quick_sale_price)}. Оценка по{" "}
+              {item.sample_size} похожим, надёжность{" "}
+              {confidence[item.confidence]}. {dataNotes[item.data_source]}.
+            </p>
+          </section>
+
+          <dl className="facts">
+            {details
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+
+          {item.source_url && (
+            <a
+              className="source-link"
+              href={item.source_url}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Источник
+            </a>
+          )}
+          {item.is_owner && (
+            <button
+              type="button"
+              className="button--danger"
+              onClick={remove}
+              disabled={busy}
+            >
+              {busy ? "Удаляем…" : "Удалить объявление"}
+            </button>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </article>
+
+      <section className="listing-section">
+        <h2>Описание</h2>
+        <p className="listing-description">
+          {item.description || "Продавец не добавил описание."}
+        </p>
+      </section>
+
+      {item.similar.length > 0 && (
+        <section className="listing-section">
+          <h2>Похожие объявления</h2>
+          <ul className="similar-list">
+            {item.similar.map((s, i) => (
+              <li key={i}>
+                <span>{s.title}</span>
+                <b>{money(s.price)}</b>
+                {s.source_url && (
+                  <a
+                    href={s.source_url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    Источник
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

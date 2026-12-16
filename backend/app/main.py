@@ -32,6 +32,7 @@ from app.application.use_cases.estimate_price import (
 )
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
+from app.application.use_cases.get_listing import GetListing
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
 from app.infrastructure.auth.passwords import ScryptPasswordHasher
@@ -169,6 +170,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
                 UploadPhoto(photos),
+                GetListing(repo, pricing),
             )
             yield
         finally:

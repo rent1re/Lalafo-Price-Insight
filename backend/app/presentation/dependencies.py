@@ -10,6 +10,8 @@ from app.application.use_cases.list_listings import ListListings
 from app.application.use_cases.estimate_price import EstimatePrice
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
+from app.application.use_cases.get_listing import GetListing
+from app.application.use_cases.auth import Unauthorized
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,7 @@ class UseCases:
     login: LoginUser
     current_user: GetCurrentUser
     photos: UploadPhoto
+    listing: GetListing
 
 
 def get_cases(request: Request) -> UseCases:
@@ -43,3 +46,19 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_optional_user(
+    cases: Cases,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> User | None:
+    """The viewer if the token is valid; a public page still opens without one or with a stale one."""
+    if credentials is None:
+        return None
+    try:
+        return cases.current_user.execute(credentials.credentials)
+    except Unauthorized:
+        return None
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
