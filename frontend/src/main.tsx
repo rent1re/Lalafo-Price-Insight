@@ -16,7 +16,6 @@ import "./style.css";
 const titles = {
   feed: "Объявления",
   create: "Новое объявление",
-  login: "Вход",
   profile: "Мой профиль",
 };
 
@@ -114,67 +113,77 @@ function App() {
             </span>
             Price Insight
           </a>
-          <nav className="site-nav" aria-label="Разделы">
-            <a
-              className="site-nav__link"
-              aria-current={route.name === "feed" ? "page" : undefined}
-              {...linkTo("/")}
-            >
-              Объявления
+          {route.name === "login" ? (
+            // Login and registration (Figma KAN-56): only the way back, no nav or CTA.
+            <a className="site-header__back" {...linkTo("/")}>
+              ← <span className="only-desktop">К объявлениям</span>
+              <span className="only-mobile">Назад</span>
             </a>
-          </nav>
-          <div className="site-header__actions">
-            {route.name !== "create" && (
-              <button
-                type="button"
-                className="site-header__cta"
-                onClick={create}
-              >
-                + Разместить объявление
-              </button>
-            )}
-            <div className="profile">
-              {user && (
+          ) : (
+            <>
+              <nav className="site-nav" aria-label="Разделы">
                 <a
-                  className="profile__link"
-                  title="Моя страница продавца"
-                  {...linkTo(`/sellers/${user.id}`)}
+                  className="site-nav__link"
+                  aria-current={route.name === "feed" ? "page" : undefined}
+                  {...linkTo("/")}
                 >
-                  {user.display_name ?? "Моя страница"}
+                  Объявления
                 </a>
-              )}
-              <button
-                type="button"
-                className="profile__button"
-                aria-label={
-                  user
-                    ? `Профиль: ${user.display_name ?? "мой профиль"}`
-                    : "Войти"
-                }
-                aria-expanded={user ? menu : undefined}
-                onClick={() => (user ? setMenu(!menu) : login())}
-              >
-                <UserIcon size={22} />
-              </button>
-              {user && menu && (
-                <div className="profile__menu">
-                  {/* The public name, not the email: the header is seen over the shoulder too. */}
-                  <a
-                    className="profile__name"
-                    {...linkTo(`/sellers/${user.id}`)}
+              </nav>
+              <div className="site-header__actions">
+                {route.name !== "create" && (
+                  <button
+                    type="button"
+                    className="site-header__cta"
+                    onClick={create}
                   >
-                    {user.display_name ?? "Моя страница"}
-                  </a>
-                  <a className="link" {...linkTo("/profile/edit")}>
-                    Редактировать профиль
-                  </a>
-                  <button type="button" className="link" onClick={logout}>
-                    Выйти
+                    + Разместить объявление
                   </button>
+                )}
+                <div className="profile">
+                  {user && (
+                    <a
+                      className="profile__link"
+                      title="Моя страница продавца"
+                      {...linkTo(`/sellers/${user.id}`)}
+                    >
+                      {user.display_name ?? "Моя страница"}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className="profile__button"
+                    aria-label={
+                      user
+                        ? `Профиль: ${user.display_name ?? "мой профиль"}`
+                        : "Войти"
+                    }
+                    aria-expanded={user ? menu : undefined}
+                    onClick={() => (user ? setMenu(!menu) : login())}
+                  >
+                    <UserIcon size={22} />
+                  </button>
+                  {user && menu && (
+                    <div className="profile__menu">
+                      {/* The public name, not the email: the header is seen over the shoulder too. */}
+                      <a
+                        className="profile__name"
+                        {...linkTo(`/sellers/${user.id}`)}
+                      >
+                        {user.display_name ?? "Моя страница"}
+                      </a>
+                      <a className="link" {...linkTo("/profile/edit")}>
+                        Редактировать профиль
+                      </a>
+                      <button type="button" className="link" onClick={logout}>
+                        Выйти
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </header>
       <main>

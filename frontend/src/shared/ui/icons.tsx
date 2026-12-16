@@ -73,3 +73,10 @@ export const HeadphonesIcon = (p: { size?: number }) => (
     <rect x="17" y="14" width="4" height="6" rx="1.5" />
   </Icon>
 );
+export const EyeIcon = (p: { size?: number; off?: boolean }) => (
+  <Icon size={p.size}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="3" />
+    {p.off && <path d="M4 4l16 16" />}
+  </Icon>
+);
