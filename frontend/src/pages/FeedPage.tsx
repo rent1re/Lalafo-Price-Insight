@@ -1,20 +1,32 @@
-import { useEffect, useState } from "react";
-import { Filters } from "../features/search-filters/Filters";
+import { useCallback, useEffect, useState } from "react";
+import { Filters, type FilterValue } from "../features/search-filters/Filters";
 import { Card } from "../features/listing-feed/Card";
 import { api } from "../api";
-import type { Label, Listing } from "../entities";
+import type { Listing } from "../entities";
+import { AlertIcon, SearchIcon } from "../shared/ui/icons";
+
+const PAGE = 30;
+const EMPTY: FilterValue = { q: "", category: "", label: "" };
+
+export function plural(n: number, one: string, few: string, many: string) {
+  const d = n % 10;
+  const dd = n % 100;
+  if (d === 1 && dd !== 11) return `${n} ${one}`;
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
 
 export function FeedPage({
   categories,
   userId,
+  create,
 }: {
   categories: string[];
   userId?: string;
+  create: () => void;
 }) {
-  const [filter, set] = useState({
-    q: "",
-    category: "",
-    label: "" as Label | "",
+  const [filter, set] = useState<FilterValue & { offset: number }>({
+    ...EMPTY,
     offset: 0,
   });
   const [items, show] = useState<Listing[]>();
@@ -35,48 +47,81 @@ export function FeedPage({
       live = false;
     };
   }, [filter]);
+  const change = useCallback(
+    (next: FilterValue) => set({ ...next, offset: 0 }),
+    [],
+  );
+  const value = { q: filter.q, category: filter.category, label: filter.label };
   const filtered = Boolean(filter.q || filter.category || filter.label);
+  const count =
+    items?.length && filter.offset === 0 && items.length < PAGE
+      ? plural(items.length, "объявление", "объявления", "объявлений")
+      : items?.length
+        ? `Страница ${filter.offset / PAGE + 1}`
+        : "—";
   return (
     <>
-      <Filters
-        categories={categories}
-        change={(q, category, label) => set({ q, category, label, offset: 0 })}
-      />
-      {error && (
-        <section className="empty-state" role="alert">
+      <Filters categories={categories} value={value} change={change} />
+      <div className="section-head">
+        <h2>{filter.category || "Все объявления"}</h2>
+        <span>{count}</span>
+      </div>
+      {error ? (
+        <section className="state" role="alert">
+          <span className="state__icon state__icon--error">
+            <AlertIcon size={32} />
+          </span>
           <h2>Не удалось загрузить объявления</h2>
           <p>{error}</p>
-          <button
-            className="button button--secondary"
-            onClick={() => set({ ...filter })}
-          >
+          <button type="button" onClick={() => set({ ...filter })}>
             Повторить
           </button>
         </section>
-      )}
-      {!items && !error && (
-        <div className="feed-grid" aria-label="Загрузка объявлений">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div className="skeleton" key={i}>
-              <i />
-              <i />
-              <i />
-            </div>
-          ))}
-        </div>
-      )}
-      {items?.length === 0 && (
-        <section className="empty-state">
-          <span aria-hidden="true">⌕</span>
-          <h2>{filtered ? "Ничего не нашлось" : "Объявлений пока нет"}</h2>
-          <p>
-            {filtered
-              ? "Попробуйте изменить запрос или фильтры"
-              : "Разместите первое и посмотрите оценку цены"}
+      ) : !items ? (
+        <>
+          <div className="feed-grid" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div className="skeleton" key={i}>
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+            ))}
+          </div>
+          <p className="loading-note" role="status">
+            Загружаем объявления…
           </p>
+        </>
+      ) : items.length === 0 ? (
+        <section className="state">
+          <span className="state__icon">
+            <SearchIcon size={32} />
+          </span>
+          {filtered ? (
+            <>
+              <h2>Ничего не найдено</h2>
+              <p>Измените запрос или сбросьте фильтры.</p>
+              <button
+                type="button"
+                className="button--secondary"
+                onClick={() => set({ ...EMPTY, offset: 0 })}
+              >
+                Сбросить фильтры
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>Объявлений пока нет</h2>
+              <p>Разместите первое и посмотрите рыночную оценку цены.</p>
+              <button type="button" onClick={create}>
+                + Разместить объявление
+              </button>
+            </>
+          )}
         </section>
-      )}
-      {items && items.length > 0 && (
+      ) : (
         <div className="feed-grid">
           {items.map((item) => (
             <Card
@@ -99,24 +144,28 @@ export function FeedPage({
           ))}
         </div>
       )}
-      <nav className="pagination" aria-label="Страницы объявлений">
-        {filter.offset > 0 && (
-          <button
-            className="button button--secondary"
-            onClick={() => set({ ...filter, offset: filter.offset - 30 })}
-          >
-            Назад
-          </button>
-        )}
-        {items?.length === 30 && (
-          <button
-            className="button button--secondary"
-            onClick={() => set({ ...filter, offset: filter.offset + 30 })}
-          >
-            Далее
-          </button>
-        )}
-      </nav>
+      {(filter.offset > 0 || items?.length === PAGE) && (
+        <nav className="pagination" aria-label="Страницы объявлений">
+          {filter.offset > 0 && (
+            <button
+              type="button"
+              className="button--secondary"
+              onClick={() => set({ ...filter, offset: filter.offset - PAGE })}
+            >
+              Назад
+            </button>
+          )}
+          {items?.length === PAGE && (
+            <button
+              type="button"
+              className="button--secondary"
+              onClick={() => set({ ...filter, offset: filter.offset + PAGE })}
+            >
+              Далее
+            </button>
+          )}
+        </nav>
+      )}
     </>
   );
 }
