@@ -2,6 +2,7 @@ import { photoSrc } from "../../api";
 import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
 import { ListingMedia } from "../../shared/ui/ListingMedia";
+import { linkTo } from "../../shared/router";
 
 export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
   return (
@@ -14,7 +15,17 @@ export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
       <div className="listing-card__body">
         <span className={`badge ${item.label}`}>{labels[item.label]}</span>
         <strong className="listing-card__price">{money(item.price)}</strong>
-        <h2 className="listing-card__title">{item.title}</h2>
+        <h2 className="listing-card__title">
+          {/* The link stretches over the whole card (CSS ::after): one tab stop, Enter opens it,
+              the address can be copied or opened in a new tab. «Удалить» sits above it. */}
+          <a
+            className="listing-card__link"
+            title="Открыть объявление"
+            {...linkTo(`/listings/${item.id}`)}
+          >
+            {item.title}
+          </a>
+        </h2>
         {item.description && (
           <p className="listing-card__description">{item.description}</p>
         )}
