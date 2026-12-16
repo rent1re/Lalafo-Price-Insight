@@ -9,6 +9,12 @@ class Condition(StrEnum):
     BROKEN = "broken"
 
 
+class ListingSource(StrEnum):
+    USER = "user"  # published through the API by a signed-in user
+    LALAFO = "lalafo"  # real listing collected from lalafo.kg, with source_url
+    SYNTHETIC = "synthetic"  # generated demo data (ml/data/demo.csv)
+
+
 class PriceLabel(StrEnum):
     BELOW_MARKET = "below_market"
     FAIR = "fair"

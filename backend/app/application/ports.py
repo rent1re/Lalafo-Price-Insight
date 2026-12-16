@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 from app.domain.entities import Listing, User
-from app.domain.value_objects import PriceEstimate
+from app.domain.value_objects import ListingSource, PriceEstimate
 
 
 class PriceEstimator(ABC):
@@ -27,6 +27,16 @@ class ListingRepository(ABC):
     ) -> list[Listing]: ...
     @abstractmethod
     def delete(self, id: UUID) -> bool: ...
+
+
+class MarketDataRepository(ABC):
+    """Listings that feed the estimator: seed data only, never listings published by users."""
+
+    @abstractmethod
+    def count(self, source: ListingSource) -> int: ...
+    @abstractmethod
+    def rows(self, source: ListingSource) -> list[dict]:
+        """Rows with category, brand, model, storage_gb, condition, title, description, price."""
 
 
 class CategoryRepository(ABC):

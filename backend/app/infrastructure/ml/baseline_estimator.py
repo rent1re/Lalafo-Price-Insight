@@ -1,4 +1,5 @@
 import csv
+from os import PathLike
 import re
 from collections import defaultdict
 from statistics import quantiles, median
@@ -26,28 +27,35 @@ def capacity(text):
     return size
 
 
+def read_csv(path) -> list[dict]:
+    with open(path, encoding="utf-8-sig", newline="") as source:
+        return list(csv.DictReader(source))
+
+
 class BaselineEstimator(PriceEstimator):
-    def __init__(self, csv_path):
+    """Medians by group. `data` is a CSV path or rows (dicts) from MarketDataRepository."""
+
+    def __init__(self, data):
+        rows = read_csv(data) if isinstance(data, (str, PathLike)) else data
         groups = defaultdict(list)
         self.catalog = defaultdict(dict)
-        with open(csv_path, encoding="utf-8-sig") as source:
-            for row in csv.DictReader(source):
-                category, brand, condition = (
-                    row["category"],
-                    row["brand"].casefold(),
-                    row["condition"],
-                )
-                model, storage = row["model"], row["storage_gb"]
-                price = int(row["price"])
-                if price <= 0:
-                    raise ValueError("Expected positive prices")
-                self.catalog[category, brand].setdefault(model, [])
-                sizes = self.catalog[category, brand][model]
-                if storage not in sizes:
-                    sizes.append(storage)
-                groups[category, condition].append(price)
-                groups[category, condition, brand].append(price)
-                groups[category, condition, brand, model, storage].append(price)
+        for row in rows:
+            category, brand, condition = (
+                row["category"],
+                row["brand"].casefold(),
+                row["condition"],
+            )
+            model, storage = row.get("model") or "", row.get("storage_gb") or ""
+            price = int(row["price"])
+            if price <= 0:
+                raise ValueError("Expected positive prices")
+            self.catalog[category, brand].setdefault(model, [])
+            sizes = self.catalog[category, brand][model]
+            if storage not in sizes:
+                sizes.append(storage)
+            groups[category, condition].append(price)
+            groups[category, condition, brand].append(price)
+            groups[category, condition, brand, model, storage].append(price)
         if not groups:
             raise ValueError("Empty dataset")
         self.summaries = {key: self._summary(values) for key, values in groups.items()}

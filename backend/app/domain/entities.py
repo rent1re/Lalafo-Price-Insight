@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
-from .value_objects import Condition
+from .value_objects import Condition, ListingSource
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LENGTH = 8
@@ -37,8 +37,16 @@ class Listing:
     id: UUID = field(default_factory=uuid4)
     # None for listings that did not come from a user (seed data): nobody can delete them via the API.
     owner_id: UUID | None = None
+    model: str = ""
+    storage_gb: str = ""
+    source: ListingSource = ListingSource.USER
+    source_url: str = ""
 
     def __post_init__(self):
+        if self.source == ListingSource.USER and self.owner_id is None:
+            raise ValueError("A user listing needs an owner")
+        if self.source != ListingSource.USER and self.owner_id is not None:
+            raise ValueError("Market data has no owner")
         if self.price <= 0 or not all(
             s.strip() for s in (self.title, self.category, self.brand)
         ):
