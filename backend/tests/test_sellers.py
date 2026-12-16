@@ -11,7 +11,7 @@ from app.infrastructure.db.session import open_database
 from helpers import PASSWORD, auth
 from test_unified_db import BACKEND, ESTIMATE, app_for
 
-PUBLIC_FIELDS = {"id", "display_name", "city", "about", "created_at", "listings_count"}
+PUBLIC_FIELDS = {"id", "display_name", "avatar_url", "city", "about", "created_at", "listings_count"}
 
 
 @pytest.fixture
@@ -135,7 +135,7 @@ def test_listings_carry_only_public_seller_fields(client):
     h = auth(client)
     client.patch("/api/users/me", json={"city": "Бишкек", "about": "длинный текст"}, headers=h)
     created = publish(client, h)
-    expected = {"id": me["id"], "display_name": "Анна К.", "city": "Бишкек"}
+    expected = {"id": me["id"], "display_name": "Анна К.", "city": "Бишкек", "avatar_url": ""}
     assert created["seller"] == expected
     assert client.get("/api/listings").json()[0]["seller"] == expected
     assert client.get(f"/api/listings/{created['id']}").json()["seller"] == expected
@@ -167,3 +167,42 @@ def test_migration_gives_existing_users_a_neutral_name(tmp_path):
     with engine.connect() as conn:
         row = conn.execute(text("SELECT display_name, city, about FROM users")).one()
     assert tuple(row) == ("Продавец", "", "")
+
+
+PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + b"\x00" * 20
+
+
+def upload_png(c, headers):
+    res = c.post("/api/photos", files={"file": ("a.png", PNG, "image/png")}, headers=headers)
+    assert res.status_code == 201, res.text
+    return res.json()["photo_url"]
+
+
+def test_avatar_is_my_own_photo_and_shows_on_cards(client):
+    me = register(client, "ava@example.com", display_name="Ава")
+    h = auth(client, "ava@example.com")
+    url = upload_png(client, h)
+    res = client.patch("/api/users/me", json={"avatar_url": url}, headers=h)
+    assert res.status_code == 200 and res.json()["avatar_url"] == url
+    publish(client, h)
+    assert client.get(f"/api/sellers/{me['id']}").json()["avatar_url"] == url
+    card = client.get("/api/listings").json()[0]
+    assert card["seller"]["avatar_url"] == url
+    assert client.post("/api/auth/login", json={"email": "ava@example.com", "password": PASSWORD}).json()["user"]["avatar_url"] == url
+    # an empty string removes it
+    assert client.patch("/api/users/me", json={"avatar_url": ""}, headers=h).json()["avatar_url"] == ""
+
+
+def test_avatar_cannot_be_someone_elses_or_a_foreign_url(client):
+    register(client, "owner@example.com", display_name="Владелец")
+    register(client, "thief@example.com", display_name="Другой")
+    foreign = upload_png(client, auth(client, "owner@example.com"))
+    h = auth(client, "thief@example.com")
+    res = client.patch("/api/users/me", json={"avatar_url": foreign}, headers=h)
+    assert res.status_code == 422
+    assert "Фото для аватара не найдено" in res.json()["detail"]
+    missing = f"/api/photos/{uuid4()}.png"
+    assert client.patch("/api/users/me", json={"avatar_url": missing}, headers=h).status_code == 422
+    for bad in ["https://evil.example/a.png", "javascript:alert(1)", "/api/photos/../x.png"]:
+        assert client.patch("/api/users/me", json={"avatar_url": bad}, headers=h).status_code == 422
+    assert client.get("/api/users/me", headers=h).json()["avatar_url"] == ""

@@ -185,7 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 UploadPhoto(photos),
                 GetListing(repo, pricing, users),
                 GetSellerProfile(users, repo),
-                UpdateProfile(users),
+                UpdateProfile(users, photos),
             )
             yield
         finally:

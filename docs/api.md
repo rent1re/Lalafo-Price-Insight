@@ -5,11 +5,11 @@
 | Метод | Путь | Результат |
 | --- | --- | --- |
 | GET | /health | 200, `{"status":"ok","data_source":"demo"}` для проверки хостинга и пометки в интерфейсе |
-| POST | /auth/register | 201, `{id, email, display_name}`. Необязательное `display_name` (2–50 символов), без него имя «Продавец». 409 для занятого email, 422 для неверного email, имени или пароля короче 8 символов |
+| POST | /auth/register | 201, `{id, email, display_name, avatar_url}`. Необязательное `display_name` (2–50 символов), без него имя «Продавец». 409 для занятого email, 422 для неверного email, имени или пароля короче 8 символов |
 | POST | /auth/login | 200, `{access_token, token_type, user}`. 401 при неверных данных, 429 после 5 неудачных попыток за 15 минут |
-| GET | /auth/me | 200, `{id, email, display_name}` для токена из заголовка, иначе 401 |
-| GET | /users/me | 200, мой профиль: `{id, email, display_name, city, about, created_at}`. Только с токеном, иначе 401 |
-| PATCH | /users/me | 200, мой профиль после изменения `display_name`, `city`, `about`. 401 без токена, 422 при ошибке |
+| GET | /auth/me | 200, `{id, email, display_name, avatar_url}` для токена из заголовка, иначе 401 |
+| GET | /users/me | 200, мой профиль: `{id, email, display_name, avatar_url, city, about, created_at}`. Только с токеном, иначе 401 |
+| PATCH | /users/me | 200, мой профиль после изменения `display_name`, `city`, `about`, `avatar_url`. 401 без токена, 422 при ошибке |
 | GET | /sellers/{id} | 200, публичный профиль продавца без email; 404 если нет, 422 если id не UUID |
 | GET | /categories | 200, массив строк |
 | POST | /estimate | 200, оценка без сохранения |
@@ -158,8 +158,8 @@ GET /listings принимает `q` для поиска подстроки по
 | `about` | необязательное, до 300 символов |
 | `created_at` | дата регистрации, меняться не может |
 
-`GET /sellers/{id}` возвращает `{id, display_name, city, about, created_at, listings_count}`.
+`GET /sellers/{id}` возвращает `{id, display_name, avatar_url, city, about, created_at, listings_count}`.
 
-`PATCH /users/me` меняет только переданные поля; остальные остаются как были. Пустая строка очищает `city` или `about`. Профиль всегда берётся из токена: поля `id`, `email` и любые другие лишние поля дают 422.
+`PATCH /users/me` меняет только переданные поля; остальные остаются как были. Пустая строка очищает `city`, `about` или `avatar_url`. `avatar_url` — только путь своего же фото из `POST /photos` (`/api/photos/<uuid>.jpg|png|webp`); чужое, несуществующее фото или внешняя ссылка дают 422. Профиль всегда берётся из токена: поля `id`, `email` и любые другие лишние поля дают 422.
 
-У каждого объявления в ленте, в ответе `POST /listings` и в `GET /listings/{id}` есть `seller: {id, display_name, city}` или `null` для справочных строк. `GET /listings?owner_id=<id>` — объявления одного продавца, работает вместе с `q`, `category`, `label`, `limit`, `offset`.
+У каждого объявления в ленте, в ответе `POST /listings` и в `GET /listings/{id}` есть `seller: {id, display_name, city, avatar_url}` или `null` для справочных строк. `GET /listings?owner_id=<id>` — объявления одного продавца, работает вместе с `q`, `category`, `label`, `limit`, `offset`.

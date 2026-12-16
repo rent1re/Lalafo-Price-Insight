@@ -58,6 +58,7 @@ class SellerBrief(BaseModel):
     id: UUID
     display_name: str
     city: str
+    avatar_url: str
 
 
 def _seller(view) -> SellerBrief | None:
@@ -133,10 +134,16 @@ class UserOutput(BaseModel):
     id: UUID
     email: str
     display_name: str
+    avatar_url: str
 
     @classmethod
     def from_user(cls, user):
-        return cls(id=user.id, email=user.email, display_name=user.display_name)
+        return cls(
+            id=user.id,
+            email=user.email,
+            display_name=user.display_name,
+            avatar_url=user.avatar_url,
+        )
 
 
 class MyProfileOutput(UserOutput):
@@ -150,6 +157,7 @@ class MyProfileOutput(UserOutput):
             id=user.id,
             email=user.email,
             display_name=user.display_name,
+            avatar_url=user.avatar_url,
             city=user.city,
             about=user.about,
             created_at=user.created_at,
@@ -163,6 +171,12 @@ class ProfileInput(BaseModel):
     display_name: str | None = Field(default=None, min_length=2, max_length=50)
     city: str | None = Field(default=None, max_length=50)
     about: str | None = Field(default=None, max_length=300)
+    # An empty string removes the avatar.
+    avatar_url: str | None = Field(
+        default=None,
+        max_length=80,
+        pattern=r"^$|^/api/photos/[0-9a-f-]{36}\.(jpg|png|webp)$",
+    )
 
 
 class SellerOutput(BaseModel):
@@ -170,6 +184,7 @@ class SellerOutput(BaseModel):
 
     id: UUID
     display_name: str
+    avatar_url: str
     city: str
     about: str
     created_at: datetime
@@ -181,6 +196,7 @@ class SellerOutput(BaseModel):
         return cls(
             id=u.id,
             display_name=u.display_name,
+            avatar_url=u.avatar_url,
             city=u.city,
             about=u.about,
             created_at=u.created_at,

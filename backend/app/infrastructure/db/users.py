@@ -16,6 +16,7 @@ def _user(row: UserRow) -> User:
         city=row.city,
         about=row.about,
         created_at=row.created_at,
+        avatar_url=row.avatar_url,
     )
 
 
@@ -35,6 +36,7 @@ class SQLUserRepository(UserRepository):
                         city=user.city,
                         about=user.about,
                         created_at=user.created_at,
+                        avatar_url=user.avatar_url,
                     )
                 )
         except IntegrityError:
@@ -60,6 +62,7 @@ class SQLUserRepository(UserRepository):
         with self.sessions.begin() as session:
             row = session.get(UserRow, user.id)
             row.display_name, row.city, row.about = user.display_name, user.city, user.about
+            row.avatar_url = user.avatar_url
             return _user(row)
 
 
@@ -91,6 +94,10 @@ class InMemoryUserRepository(UserRepository):
         with self.lock:
             stored = self.items[user.id]
             self.items[user.id] = replace(
-                stored, display_name=user.display_name, city=user.city, about=user.about
+                stored,
+                display_name=user.display_name,
+                city=user.city,
+                about=user.about,
+                avatar_url=user.avatar_url,
             )
             return self.items[user.id]
