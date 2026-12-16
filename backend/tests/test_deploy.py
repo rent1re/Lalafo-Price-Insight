@@ -1,3 +1,4 @@
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from app.config import Settings
@@ -49,3 +50,13 @@ def test_cors_off_without_frontend_url():
     with TestClient(create_app(Settings(estimator="stub"))) as c:
         response = c.get("/api/health", headers={"Origin": ORIGIN})
         assert "access-control-allow-origin" not in response.headers
+
+
+def test_dockerfile_ends_with_prod_stage_running_start_script():
+    root = Path(__file__).resolve().parents[2]
+    lines = (root / "backend/Dockerfile").read_text(encoding="utf8").splitlines()
+    stages = [line for line in lines if line.startswith("FROM ")]
+    assert stages[-1] == "FROM api AS prod"
+    assert lines[-1] == 'CMD ["sh","/srv/backend/start.sh"]'
+    script = (root / "backend/start.sh").read_bytes()
+    assert b"\r\n" not in script and b'--port "${PORT:-8000}"' in script
