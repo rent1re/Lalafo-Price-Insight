@@ -1,3 +1,4 @@
+import logging
 import secrets
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -37,6 +38,8 @@ from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
 from app.presentation.routers import auth, listings, categories, estimate, health
+
+log = logging.getLogger("uvicorn.error")
 
 
 MIN_REAL_ROWS = 50
@@ -148,12 +151,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = FastAPI(title="Lalafo Price Insight", lifespan=lifespan)
     if config.cors_origins:
         # Without FRONTEND_URL CORS stays off: in development Vite proxies /api.
+        log.info("CORS allows %s", ", ".join(config.cors_origins))
         api.add_middleware(
             CORSMiddleware,
             allow_origins=config.cors_origins,
-            allow_methods=["GET", "POST", "DELETE"],
+            allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
             allow_headers=["Content-Type", "Authorization"],
         )
+    elif not config.is_development:
+        log.warning("FRONTEND_URL is empty: browsers on another domain cannot call this API")
     for router in [
         listings.router,
         categories.router,
