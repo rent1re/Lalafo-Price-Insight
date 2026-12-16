@@ -4,10 +4,16 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.*
+!.env.example
 *.db
 node_modules/
 dist/
 *.joblib
+# ml/data: only synthetic demo files, the cleaned real dataset and the template are versioned.
+# Raw exports (ml/data/raw/) stay local.
 ml/data/*
 !ml/data/demo.csv
 !ml/data/catalog.csv
+!ml/data/listings.csv
+!ml/data/real_sample.template.csv
