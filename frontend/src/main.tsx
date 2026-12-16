@@ -58,7 +58,7 @@ function App() {
   };
   return (
     <main>
-      <header>
+      <header className="site-header">
         <b>lalafo / Price Insight</b>
         <nav>
           {view !== "feed" && (
@@ -94,7 +94,11 @@ function App() {
               </button>
             )
           )}
-          {view !== "create" && <button onClick={create}>+ Разместить</button>}
+          {view !== "create" && (
+            <button className="button button--header" onClick={create}>
+              + Разместить
+            </button>
+          )}
         </nav>
       </header>
       <h1>{titles[view]}</h1>
