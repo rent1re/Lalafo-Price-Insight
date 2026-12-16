@@ -16,6 +16,13 @@ Sellers don't know the real market price when posting a listing, so they price a
 - **Listing page:** every card opens its own page (`/listings/<id>`, works on reload and as a shared link) with the price label, market range, quick-sale price, full description and similar listings.
 - **Prototype:** Lalafo-style UI built from the team's Figma tokens, with registration and login; signed-in users publish listings with a photo and can delete only their own.
 
+## Screens
+Screenshots of the prototype on demo data (prices in the estimates are synthetic, as the UI says).
+
+| Feed with price labels | Listing form with the market estimate | Phone, 390 px |
+| --- | --- | --- |
+| ![Feed: listings labelled below market, fair or above market](docs/screens/feed.png) | ![Create listing: market estimate for a used iPhone 13 128 GB and a price of 32 000 som marked above market](docs/screens/create-estimate.png) | ![The same form on a 390 px phone screen](docs/screens/mobile.png) |
+
 ## Team
 5 people: ML and lead, backend and DB, frontend, designer, pitcher.
 
