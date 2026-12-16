@@ -21,9 +21,6 @@ services:
       DATABASE_URL: postgresql+psycopg://lalafo:local_demo@db/lalafo
       ESTIMATOR: baseline
       DATASET: ${DATASET:-demo.csv}
-      UPLOAD_DIR: /srv/uploads
-    volumes:
-      - uploads:/srv/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -38,4 +35,3 @@ services:
       - "127.0.0.1:5173:5173"
 volumes:
   pgdata: {}
-  uploads: {}

@@ -41,7 +41,6 @@ from app.infrastructure.db.seed import StaticCategories
 from app.infrastructure.ml.baseline_estimator import read_csv
 from app.infrastructure.ml.similar import RowsSimilarListings
 from app.infrastructure.db.users import InMemoryUserRepository
-from app.infrastructure.storage.photos import LocalPhotoStorage
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
 from app.presentation.routers import auth, listings, categories, estimate, health, photos
@@ -136,14 +135,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 SQLMarketData,
             )
             from app.infrastructure.db.users import SQLUserRepository
+            from app.infrastructure.db.photos import SQLPhotoStorage
 
             engine, sessions = open_database(config.database_url)
             repo = SQLListingRepository(sessions)
             users = SQLUserRepository(sessions)
             market = SQLMarketData(sessions)
+            photos = SQLPhotoStorage(sessions)
         else:
+            from app.infrastructure.db.photos import InMemoryPhotoStorage
+
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
+            photos = InMemoryPhotoStorage()
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
             first.estimator,
@@ -164,7 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 RegisterUser(users, hasher),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
-                UploadPhoto(LocalPhotoStorage(config.upload_dir)),
+                UploadPhoto(photos),
             )
             yield
         finally:

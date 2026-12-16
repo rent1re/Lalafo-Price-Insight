@@ -1,9 +1,8 @@
 from abc import ABC, abstractmethod
-from pathlib import Path
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
-from app.application.dto import SimilarListing
+from app.application.dto import SimilarListing, StoredPhoto
 
 
 class PriceEstimator(ABC):
@@ -110,10 +109,11 @@ class InvalidPhoto(Exception):
 
 
 class PhotoStorage(ABC):
-    """Stores listing photos and resolves safe paths for serving them."""
+    """Keeps checked listing photos. In the database, so they survive restarts and deploys."""
 
     @abstractmethod
-    def save(self, content: bytes, content_type: str = "") -> str: ...
-
+    def add(self, photo: StoredPhoto) -> None: ...
     @abstractmethod
-    def path(self, filename: str) -> Path | None: ...
+    def get(self, id: UUID) -> StoredPhoto | None: ...
+    @abstractmethod
+    def count(self, owner_id: UUID) -> int: ...

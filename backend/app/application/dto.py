@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import UUID
 from enum import StrEnum
 from app.domain.entities import Listing, User
 from app.domain.value_objects import Condition, ListingSource, PriceLabel, PriceEstimate
@@ -9,6 +10,14 @@ class DataSource(StrEnum):
 
     REAL = "real"
     DEMO = "demo"
+
+
+@dataclass(frozen=True)
+class StoredPhoto:
+    id: UUID
+    owner_id: UUID
+    media_type: str
+    content: bytes
 
 
 @dataclass(frozen=True, kw_only=True)

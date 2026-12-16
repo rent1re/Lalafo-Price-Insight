@@ -14,7 +14,6 @@ class Settings:
     jwt_secret: str = ""
     # "development" allows a random per-process JWT secret; any other value requires JWT_SECRET.
     app_env: str = "development"
-    upload_dir: Path = Path(__file__).resolve().parents[2] / "uploads"
 
     @property
     def dataset_path(self) -> Path:
@@ -54,5 +53,4 @@ class Settings:
             frontend_url=os.getenv("FRONTEND_URL", ""),
             jwt_secret=os.getenv("JWT_SECRET", ""),
             app_env=os.getenv("APP_ENV", cls.app_env),
-            upload_dir=Path(os.getenv("UPLOAD_DIR", cls.upload_dir)),
         )

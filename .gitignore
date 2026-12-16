@@ -7,8 +7,6 @@ __pycache__/
 .env.*
 !.env.example
 *.db
-uploads/
-backend/uploads/
 node_modules/
 dist/
 *.joblib
