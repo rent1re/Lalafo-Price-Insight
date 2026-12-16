@@ -31,6 +31,8 @@ from app.infrastructure.auth.passwords import ScryptPasswordHasher
 from app.infrastructure.auth.tokens import JwtTokenService
 from app.infrastructure.db.memory import InMemoryListingRepository
 from app.infrastructure.db.seed import StaticCategories
+from app.infrastructure.ml.baseline_estimator import read_csv
+from app.infrastructure.ml.similar import RowsSimilarListings
 from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
@@ -46,33 +48,40 @@ def csv_source(path) -> DataSource:
         return DataSource.REAL if "source_url" in f.readline().split(",") else DataSource.DEMO
 
 
+def market_rows(
+    settings: Settings, market: MarketDataRepository | None
+) -> tuple[list[dict], DataSource]:
+    """With a database: seeded lalafo rows when there are at least MIN_REAL_ROWS,
+    otherwise synthetic. User listings are never market data. Without one: the DATASET CSV.
+    """
+    if market is not None:
+        real = market.count(ListingSource.LALAFO) >= MIN_REAL_ROWS
+        rows = market.rows(ListingSource.LALAFO if real else ListingSource.SYNTHETIC)
+        if rows:
+            return rows, DataSource.REAL if real else DataSource.DEMO
+    return read_csv(settings.dataset_path), csv_source(settings.dataset_path)
+
+
 def build_estimator(
     settings: Settings, market: MarketDataRepository | None = None
-) -> tuple[PriceEstimator, DataSource]:
-    """Pick the estimator and the data it learns from.
+) -> tuple[PriceEstimator, DataSource, list[dict]]:
+    """The estimator, what it learned from, and the rows to pick similar listings from.
 
-    With a database, baseline reads seeded market rows: lalafo when there are at least
-    MIN_REAL_ROWS of them, otherwise synthetic. User listings never feed the estimator.
-    Without a database (tests, local runs) it reads the DATASET CSV. lgbm always uses CSV.
+    baseline learns from market_rows(); lgbm always uses its CSV.
     """
     if settings.estimator == "stub":
-        return StubEstimator(), DataSource.DEMO
+        return StubEstimator(), DataSource.DEMO, []
     if settings.estimator == "baseline":
         from app.infrastructure.ml.baseline_estimator import BaselineEstimator
 
-        if market is not None:
-            real = market.count(ListingSource.LALAFO) >= MIN_REAL_ROWS
-            source = ListingSource.LALAFO if real else ListingSource.SYNTHETIC
-            rows = market.rows(source)
-            if rows:
-                return BaselineEstimator(rows), DataSource.REAL if real else DataSource.DEMO
-        return BaselineEstimator(settings.dataset_path), csv_source(settings.dataset_path)
+        rows, source = market_rows(settings, market)
+        return BaselineEstimator(rows), source, rows
     if settings.estimator == "lgbm":
         from app.infrastructure.ml.lgbm_estimator import LgbmEstimator
 
-        return LgbmEstimator(
-            settings.ml_dir / "artifacts/model.joblib", settings.dataset_path
-        ), csv_source(settings.dataset_path)
+        path = settings.dataset_path
+        model = LgbmEstimator(settings.ml_dir / "artifacts/model.joblib", path)
+        return model, csv_source(path), read_csv(path)
     raise ValueError("ESTIMATOR must be stub, baseline or lgbm")
 
 
@@ -115,8 +124,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
-        estimator, data_source = build_estimator(config, market)
-        pricing = EstimatePrice(estimator, cats, PriceLabeler(), data_source)
+        estimator, data_source, rows = build_estimator(config, market)
+        pricing = EstimatePrice(
+            estimator, cats, PriceLabeler(), data_source, RowsSimilarListings(rows)
+        )
         hasher = ScryptPasswordHasher()
         try:
             app.state.cases = UseCases(

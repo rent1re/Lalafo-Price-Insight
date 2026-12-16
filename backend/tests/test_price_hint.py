@@ -21,7 +21,9 @@ def test_estimate_without_price_has_no_label(client):
         range_max=12000,
         sample_size=0,
         confidence="low",
+        quick_sale_price=8000,
         data_source="demo",
+        similar=[],
     )
 
 

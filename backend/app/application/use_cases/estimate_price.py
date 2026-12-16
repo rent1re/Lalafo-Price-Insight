@@ -5,9 +5,12 @@ from app.application.dto import (
     ListingView,
     PriceEstimate,
 )
-from app.application.ports import CategoryRepository, PriceEstimator
+from app.application.ports import CategoryRepository, PriceEstimator, SimilarListings
 from app.domain.services import PriceLabeler
 from app.domain.entities import Listing
+
+
+SIMILAR_LIMIT = 5
 
 
 class UnknownCategory(Exception):
@@ -21,9 +24,10 @@ class EstimatePrice:
         categories: CategoryRepository,
         labeler: PriceLabeler,
         data_source: DataSource = DataSource.DEMO,
+        similar: SimilarListings | None = None,
     ):
         self.estimator, self.categories, self.labeler = estimator, categories, labeler
-        self.data_source = data_source
+        self.data_source, self.similar = data_source, similar
 
     def execute(self, data: EstimatePriceDTO | Listing) -> PriceEstimate:
         if data.category not in self.categories.list():
@@ -44,7 +48,18 @@ class EstimatePrice:
             if data.price is None
             else self.labeler.label(data.price, estimate.market_price)
         )
-        return EstimateView(estimate, label, self.data_source)
+        similar = ()
+        if self.similar is not None:
+            similar = tuple(
+                self.similar.find(
+                    data.category,
+                    data.brand,
+                    data.condition.value,
+                    estimate.market_price,
+                    SIMILAR_LIMIT,
+                )
+            )
+        return EstimateView(estimate, label, self.data_source, similar)
 
     def view(self, listing: Listing) -> ListingView:
         market = self.execute(listing).market_price
