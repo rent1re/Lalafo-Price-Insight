@@ -13,7 +13,8 @@ Sellers don't know the real market price when posting a listing, so they price a
 - **For sellers:** while filling in a listing, the form shows the market price, a typical range, a quick-sale price and up to five similar listings, and tells whether the seller's price is below, within or above the market.
 - **For buyers:** every item in the feed gets a price label (below market, fair, overpriced), and the feed can be filtered by it.
 - **Data:** the estimator learns from market listings stored in the database. Until enough real Lalafo listings are collected (≥ 50), it uses synthetic demo data, and the UI says so.
-- **Prototype:** Lalafo-style UI with registration and login; signed-in users publish listings and can delete only their own.
+- **Listing page:** every card opens its own page (`/listings/<id>`, works on reload and as a shared link) with the price label, market range, quick-sale price, full description and similar listings.
+- **Prototype:** Lalafo-style UI built from the team's Figma tokens, with registration and login; signed-in users publish listings with a photo and can delete only their own.
 
 ## Team
 5 people: ML and lead, backend and DB, frontend, designer, pitcher.
@@ -67,6 +68,8 @@ npm run dev
 - `POST /api/auth/register` и `POST /api/auth/login` выдают JWT (HS256, 24 часа), фронтенд передаёт его в заголовке `Authorization: Bearer`. Пароли хранятся как scrypt-хэши с солью. После 5 неудачных входов за 15 минут вход по этому email блокируется (429).
 - Лента и оценка доступны без входа. Для публикации нужен вход, владелец берётся из токена. Удалить чужое объявление нельзя (404), объявления из рыночных данных не удаляет никто.
 - Одна таблица `listings` хранит объявления пользователей (`source=user`) и рыночные данные (`lalafo` — реальные со ссылкой, `synthetic` — демо). Оценщик учится только на рыночных данных: на `lalafo`, если таких строк ≥ 50, иначе на `synthetic`. Объявления пользователей в оценку не попадают.
+- `GET /api/listings/{id}` открывает любое объявление без входа. Поле `is_owner` равно `true` только для автора с действующим токеном; кнопку «Удалить» фронтенд показывает только ему. Почта владельца в ответах не отдаётся.
+- Фото: браузер сжимает снимок до 1280 px и не больше 1 МБ, бэкенд проверяет сигнатуру (JPEG, PNG, WebP), вырезает из JPEG метаданные EXIF (в том числе GPS) и хранит файл в таблице `photos`. До 50 фото на пользователя. Поэтому фото переживают перезапуск Render, где диск временный.
 - Схема PostgreSQL создаётся только миграциями Alembic (`backend/migrations`), см. [docs/api.md](docs/api.md) и [docs/architecture.md](docs/architecture.md).
 
 ## Деплой
@@ -91,6 +94,8 @@ npm run dev
 3. Переменная `VITE_API_URL`: адрес бэкенда без слэша в конце, например `https://lalafo-price-insight-api.onrender.com`.
 4. Deploy. Затем вставьте адрес сайта в `FRONTEND_URL` на Render, например `https://lalafo-price-insight.vercel.app`, и сохраните: сервис перезапустится. Нужен именно тот адрес, который открывают в браузере (production-домен, не адрес отдельного деплоя). Несколько адресов пишутся через запятую. Если адрес не совпадает, браузер пишет «Failed to fetch», а в логах Render при старте видно строку `CORS allows ...` со списком разрешённых адресов.
 
+Адреса страниц настоящие (`/listings/<id>`, `/new`, `/login`): [frontend/vercel.json](frontend/vercel.json) отдаёт `index.html` на любой путь, поэтому F5 и прямая ссылка не дают 404.
+
 `VITE_API_URL` вшивается при сборке: после изменения нужен Deployments → … → Redeploy. Судьям даём короткий production-домен `*.vercel.app`. Проверьте Settings → Deployment Protection и откройте ссылку в приватном окне и с телефона.
 
 Шаблоны переменных лежат в [backend/.env.example](backend/.env.example) и [frontend/.env.example](frontend/.env.example). Файлы `.env` в git не попадают. Вне разработки (`APP_ENV` не `development`) бэкенд не стартует без `JWT_SECRET` длиной от 32 байт.
@@ -101,7 +106,8 @@ npm run dev
 - Цена для быстрой продажи — нижняя граница диапазона (25-й перцентиль похожих объявлений). Как быстро продаётся товар по такой цене, мы не измеряли.
 - Токен хранится в `localStorage`. Это упрощение для хакатона: при XSS его можно украсть. Для продакшена нужна cookie `HttpOnly`.
 - Ограничение попыток входа хранится в памяти одного процесса и сбрасывается при перезапуске.
-- Бесплатная база Render временная, а метки в ленте пересчитываются при каждом чтении.
+- Бесплатная база Render временная (вместе с ней пропадут объявления и фото), а метки в ленте пересчитываются при каждом чтении.
+- Фото хранятся в PostgreSQL: для прототипа это проще внешнего хранилища, для продакшена нужно объектное хранилище и CDN.
 
 ## Документация команды
 

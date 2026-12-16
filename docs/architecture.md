@@ -31,7 +31,9 @@ flowchart LR
 2. При публикации get_current_user проверяет JWT и выдаёт User. Pydantic проверяет вход. CreateListing создаёт Listing с UUID. EstimatePrice проверяет категорию, запрашивает оценку и вызывает доменное правило.
 3. После успешной оценки репозиторий сохраняет объявление. Ошибка оценки оставляет хранилище без изменений. Ответ включает вычисленную рыночную цену и метку.
 4. ListListings сначала выбирает страницу из хранилища, затем рассчитывает метки тем же методом. С параметром label отбор по метке идёт до пагинации: хранилище читается пачками по 100. Смена модели меняет метки уже опубликованных объявлений при следующем чтении.
-5. DeleteListing удаляет только объявление владельца и возвращает признак удаления. HTTP-слой преобразует его в 204 или 404, так что чужое объявление неотличимо от несуществующего.
+5. GetListing открывает объявление по id: та же оценка и метка, что в ленте, плюс диапазон и похожие. Токен необязателен: get_optional_user отдаёт пользователя или None, и сценарий считает is_owner. Удалённое и несуществующее объявление дают 404.
+6. UploadPhoto проверяет размер, сигнатуру и лимит на пользователя, вырезает метаданные JPEG и сохраняет фото через PhotoStorage. Объявление хранит только путь `/api/photos/<id>.<ext>`.
+7. DeleteListing удаляет только объявление владельца и возвращает признак удаления. HTTP-слой преобразует его в 204 или 404, так что чужое объявление неотличимо от несуществующего.
 
 ## Точки подключения
 
@@ -43,6 +45,7 @@ flowchart LR
 | MarketDataRepository | SQLMarketData | Есть DATABASE_URL: lalafo при ≥ 50 строках, иначе synthetic. Без БД строки берутся из CSV |
 | SimilarListings | RowsSimilarListings | Похожие объявления из тех же рыночных строк, что и оценка |
 | UserRepository | SQLUserRepository, InMemoryUserRepository | Как ListingRepository |
+| PhotoStorage | SQLPhotoStorage, InMemoryPhotoStorage | Как ListingRepository |
 | PasswordHasher, TokenService, LoginAttempts | ScryptPasswordHasher, JwtTokenService, InMemoryLoginAttempts | JWT_SECRET обязателен вне APP_ENV=development |
 
 SQLAlchemy открывает сессию на операцию. Схему PostgreSQL создаёт только Alembic (`backend/migrations`, `alembic upgrade head` в `start.sh`), create_all работает лишь для SQLite в тестах. Одна таблица listings хранит и объявления пользователей, и рыночные данные. Их разделяет поле source, а CHECK требует владельца только у source=user. Оценщик строится один раз при старте из рыночных строк, поэтому новые объявления пользователей на оценку не влияют.
