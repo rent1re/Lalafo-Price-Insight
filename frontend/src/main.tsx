@@ -18,9 +18,9 @@ function App() {
   }, []);
   return (
     <main>
-      <header>
+      <header className="site-header">
         <b>lalafo / Price Insight</b>
-        <button onClick={() => toggle(!creating)}>
+        <button className="button button--header" onClick={() => toggle(!creating)}>
           {creating ? "К ленте" : "+ Разместить"}
         </button>
       </header>
