@@ -65,14 +65,26 @@ def test_options_with_commas_are_found_as_substrings():
 def test_five_row_export(tmp_path):
     md = run(tmp_path, ROWS)
     assert "**Респондентов: 5.**" in md and "доли ориентировочные" in md
-    assert "| Да | 3 | 60% |" in md  # posted: 3 of 5
-    assert "| Lalafo | 2 | 50% |" in md  # platforms answered by 4
-    assert "**Среднее: 3.5 из 5.**" in md
-    assert "Оценили сложность на 4–5: 2 из 4 (50%)." in md
-    assert "| Продал товар дешевле, чем мог бы | 1 | 25% |" in md
-    assert "**«Да» или «Возможно»: 4 из 5 (80%).**" in md
+    assert "**Продавцов: 3.**" in md and "Исключено ответов: 2." in md
+    assert "не репрезентативна" in md and "Сумм потерь в опросе нет" in md
+    assert "| Да | 3 | 60% |" in md  # first question counts everyone
+    assert "| Lalafo | 2 | 67% |" in md  # sellers only
+    assert "**Среднее: 3,67 из 5.**" in md
+    assert "Оценили сложность на 4–5: 2 из 3 (67%)." in md
+    assert "| Продал товар дешевле, чем мог бы | 1 | 33% |" in md
+    assert "Сталкивались хотя бы с одной проблемой: 3 из 3 (100%)." in md
+    assert "**«Да» или «Возможно»: 3 из 3 (100%).**" in md
     assert "Не помню" not in md  # too short to quote
     assert "[телефон скрыт]" in md and "[email скрыт]" in md and "555 123" not in md
+
+
+def test_semicolon_separated_options():
+    answer = "Продал товар дешевле, чем мог бы;Товар долго не продавался из-за высокой цены"
+    assert survey.multi_choice(answer, survey.SITUATIONS.options) == [
+        "Продал товар дешевле, чем мог бы",
+        "Товар долго не продавался из-за высокой цены",
+    ]
+    assert survey.multi_choice("Lalafo; Telegram", survey.PLATFORMS.options) == ["Telegram", "Lalafo"]
 
 
 def test_empty_and_header_only_files_promise_nothing(tmp_path):
