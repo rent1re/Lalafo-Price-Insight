@@ -1153,3 +1153,48 @@ form:not(.filters) > label {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Confirmation dialog (instead of the browser's confirm) */
+.confirm {
+  width: min(420px, calc(100vw - 32px));
+  padding: var(--s6);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 48px rgb(22 51 39 / 20%);
+}
+.confirm::backdrop {
+  background: rgb(22 51 39 / 45%);
+}
+.confirm h2 {
+  font: var(--t-section);
+  font-size: 20px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+.confirm p {
+  margin-top: var(--s2);
+  color: var(--muted);
+}
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+.button--danger-solid {
+  background: var(--danger);
+  color: #fff;
+}
+.button--danger-solid:hover {
+  background: #8f2616;
+}
+@media (max-width: 600px) {
+  .confirm__actions {
+    flex-direction: column-reverse;
+  }
+  .confirm__actions button {
+    width: 100%;
+  }
+}

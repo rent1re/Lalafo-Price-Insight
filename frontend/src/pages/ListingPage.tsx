@@ -4,6 +4,7 @@ import { conditions, dataNotes, labels, type ListingDetail } from "../entities";
 import { money } from "../shared/ui/Price";
 import { ListingMedia } from "../shared/ui/ListingMedia";
 import { MarketScale } from "../shared/ui/MarketScale";
+import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
 import { SellerCard } from "../features/seller/SellerCard";
@@ -29,6 +30,7 @@ export function ListingPage({ id }: { id: string }) {
   const [attempt, retry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirm, dialog] = useConfirm();
   // «на сайте с …» lives in the seller profile: the listing carries only id, name and city.
   const [since, setSince] = useState<string>();
   const sellerId = state.status === "ready" ? state.item.seller?.id : undefined;
@@ -131,7 +133,7 @@ export function ListingPage({ id }: { id: string }) {
     ["Состояние", conditions[item.condition]],
   ];
   const remove = async () => {
-    if (!confirm("Удалить объявление? Это действие нельзя отменить.")) return;
+    if (!(await confirm(deleteListing(item.title)))) return;
     setBusy(true);
     setError("");
     try {
@@ -145,6 +147,7 @@ export function ListingPage({ id }: { id: string }) {
 
   return (
     <>
+      {dialog}
       <BackLink />
       <article className="listing-page">
         <ListingMedia
