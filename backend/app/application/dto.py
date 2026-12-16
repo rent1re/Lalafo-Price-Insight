@@ -1,6 +1,14 @@
 from dataclasses import dataclass
-from app.domain.entities import Listing
-from app.domain.value_objects import Condition, PriceLabel, PriceEstimate
+from enum import StrEnum
+from app.domain.entities import Listing, User
+from app.domain.value_objects import Condition, ListingSource, PriceLabel, PriceEstimate
+
+
+class DataSource(StrEnum):
+    """What the estimator learned from: real collected listings or the synthetic demo set."""
+
+    REAL = "real"
+    DEMO = "demo"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -20,9 +28,18 @@ class CreateListingDTO(EstimatePriceDTO):
 
 
 @dataclass(frozen=True)
+class SimilarListing:
+    title: str
+    price: int
+    source_url: str  # empty for synthetic demo rows
+
+
+@dataclass(frozen=True)
 class EstimateView:
     estimate: PriceEstimate
     label: PriceLabel | None
+    data_source: DataSource
+    similar: tuple[SimilarListing, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -34,10 +51,14 @@ class ListingView:
 
 __all__ = [
     "Condition",
+    "DataSource",
+    "ListingSource",
+    "SimilarListing",
     "PriceLabel",
     "PriceEstimate",
     "EstimatePriceDTO",
     "CreateListingDTO",
     "ListingView",
+    "User",
     "EstimateView",
 ]

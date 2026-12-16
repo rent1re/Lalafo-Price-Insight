@@ -3,12 +3,15 @@ WORKDIR /srv/backend
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app app
-# All versioned CSVs, so DATASET can switch between demo.csv and listings.csv.
+COPY backend/alembic.ini alembic.ini
+COPY backend/migrations migrations
+COPY backend/start.sh start.sh
+# All versioned CSVs: the seed loads demo.csv and listings.csv into the database.
 COPY ml/data /srv/ml/data
 ENV PORT=8000
 EXPOSE 8000
 # Container hosts (Render, Railway) pass the port in PORT.
-CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh","/srv/backend/start.sh"]
 
 FROM api AS test
 COPY backend/requirements-dev.txt .
@@ -18,3 +21,4 @@ CMD ["python","-m","pytest","-q"]
 
 # Hosts build the last stage by default, so the production image comes last.
 FROM api AS prod
+CMD ["sh","/srv/backend/start.sh"]

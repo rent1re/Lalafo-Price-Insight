@@ -15,6 +15,11 @@ def normalize_database_url(url: str) -> str:
 
 
 def open_database(url):
+    """PostgreSQL schema comes only from Alembic (alembic upgrade head).
+
+    SQLite is used by tests only and gets its schema from the models.
+    """
     engine = create_engine(normalize_database_url(url), pool_pre_ping=True)
-    Base.metadata.create_all(engine)
+    if engine.dialect.name == "sqlite":
+        Base.metadata.create_all(engine)
     return engine, sessionmaker(engine)

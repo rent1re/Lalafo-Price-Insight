@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../../api";
-import { conditions, hints, type Draft } from "../../entities";
+import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
 import { money } from "../../shared/ui/Price";
 
@@ -90,6 +90,58 @@ export function Form({
             <br />
             {money(estimate.range_min)} — {money(estimate.range_max)} · Примеров{" "}
             {estimate.sample_size}
+            <br />
+            Для быстрой продажи • {money(estimate.quick_sale_price)}{" "}
+            <small>
+              (дешевле трёх из четырёх похожих объявлений, нижняя граница
+              диапазона)
+            </small>
+            <br />
+            <button
+              type="button"
+              className="link"
+              onClick={() => setPrice(String(estimate.market_price))}
+            >
+              Поставить рыночную
+            </button>{" "}
+            <button
+              type="button"
+              className="link"
+              onClick={() => setPrice(String(estimate.quick_sale_price))}
+            >
+              Поставить для быстрой продажи
+            </button>
+            {estimate.data_source === "demo" && (
+              <>
+                <br />
+                <small>{dataNotes.demo}: цены условные, не рыночные</small>
+              </>
+            )}
+            {estimate.similar.length > 0 && (
+              <details className="similar">
+                <summary>
+                  Похожие объявления ({estimate.similar.length})
+                </summary>
+                <ul>
+                  {estimate.similar.map((s, i) => (
+                    <li key={i}>
+                      {s.source_url ? (
+                        <a
+                          href={s.source_url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          {s.title}
+                        </a>
+                      ) : (
+                        s.title
+                      )}{" "}
+                      — {money(s.price)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </>
         )}
       </aside>

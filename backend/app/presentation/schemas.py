@@ -1,6 +1,6 @@
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
-from app.application.dto import Condition, PriceLabel
+from app.application.dto import Condition, DataSource, ListingSource, PriceLabel
 
 
 class EstimateInput(BaseModel):
@@ -13,17 +13,32 @@ class EstimateInput(BaseModel):
     price: int | None = Field(default=None, gt=0, le=10**12, strict=True)
 
 
+class SimilarOutput(BaseModel):
+    title: str
+    price: int
+    source_url: str
+
+
 class EstimateOutput(BaseModel):
     market_price: int
     range_min: int
     range_max: int
     sample_size: int
     confidence: str
+    quick_sale_price: int
+    data_source: DataSource
+    similar: list[SimilarOutput]
     label: PriceLabel | None = None
 
     @classmethod
     def from_view(cls, view):
-        return cls(**vars(view.estimate), label=view.label)
+        return cls(
+            **vars(view.estimate),
+            quick_sale_price=view.estimate.quick_sale_price,
+            data_source=view.data_source,
+            similar=[SimilarOutput(**vars(s)) for s in view.similar],
+            label=view.label,
+        )
 
 
 class ListingInput(EstimateInput):
@@ -33,6 +48,11 @@ class ListingInput(EstimateInput):
 
 class ListingOutput(ListingInput):
     id: UUID
+    owner_id: UUID | None
+    model: str
+    storage_gb: str
+    source: ListingSource
+    source_url: str
     market_price: int
     label: PriceLabel
 
@@ -41,3 +61,24 @@ class ListingOutput(ListingInput):
         return cls(
             **vars(view.listing), market_price=view.market_price, label=view.label
         )
+
+
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserOutput(BaseModel):
+    id: UUID
+    email: str
+
+    @classmethod
+    def from_user(cls, user):
+        return cls(id=user.id, email=user.email)
+
+
+class TokenOutput(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOutput

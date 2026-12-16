@@ -1,16 +1,17 @@
 from uuid import UUID
 from fastapi import APIRouter, Query, HTTPException
 from app.application.dto import CreateListingDTO, PriceLabel
-from ..dependencies import Cases
+from ..dependencies import Cases, CurrentUser
 from ..schemas import ListingInput, ListingOutput
 
 router = APIRouter(prefix="/listings")
 
 
 @router.post("", status_code=201)
-def create(data: ListingInput, cases: Cases) -> ListingOutput:
+def create(data: ListingInput, cases: Cases, user: CurrentUser) -> ListingOutput:
+    # The owner always comes from the token, never from the request body.
     return ListingOutput.from_view(
-        cases.create.execute(CreateListingDTO(**data.model_dump()))
+        cases.create.execute(CreateListingDTO(**data.model_dump()), user.id)
     )
 
 
@@ -30,6 +31,7 @@ def listings(
 
 
 @router.delete("/{id}", status_code=204)
-def delete(id: UUID, cases: Cases):
-    if not cases.delete.execute(id):
+def delete(id: UUID, cases: Cases, user: CurrentUser):
+    # 404 for both a missing and someone else's listing: ids of others are not confirmed.
+    if not cases.delete.execute(id, user.id):
         raise HTTPException(404, "Объявление не найдено")

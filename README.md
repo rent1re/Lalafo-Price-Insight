@@ -1,6 +1,8 @@
 # Lalafo Price Insight
 
-**Живое демо:** <ссылка> · **API:** <ссылка>/docs · [Как развернуть](#деплой)
+**Живое демо:** https://lalafo-price-insight.vercel.app · **API:** https://lalafo-price-insight-api.onrender.com/docs · [Как развернуть](#деплой)
+
+Бесплатный сервер засыпает без запросов: если первая загрузка не прошла, подождите минуту и нажмите «Повторить».
 
 A prototype feature for the Lalafo marketplace, built at Hack Bishkek (Track 3: Lalafo Challenge).
 
@@ -8,10 +10,10 @@ A prototype feature for the Lalafo marketplace, built at Hack Bishkek (Track 3: 
 Sellers don't know the real market price when posting a listing, so they price at random: items sit unsold for months or go for too little. Buyers can't quickly tell whether a price is fair.
 
 ## Solution
-- **For sellers:** when posting a listing, an ML model shows the average market price and a recommended range.
-- **For buyers:** every item in search gets a price label: below market, average, or overpriced.
-- **Data:** trained on a database of Lalafo listings, with planned parsing of other Bishkek marketplaces.
-- **Prototype:** Lalafo-style UI where you can add and delete listings and see the price estimate update instantly.
+- **For sellers:** while filling in a listing, the form shows the market price, a typical range, a quick-sale price and up to five similar listings, and tells whether the seller's price is below, within or above the market.
+- **For buyers:** every item in the feed gets a price label (below market, fair, overpriced), and the feed can be filtered by it.
+- **Data:** the estimator learns from market listings stored in the database. Until enough real Lalafo listings are collected (≥ 50), it uses synthetic demo data, and the UI says so.
+- **Prototype:** Lalafo-style UI with registration and login; signed-in users publish listings and can delete only their own.
 
 ## Team
 5 people: ML and lead, backend and DB, frontend, designer, pitcher.
@@ -22,7 +24,9 @@ Sellers don't know the real market price when posting a listing, so they price a
 
 Для проверки создайте объявление «Смартфоны → Apple → Б/у» с названием «iPhone 17 Pro Max 256 ГБ» за 70 000 сом. Оценка составит 90 000 сом. Блок оценки обновится после паузы в 500 мс. После публикации в ленте появится метка «Ниже рынка».
 
-**Демо использует 1 320 синтетических объявлений.** В [каталоге](ml/data/catalog.csv) 51 модель и 66 конфигураций. **Все суммы указаны в сомах.** Цены не отражают рынок Бишкека. Авторизации нет, любой клиент API может удалять объявления. Запускайте прототип локально.
+**Пока оценка строится по 1 320 синтетическим объявлениям.** В ленте их нет: там только то, что опубликовали пользователи. В [каталоге](ml/data/catalog.csv) 51 модель и 66 конфигураций. **Все суммы указаны в сомах.** Цены условные и не отражают рынок Бишкека, поэтому интерфейс пишет «Оценки на тестовых данных», а API возвращает `data_source: "demo"`. Публиковать объявления можно только после регистрации, удалять — только свои.
+
+При старте контейнера `backend/start.sh` применяет миграции Alembic, загружает рыночные данные (`python -m app.seed_market`, повторный запуск ничего не дублирует) и запускает uvicorn.
 
 ### Без Docker
 
@@ -54,50 +58,50 @@ npm run dev
 | baseline | — | — | — | — |
 | lgbm | — | — | — | — |
 
-Пока реальная выборка не собрана, цифр нет, а интерфейс помечен «демо на тестовых данных». После `python ml/evaluate.py` перенесите сюда таблицу из [docs/validation.md](docs/validation.md).
+Пока реальная выборка не собрана, цифр нет, а интерфейс помечен «Оценки на тестовых данных». После `python ml/evaluate.py` перенесите сюда таблицу из [docs/validation.md](docs/validation.md).
+
+Почему нет автоматического сбора с Lalafo: пользовательское соглашение (п. 2.22.2) запрещает копировать информацию сервиса без письменного разрешения. Подробности и план описаны в [docs/data-collection.md](docs/data-collection.md).
+
+## Авторизация и данные
+
+- `POST /api/auth/register` и `POST /api/auth/login` выдают JWT (HS256, 24 часа), фронтенд передаёт его в заголовке `Authorization: Bearer`. Пароли хранятся как scrypt-хэши с солью. После 5 неудачных входов за 15 минут вход по этому email блокируется (429).
+- Лента и оценка доступны без входа. Для публикации нужен вход, владелец берётся из токена. Удалить чужое объявление нельзя (404), объявления из рыночных данных не удаляет никто.
+- Одна таблица `listings` хранит объявления пользователей (`source=user`) и рыночные данные (`lalafo` — реальные со ссылкой, `synthetic` — демо). Оценщик учится только на рыночных данных: на `lalafo`, если таких строк ≥ 50, иначе на `synthetic`. Объявления пользователей в оценку не попадают.
+- Схема PostgreSQL создаётся только миграциями Alembic (`backend/migrations`), см. [docs/api.md](docs/api.md) и [docs/architecture.md](docs/architecture.md).
 
 ## Деплой
 
-Схема: фронтенд на Vercel, бэкенд в Docker на Render, PostgreSQL на Render или Neon. Production собирается из ветки `main`, остальные ветки дают preview-ссылки.
+Схема: фронтенд на Vercel, бэкенд в Docker на Render, PostgreSQL на Render. Всё для Render описано в [render.yaml](render.yaml) (Blueprint). Production собирается из ветки `main`.
 
-### 1. База данных
+### 1. Бэкенд и база на Render
 
-- **Render:** New → PostgreSQL, регион тот же, что у бэкенда. Скопируйте **Internal Database URL**, если бэкенд тоже на Render, иначе External.
-- **Neon:** создайте проект и скопируйте строку подключения. В ней уже есть `?sslmode=require`, оставьте его.
+1. Dashboard → New → **Blueprint** → выберите этот репозиторий, ветка `main`.
+2. Render создаст сервис `lalafo-price-insight-api` и базу `lalafo-price-insight-db` (PostgreSQL 16, Frankfurt, free). `DATABASE_URL` подставится из базы, `JWT_SECRET` сгенерируется.
+3. `FRONTEND_URL` пока оставьте пустым → Apply.
+4. Проверьте `https://<сервис>.onrender.com/api/health`: ответ `{"status":"ok","data_source":"demo"}`.
 
-Строки вида `postgres://` и `postgresql://` подходят как есть: бэкенд сам переключит их на драйвер psycopg 3. Таблицы создаются при первом запуске.
+При каждом старте контейнер применяет миграции, загружает рыночные данные и только потом принимает запросы.
 
-### 2. Бэкенд на Render
+Ограничения бесплатного плана Render: сервис засыпает после 15 минут без запросов и просыпается около минуты, поэтому перед показом откройте `/api/health`. Бесплатная база удаляется примерно через 30 дней (плюс 14 дней отсрочки), резервных копий нет.
 
-1. New → Web Service → подключите этот репозиторий.
-2. Language: **Docker**, Branch: `main`, Root Directory: пусто (корень репозитория).
-3. Dockerfile Path: `backend/Dockerfile`, Docker Build Context Directory: `.`. Последняя стадия `prod` запускает uvicorn на порту из `PORT`.
-4. Health Check Path: `/api/health`.
-5. Переменные окружения:
-
-| Переменная | Значение |
-| --- | --- |
-| `ESTIMATOR` | `baseline` |
-| `DATASET` | `demo.csv` или `listings.csv`, когда появятся реальные данные |
-| `DATABASE_URL` | строка подключения из шага 1 |
-| `FRONTEND_URL` | адрес Vercel из шага 3, без слэша в конце. Несколько адресов через запятую |
-
-6. Deploy. Проверьте `https://<сервис>.onrender.com/api/health`: ответ `{"status":"ok"}`.
-
-Бесплатный сервис Render засыпает без запросов и просыпается до минуты. Перед показом откройте `/api/health`.
-
-### 3. Фронтенд на Vercel
+### 2. Фронтенд на Vercel
 
 1. Add New… → Project → импортируйте этот репозиторий.
 2. Root Directory: `frontend`, Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`.
-3. Переменная `VITE_API_URL`: адрес бэкенда из шага 2 без слэша в конце, например `https://lalafo-price-insight-api.onrender.com`.
-4. Deploy. Затем вставьте адрес `*.vercel.app` в `FRONTEND_URL` на Render и перезапустите бэкенд.
+3. Переменная `VITE_API_URL`: адрес бэкенда без слэша в конце, например `https://lalafo-price-insight-api.onrender.com`.
+4. Deploy. Затем вставьте адрес сайта в `FRONTEND_URL` на Render, например `https://lalafo-price-insight.vercel.app`, и сохраните: сервис перезапустится. Нужен именно тот адрес, который открывают в браузере (production-домен, не адрес отдельного деплоя). Несколько адресов пишутся через запятую. Если адрес не совпадает, браузер пишет «Failed to fetch», а в логах Render при старте видно строку `CORS allows ...` со списком разрешённых адресов.
 
 `VITE_API_URL` вшивается при сборке: после изменения нужен Deployments → … → Redeploy. Судьям даём короткий production-домен `*.vercel.app`. Проверьте Settings → Deployment Protection и откройте ссылку в приватном окне и с телефона.
 
-Шаблоны переменных лежат в [backend/.env.example](backend/.env.example) и [frontend/.env.example](frontend/.env.example). Файлы `.env` в git не попадают.
+Шаблоны переменных лежат в [backend/.env.example](backend/.env.example) и [frontend/.env.example](frontend/.env.example). Файлы `.env` в git не попадают. Вне разработки (`APP_ENV` не `development`) бэкенд не стартует без `JWT_SECRET` длиной от 32 байт.
 
-**Внимание:** авторизации нет, любой посетитель публичного демо может создавать и удалять объявления.
+## Ограничения прототипа
+
+- Точность на реальных данных не измерена: реальной выборки пока нет.
+- Цена для быстрой продажи — нижняя граница диапазона (25-й перцентиль похожих объявлений). Как быстро продаётся товар по такой цене, мы не измеряли.
+- Токен хранится в `localStorage`. Это упрощение для хакатона: при XSS его можно украсть. Для продакшена нужна cookie `HttpOnly`.
+- Ограничение попыток входа хранится в памяти одного процесса и сбрасывается при перезапуске.
+- Бесплатная база Render временная, а метки в ленте пересчитываются при каждом чтении.
 
 ## Документация команды
 

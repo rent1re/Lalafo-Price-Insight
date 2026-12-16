@@ -9,6 +9,12 @@ class Condition(StrEnum):
     BROKEN = "broken"
 
 
+class ListingSource(StrEnum):
+    USER = "user"  # published through the API by a signed-in user
+    LALAFO = "lalafo"  # real listing collected from lalafo.kg, with source_url
+    SYNTHETIC = "synthetic"  # generated demo data (ml/data/demo.csv)
+
+
 class PriceLabel(StrEnum):
     BELOW_MARKET = "below_market"
     FAIR = "fair"
@@ -30,3 +36,12 @@ class PriceEstimate:
             or self.confidence not in {"low", "medium", "high"}
         ):
             raise ValueError("Invalid price estimate")
+
+    @property
+    def quick_sale_price(self) -> int:
+        """Price to sell fast: the lower edge of the typical range.
+
+        For the baseline that is the 25th percentile of similar listings: three in four
+        of them ask more, so a buyer comparing offers sees this one among the cheapest.
+        """
+        return self.range_min

@@ -1,0 +1,146 @@
+import csv
+from pathlib import Path
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, inspect, text
+from app.config import Settings
+from app.domain.value_objects import ListingSource
+from app.infrastructure.db.models import Base
+from app.infrastructure.db.repositories import SQLMarketData
+from app.infrastructure.db.seed_market import seed
+from app.infrastructure.db.session import open_database
+from app.main import create_app
+from helpers import auth
+
+BACKEND = Path(__file__).resolve().parents[1]
+DEMO = BACKEND.parent / "ml/data"
+SECRET = "test-secret-0123456789abcdef0123456789"
+
+
+def migrate(url: str) -> None:
+    config = Config(str(BACKEND / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", url)
+    config.attributes["configure_logger"] = False
+    command.upgrade(config, "head")
+
+
+def test_migrations_create_the_model_schema(tmp_path):
+    url = f"sqlite:///{tmp_path / 'm.db'}"
+    migrate(url)
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
+    assert diff == []
+    assert {"users", "listings", "alembic_version"} <= set(inspect(engine).get_table_names())
+
+
+def test_migration_replaces_pre_alembic_listings_table(tmp_path):
+    url = f"sqlite:///{tmp_path / 'legacy.db'}"
+    engine = create_engine(url)
+    with engine.begin() as conn:  # the shape create_all produced before Alembic
+        conn.execute(text("CREATE TABLE listings (id CHAR(32) PRIMARY KEY, title VARCHAR)"))
+    migrate(url)
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("listings")}
+    assert {"source", "source_url", "owner_id", "model", "storage_gb"} <= columns
+
+
+def write_real(path: Path, n: int) -> None:
+    columns = ["source_url", "collected_at", "category", "brand", "model", "storage_gb",
+               "condition", "title", "description", "price"]
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, columns)
+        w.writeheader()
+        for i in range(n):
+            w.writerow(dict(source_url=f"https://lalafo.kg/ad/{i}", collected_at="2026-12-17",
+                            category="Смартфоны", brand="Apple", model="iPhone 15 Pro Max",
+                            storage_gb="256", condition="used", title="iPhone 15 Pro Max 256",
+                            description="", price=70000))
+
+
+def data_dir(tmp_path: Path, real_rows: int) -> Path:
+    d = tmp_path / "ml" / "data"
+    d.mkdir(parents=True)
+    (d / "demo.csv").write_bytes((DEMO / "demo.csv").read_bytes())
+    if real_rows:
+        write_real(d / "listings.csv", real_rows)
+    return d
+
+
+def test_seed_is_idempotent_and_keeps_sources_apart(tmp_path):
+    engine, sessions = open_database(f"sqlite:///{tmp_path / 's.db'}")
+    d = data_dir(tmp_path, real_rows=3)
+    assert seed(sessions, d) == {"synthetic": 1320, "lalafo": 3}
+    assert seed(sessions, d) == {"synthetic": 0, "lalafo": 0}
+    market = SQLMarketData(sessions)
+    assert market.count(ListingSource.SYNTHETIC) == 1320
+    assert market.count(ListingSource.LALAFO) == 3
+    assert {r["price"] for r in market.rows(ListingSource.LALAFO)} == {70000}
+
+
+def app_for(tmp_path, real_rows):
+    db = f"sqlite:///{tmp_path / 'app.db'}"
+    _, sessions = open_database(db)
+    seed(sessions, data_dir(tmp_path, real_rows))
+    return create_app(Settings(database_url=db, ml_dir=tmp_path / "ml", jwt_secret=SECRET))
+
+
+ESTIMATE = dict(category="Смартфоны", brand="Apple", condition="used", title="iPhone 15 Pro Max 256")
+
+
+def test_estimator_uses_demo_rows_until_enough_real_ones(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=49)) as c:
+        body = c.post("/api/estimate", json=ESTIMATE).json()
+        assert body["data_source"] == "demo" and body["market_price"] == 60000
+
+
+def test_estimator_switches_to_real_rows_from_fifty(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=50)) as c:
+        body = c.post("/api/estimate", json=ESTIMATE).json()
+        assert body["data_source"] == "real"
+        assert body["market_price"] == 70000 and body["sample_size"] == 50
+
+
+def test_user_listings_do_not_feed_the_estimator(tmp_path):
+    app = app_for(tmp_path, real_rows=0)
+    with TestClient(app) as c:
+        h = auth(c)
+        for _ in range(30):
+            c.post("/api/listings", json=ESTIMATE | {"price": 1}, headers=h)
+    with TestClient(app) as c:  # a restart rebuilds the estimator from the database
+        assert c.post("/api/estimate", json=ESTIMATE).json()["market_price"] == 60000
+        feed = c.get("/api/listings", params={"limit": 100}).json()
+        assert len(feed) == 30 and {r["source"] for r in feed} == {"user"}
+
+
+def test_feed_shows_only_user_listings_while_market_data_still_prices(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=0)) as c:
+        assert c.get("/api/listings").json() == []
+        assert c.get("/api/listings", params={"label": "fair"}).json() == []
+        estimate = c.post("/api/estimate", json=ESTIMATE).json()
+        assert estimate["market_price"] == 60000 and len(estimate["similar"]) == 5
+        h = auth(c)
+        mine = c.post("/api/listings", json=ESTIMATE | {"price": 40000}, headers=h).json()
+        feed = c.get("/api/listings", params={"label": "below_market"}).json()
+        assert [r["id"] for r in feed] == [mine["id"]]
+
+
+LAPTOP = dict(category="Ноутбуки", brand="Apple", condition="used", title="MacBook Air M2")
+
+
+def test_real_data_for_one_category_falls_back_to_demo_for_the_rest(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=50)) as c:  # 50 real rows, all smartphones
+        assert c.get("/api/health").json()["data_source"] == "real"
+        phone = c.post("/api/estimate", json=ESTIMATE).json()
+        assert phone["data_source"] == "real" and phone["market_price"] == 70000
+        assert all(s["source_url"] for s in phone["similar"])
+        laptop = c.post("/api/estimate", json=LAPTOP)
+        assert laptop.status_code == 200, laptop.text
+        assert laptop.json()["data_source"] == "demo"
+        assert laptop.json()["similar"] and not laptop.json()["similar"][0]["source_url"]
+        h = auth(c)
+        assert c.post("/api/listings", json=LAPTOP | {"price": 50000}, headers=h).status_code == 201
+        for params in ({"category": "Ноутбуки"}, {"label": "fair"}, {}):
+            assert c.get("/api/listings", params=params).status_code == 200
