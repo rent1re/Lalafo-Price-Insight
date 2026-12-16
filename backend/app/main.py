@@ -24,7 +24,11 @@ from app.application.use_cases.auth import (
 from app.application.use_cases.create_listing import CreateListing
 from app.application.use_cases.delete_listing import DeleteListing
 from app.application.use_cases.list_listings import ListListings
-from app.application.use_cases.estimate_price import EstimatePrice, UnknownCategory
+from app.application.use_cases.estimate_price import (
+    EstimatePrice,
+    Market,
+    UnknownCategory,
+)
 from app.application.use_cases.get_categories import GetCategories
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
@@ -53,38 +57,48 @@ def csv_source(path) -> DataSource:
 
 def market_rows(
     settings: Settings, market: MarketDataRepository | None
-) -> tuple[list[dict], DataSource]:
-    """With a database: seeded lalafo rows when there are at least MIN_REAL_ROWS,
-    otherwise synthetic. User listings are never market data. Without one: the DATASET CSV.
+) -> list[tuple[list[dict], DataSource]]:
+    """Rows to learn from, best first.
+
+    With a database: seeded lalafo rows when there are at least MIN_REAL_ROWS, then
+    synthetic rows as the fallback for items the real sample cannot price (another
+    category, a rare model). User listings are never market data. Without a database:
+    the DATASET CSV.
     """
     if market is not None:
-        real = market.count(ListingSource.LALAFO) >= MIN_REAL_ROWS
-        rows = market.rows(ListingSource.LALAFO if real else ListingSource.SYNTHETIC)
-        if rows:
-            return rows, DataSource.REAL if real else DataSource.DEMO
-    return read_csv(settings.dataset_path), csv_source(settings.dataset_path)
+        layers = []
+        if market.count(ListingSource.LALAFO) >= MIN_REAL_ROWS:
+            layers.append((market.rows(ListingSource.LALAFO), DataSource.REAL))
+        synthetic = market.rows(ListingSource.SYNTHETIC)
+        if synthetic:
+            layers.append((synthetic, DataSource.DEMO))
+        if layers:
+            return layers
+    return [(read_csv(settings.dataset_path), csv_source(settings.dataset_path))]
 
 
-def build_estimator(
+def build_markets(
     settings: Settings, market: MarketDataRepository | None = None
-) -> tuple[PriceEstimator, DataSource, list[dict]]:
-    """The estimator, what it learned from, and the rows to pick similar listings from.
+) -> list[Market]:
+    """Estimators to try in order, each with its data source and similar listings.
 
     baseline learns from market_rows(); lgbm always uses its CSV.
     """
     if settings.estimator == "stub":
-        return StubEstimator(), DataSource.DEMO, []
+        return [Market(StubEstimator(), DataSource.DEMO, RowsSimilarListings([]))]
     if settings.estimator == "baseline":
         from app.infrastructure.ml.baseline_estimator import BaselineEstimator
 
-        rows, source = market_rows(settings, market)
-        return BaselineEstimator(rows), source, rows
+        return [
+            Market(BaselineEstimator(rows), source, RowsSimilarListings(rows))
+            for rows, source in market_rows(settings, market)
+        ]
     if settings.estimator == "lgbm":
         from app.infrastructure.ml.lgbm_estimator import LgbmEstimator
 
         path = settings.dataset_path
         model = LgbmEstimator(settings.ml_dir / "artifacts/model.joblib", path)
-        return model, csv_source(path), read_csv(path)
+        return [Market(model, csv_source(path), RowsSimilarListings(read_csv(path)))]
     raise ValueError("ESTIMATOR must be stub, baseline or lgbm")
 
 
@@ -127,9 +141,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
-        estimator, data_source, rows = build_estimator(config, market)
+        first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
-            estimator, cats, PriceLabeler(), data_source, RowsSimilarListings(rows)
+            first.estimator,
+            cats,
+            PriceLabeler(),
+            first.data_source,
+            first.similar,
+            tuple(rest),
         )
         hasher = ScryptPasswordHasher()
         try:

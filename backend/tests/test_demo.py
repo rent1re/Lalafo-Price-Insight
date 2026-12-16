@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.main import create_app, build_estimator
+from app.main import create_app, build_markets
 from helpers import auth
 
 
@@ -37,7 +37,7 @@ def test_demo_price(title, condition, expected):
 
 
 def test_catalog_roundtrip():
-    estimator, *_ = build_estimator(Settings())
+    estimator = build_markets(Settings())[0].estimator
     counts = Counter()
     with (Settings.ml_dir / "data/demo.csv").open(encoding="utf-8") as source:
         for row in csv.DictReader(source):
