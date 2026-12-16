@@ -4,6 +4,7 @@ import { Card } from "../features/listing-feed/Card";
 import { api } from "../api";
 import type { Listing } from "../entities";
 import { AlertIcon, SearchIcon } from "../shared/ui/icons";
+import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 
 const PAGE = 30;
 const EMPTY: FilterValue = { q: "", category: "", label: "" };
@@ -31,6 +32,7 @@ export function FeedPage({
   });
   const [items, show] = useState<Listing[]>();
   const [error, fail] = useState("");
+  const [confirm, dialog] = useConfirm();
   useEffect(() => {
     let live = true;
     show(undefined);
@@ -61,6 +63,7 @@ export function FeedPage({
         : "—";
   return (
     <>
+      {dialog}
       <Filters categories={categories} value={value} change={change} />
       <div className="section-head">
         <h2>{filter.category || "Все объявления"}</h2>
@@ -130,7 +133,7 @@ export function FeedPage({
               remove={
                 item.owner_id && item.owner_id === userId
                   ? async () => {
-                      if (!confirm("Удалить объявление?")) return;
+                      if (!(await confirm(deleteListing(item.title)))) return;
                       try {
                         await api.remove(item.id);
                         set({ ...filter });

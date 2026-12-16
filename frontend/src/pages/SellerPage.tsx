@@ -6,6 +6,7 @@ import { navigate } from "../shared/router";
 import { onSiteSince } from "../shared/since";
 import { AlertIcon, SearchIcon, UserIcon } from "../shared/ui/icons";
 import { plural } from "./FeedPage";
+import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 
 const PAGE = 30;
 
@@ -19,6 +20,7 @@ export function SellerPage({ id, userId }: { id: string; userId?: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [offset, setOffset] = useState(0);
   const [attempt, retry] = useState(0);
+  const [confirm, dialog] = useConfirm();
   const mine = userId === id;
   useEffect(() => setOffset(0), [id]);
   useEffect(() => {
@@ -90,7 +92,7 @@ export function SellerPage({ id, userId }: { id: string; userId?: string }) {
 
   const { seller, items } = state;
   const remove = async (item: Listing) => {
-    if (!confirm("Удалить объявление?")) return;
+    if (!(await confirm(deleteListing(item.title)))) return;
     try {
       await api.remove(item.id);
       retry((n) => n + 1);
@@ -100,6 +102,7 @@ export function SellerPage({ id, userId }: { id: string; userId?: string }) {
   };
   return (
     <>
+      {dialog}
       <section className="seller-head">
         <span className="seller-head__avatar" aria-hidden="true">
           <UserIcon size={36} />
