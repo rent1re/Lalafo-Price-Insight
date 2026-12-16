@@ -18,7 +18,23 @@ Sellers don't know the real market price when posting a listing, so they price a
 
 ## Локальный запуск
 
-Из корня проекта выполните `docker compose up --build`. Откройте [ленту](http://localhost:5173) или [Swagger UI](http://localhost:8000/docs). В Compose используются PostgreSQL и медианный оценщик. Для остановки выполните `docker compose down`. Данные сохраняются в томе `pgdata`.
+Из корня проекта выполните `docker compose up --build`. Откройте [ленту](http://localhost:5173) или [Swagger UI](http://localhost:8000/docs). По умолчанию в Compose используются PostgreSQL 16, `ESTIMATOR=baseline` и `DATASET=demo.csv`. Для остановки выполните `docker compose down`. Данные сохраняются в томе `pgdata`.
+
+### Запуск с `DATASET=listings.csv` и `ESTIMATOR=lgbm`
+
+1. Подготовьте очищенную выборку [ml/data/listings.csv](ml/data/listings.csv) по инструкции из [ml/README.md](ml/README.md#реальная-выборка-и-проверка-точности) (`python ml/validate_dataset.py ml/data/raw/sample.csv --out ml/data/listings.csv`).
+2. Задайте `DATASET` и `ESTIMATOR` (`baseline` или `lgbm`; при `lgbm` сервис `train` автоматически обучит `model.joblib` на выбранном `DATASET` перед запуском API):
+   - **bash:**
+     ```sh
+     DATASET=listings.csv ESTIMATOR=lgbm docker compose up --build
+     ```
+   - **PowerShell:**
+     ```powershell
+     $env:DATASET = "listings.csv"
+     $env:ESTIMATOR = "lgbm"
+     docker compose up --build
+     ```
+3. Откройте [ленту](http://localhost:5173) и [Swagger UI](http://localhost:8000/docs). Для возврата к значениям по умолчанию в PowerShell очистите переменные: `Remove-Item Env:DATASET, Env:ESTIMATOR -ErrorAction SilentlyContinue`.
 
 Для проверки создайте объявление «Смартфоны → Apple → Б/у» с названием «iPhone 17 Pro Max 256 ГБ» за 70 000 сом. Оценка составит 90 000 сом. Блок оценки обновится после паузы в 500 мс. После публикации в ленте появится метка «Ниже рынка».
 

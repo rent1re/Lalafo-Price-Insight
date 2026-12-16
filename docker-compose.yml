@@ -12,6 +12,31 @@ services:
       retries: 20
     volumes:
       - pgdata:/var/lib/postgresql/data
+  train:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    environment:
+      ESTIMATOR: ${ESTIMATOR:-baseline}
+      DATASET: ${DATASET:-demo.csv}
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f "/srv/ml/data/$$DATASET" ]; then
+          echo "Dataset /srv/ml/data/$$DATASET not found. Prepare it via ml/validate_dataset.py --out ml/data/listings.csv." >&2
+          exit 1
+        fi
+        if [ "$$ESTIMATOR" = "lgbm" ]; then
+          python /srv/ml/train.py
+        else
+          echo "Skipping model training for ESTIMATOR=$$ESTIMATOR (dataset: $$DATASET)"
+        fi
+    volumes:
+      - ./ml/data:/srv/ml/data:ro
+      - ml_artifacts:/srv/ml/artifacts
+    restart: "no"
   backend:
     build:
       context: .
@@ -19,11 +44,16 @@ services:
       target: api
     environment:
       DATABASE_URL: postgresql+psycopg://lalafo:local_demo@db/lalafo
-      ESTIMATOR: baseline
+      ESTIMATOR: ${ESTIMATOR:-baseline}
       DATASET: ${DATASET:-demo.csv}
+    volumes:
+      - ./ml/data:/srv/ml/data:ro
+      - ml_artifacts:/srv/ml/artifacts
     depends_on:
       db:
         condition: service_healthy
+      train:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8000:8000"
   frontend:
@@ -35,3 +65,4 @@ services:
       - "127.0.0.1:5173:5173"
 volumes:
   pgdata: {}
+  ml_artifacts: {}

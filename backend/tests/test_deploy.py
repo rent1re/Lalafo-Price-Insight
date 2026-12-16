@@ -60,3 +60,10 @@ def test_dockerfile_ends_with_prod_stage_running_start_script():
     assert lines[-1] == 'CMD ["sh","/srv/backend/start.sh"]'
     script = (root / "backend/start.sh").read_bytes()
     assert b"\r\n" not in script and b'--port "${PORT:-8000}"' in script
+
+
+def test_compose_forwards_dataset_and_estimator():
+    root = Path(__file__).resolve().parents[2]
+    compose = (root / "docker-compose.yml").read_text(encoding="utf8")
+    assert compose.count("DATASET: ${DATASET:-demo.csv}") == 2
+    assert compose.count("ESTIMATOR: ${ESTIMATOR:-baseline}") == 2

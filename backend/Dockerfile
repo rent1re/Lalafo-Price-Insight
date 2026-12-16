@@ -1,8 +1,13 @@
 FROM python:3.12-slim AS api
 WORKDIR /srv/backend
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY ml/requirements.txt /srv/ml/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt -r /srv/ml/requirements.txt
 COPY backend/app app
+COPY ml/train.py /srv/ml/train.py
 # All versioned CSVs, so DATASET can switch between demo.csv and listings.csv.
 COPY ml/data /srv/ml/data
 ENV PORT=8000
