@@ -30,6 +30,7 @@ class UserRow(Base):
     display_name: Mapped[str] = mapped_column(String(50), server_default="Продавец")
     city: Mapped[str] = mapped_column(String(50), server_default="")
     about: Mapped[str] = mapped_column(String(300), server_default="")
+    avatar_url: Mapped[str] = mapped_column(String(80), server_default="")
 
 
 class ListingRow(Base):

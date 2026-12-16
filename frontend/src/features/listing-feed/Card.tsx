@@ -3,6 +3,7 @@ import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
 import { ListingMedia } from "../../shared/ui/ListingMedia";
 import { linkTo } from "../../shared/router";
+import { Avatar } from "../../shared/ui/Avatar";
 
 export function Card({
   item,
@@ -46,6 +47,9 @@ export function Card({
             className="listing-card__seller"
             {...linkTo(`/sellers/${item.seller.id}`)}
           >
+            <span className="listing-card__avatar" aria-hidden="true">
+              <Avatar url={item.seller.avatar_url} size={14} />
+            </span>
             {item.seller.display_name}
             {item.seller.city && ` · ${item.seller.city}`}
           </a>

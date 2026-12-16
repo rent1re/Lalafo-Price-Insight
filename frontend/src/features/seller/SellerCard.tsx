@@ -1,7 +1,7 @@
 import type { Seller } from "../../entities";
 import { linkTo } from "../../shared/router";
 import { onSiteSince } from "../../shared/since";
-import { UserIcon } from "../../shared/ui/icons";
+import { Avatar } from "../../shared/ui/Avatar";
 
 // The seller on a listing page: name, city and how long they are on the site, linked to their page.
 export function SellerCard({
@@ -17,7 +17,7 @@ export function SellerCard({
   return (
     <a className="seller-card" {...linkTo(`/sellers/${seller.id}`)}>
       <span className="seller-card__avatar" aria-hidden="true">
-        <UserIcon size={22} />
+        <Avatar url={seller.avatar_url} size={22} />
       </span>
       <span>
         <small>Продавец</small>

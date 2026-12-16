@@ -3,6 +3,8 @@ import { api } from "../api";
 import type { MyProfile } from "../entities";
 import { navigate } from "../shared/router";
 import { AlertIcon } from "../shared/ui/icons";
+import { Avatar } from "../shared/ui/Avatar";
+import { compressPhoto } from "../shared/image";
 
 // The same limits as the API; the server still checks them and its message is shown as is.
 const LIMITS = { display_name: 50, city: 50, about: 300 };
@@ -14,6 +16,22 @@ export function ProfilePage({ saved }: { saved: (me: MyProfile) => void }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [about, setAbout] = useState("");
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  // The avatar is saved at once, apart from the form: the photo is already on the server.
+  const setAvatar = async (get: () => Promise<string>) => {
+    setAvatarBusy(true);
+    setAvatarError("");
+    try {
+      const next = await api.updateProfile({ avatar_url: await get() });
+      setMe(next);
+      saved(next);
+    } catch (e) {
+      setAvatarError((e as Error).message);
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
   useEffect(() => {
     let live = true;
     setLoadError("");
@@ -79,6 +97,53 @@ export function ProfilePage({ saved }: { saved: (me: MyProfile) => void }) {
         Эти данные видят покупатели на вашей странице и в объявлениях. Почта
         остаётся скрытой.
       </p>
+      <div className="avatar-edit">
+        <span className="seller-head__avatar" aria-hidden="true">
+          <Avatar url={me.avatar_url} size={36} />
+        </span>
+        <div className="avatar-edit__actions">
+          <b>Фото профиля</b>
+          <div>
+            <label className="button--secondary avatar-edit__upload">
+              {avatarBusy
+                ? "Загружаем…"
+                : me.avatar_url
+                  ? "Заменить фото"
+                  : "Загрузить фото"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={avatarBusy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file)
+                    setAvatar(
+                      async () =>
+                        (await api.uploadPhoto(await compressPhoto(file)))
+                          .photo_url,
+                    );
+                }}
+              />
+            </label>
+            {me.avatar_url && (
+              <button
+                type="button"
+                className="link link--danger"
+                disabled={avatarBusy}
+                onClick={() => setAvatar(async () => "")}
+              >
+                Убрать
+              </button>
+            )}
+          </div>
+          {avatarError && (
+            <small className="field-error" role="alert">
+              {avatarError}
+            </small>
+          )}
+        </div>
+      </div>
       <label>
         Имя для объявлений
         <input

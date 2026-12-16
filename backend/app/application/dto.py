@@ -59,6 +59,7 @@ class SellerView:
     id: UUID
     display_name: str
     city: str
+    avatar_url: str = ""
 
 
 @dataclass(frozen=True)

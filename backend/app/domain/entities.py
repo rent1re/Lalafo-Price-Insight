@@ -11,6 +11,8 @@ DEFAULT_DISPLAY_NAME = "Продавец"
 DISPLAY_NAME_LENGTH = (2, 50)
 MAX_CITY_LENGTH = 50
 MAX_ABOUT_LENGTH = 300
+# An avatar is one of the user's own uploaded photos, by its public path.
+AVATAR_URL = re.compile(r"^$|^/api/photos/[0-9a-f-]{36}\.(jpg|png|webp)$")
 
 
 def normalize_email(email: str) -> str:
@@ -47,6 +49,7 @@ class User:
     city: str = ""
     about: str = ""
     created_at: datetime = field(default_factory=_now)
+    avatar_url: str = ""
 
     def __post_init__(self):
         if normalize_email(self.email) != self.email or not self.password_hash:
@@ -57,6 +60,8 @@ class User:
             self.about,
         ):
             raise ValueError("Invalid profile")
+        if not AVATAR_URL.match(self.avatar_url):
+            raise ValueError("Invalid avatar")
 
 
 @dataclass(frozen=True)

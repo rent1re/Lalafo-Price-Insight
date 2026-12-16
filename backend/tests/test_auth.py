@@ -32,7 +32,7 @@ def test_register_normalizes_email_and_hides_password(c):
     assert r.status_code == 201
     assert r.json()["email"] == "seller@example.com"
     # The email goes back only to its owner; the public name defaults to «Продавец», not the email.
-    assert set(r.json()) == {"id", "email", "display_name"}
+    assert set(r.json()) == {"id", "email", "display_name", "avatar_url"}
     assert r.json()["display_name"] == "Продавец"
     assert login(c, "SELLER@example.com").status_code == 200
 

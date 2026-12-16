@@ -4,7 +4,8 @@ import type { Listing, SellerProfile } from "../entities";
 import { Card } from "../features/listing-feed/Card";
 import { navigate } from "../shared/router";
 import { onSiteSince } from "../shared/since";
-import { AlertIcon, SearchIcon, UserIcon } from "../shared/ui/icons";
+import { AlertIcon, SearchIcon } from "../shared/ui/icons";
+import { Avatar } from "../shared/ui/Avatar";
 import { plural } from "./FeedPage";
 import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 
@@ -105,7 +106,7 @@ export function SellerPage({ id, userId }: { id: string; userId?: string }) {
       {dialog}
       <section className="seller-head">
         <span className="seller-head__avatar" aria-hidden="true">
-          <UserIcon size={36} />
+          <Avatar url={seller.avatar_url} size={36} />
         </span>
         <div className="seller-head__info">
           <h1>{seller.display_name}</h1>
