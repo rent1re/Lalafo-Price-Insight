@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
+import { compressPhoto } from "../../shared/image";
 import { money } from "../../shared/ui/Price";
 
 export function Form({
@@ -21,7 +22,9 @@ export function Form({
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
   const [price, setPrice] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [compressing, setCompressing] = useState(false);
   const [preview, setPreview] = useState("");
   useEffect(() => {
     if (!photo) {
@@ -96,13 +99,34 @@ export function Form({
         <textarea maxLength={4000} {...field("description")} />
       </label>
       <label>
-        Фото (JPG, PNG или WebP до 5 МБ, необязательно)
+        Фото (необязательно)
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          aria-describedby="photo-error"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            setPhoto(null);
+            setPhotoError("");
+            if (!file) return;
+            setCompressing(true);
+            try {
+              setPhoto(await compressPhoto(file));
+            } catch (err) {
+              setPhotoError((err as Error).message);
+              e.target.value = "";
+            } finally {
+              setCompressing(false);
+            }
+          }}
         />
       </label>
+      {compressing && <small>Сжимаем фото…</small>}
+      {photoError && (
+        <small id="photo-error" role="alert" className="field-error">
+          {photoError}
+        </small>
+      )}
       {preview && (
         <img
           className="photo-preview"
@@ -194,7 +218,7 @@ export function Form({
         </p>
       )}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>Опубликовать</button>
+      <button disabled={busy || compressing}>Опубликовать</button>
     </form>
   );
 }

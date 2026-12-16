@@ -62,9 +62,9 @@ export const api = {
     ),
   create: (data: Draft & { price: number; photo_url?: string }) =>
     request<Listing>("listings", post(data)),
-  uploadPhoto: (file: File) => {
+  uploadPhoto: (photo: Blob) => {
     const body = new FormData();
-    body.append("file", file);
+    body.append("file", photo, "photo.jpg");
     return request<{ photo_url: string }>("photos", { method: "POST", body });
   },
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
