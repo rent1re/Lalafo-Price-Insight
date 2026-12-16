@@ -3,7 +3,13 @@ import { Filters } from "../features/search-filters/Filters";
 import { Card } from "../features/listing-feed/Card";
 import { api } from "../api";
 import type { Label, Listing } from "../entities";
-export function FeedPage({ categories }: { categories: string[] }) {
+export function FeedPage({
+  categories,
+  userId,
+}: {
+  categories: string[];
+  userId?: string;
+}) {
   const [filter, set] = useState({
     q: "",
     category: "",
@@ -41,15 +47,19 @@ export function FeedPage({ categories }: { categories: string[] }) {
         <Card
           key={item.id}
           item={item}
-          remove={async () => {
-            if (!confirm("Удалить объявление?")) return;
-            try {
-              await api.remove(item.id);
-              set({ ...filter });
-            } catch (e) {
-              fail((e as Error).message);
-            }
-          }}
+          remove={
+            item.owner_id && item.owner_id === userId
+              ? async () => {
+                  if (!confirm("Удалить объявление?")) return;
+                  try {
+                    await api.remove(item.id);
+                    set({ ...filter });
+                  } catch (e) {
+                    fail((e as Error).message);
+                  }
+                }
+              : undefined
+          }
         />
       ))}
       {filter.offset > 0 && (

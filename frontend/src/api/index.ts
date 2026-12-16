@@ -1,10 +1,17 @@
-import type { Listing, Draft, Estimate, Label } from "../entities";
+import type { Listing, Draft, Estimate, Label, User } from "../entities";
+import { session } from "../shared/session";
+
 // Empty in development: Vite proxies /api. In production, the backend URL without a trailing slash.
 const base = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${base}/api/` + path, init);
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = session.get()?.token;
+  const headers = new Headers(init.headers);
+  if (token) headers.set("Authorization", "Bearer " + token);
+  const response = await fetch(`${base}/api/` + path, { ...init, headers });
   if (!response.ok) {
     const detail = (await response.json().catch(() => null))?.detail;
+    // An expired or invalid token: forget it and send the user back to the login screen.
+    if (response.status === 401 && token) session.expire();
     throw new Error(
       typeof detail === "string"
         ? detail
@@ -35,4 +42,11 @@ export const api = {
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
   estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),
+  register: (email: string, password: string) =>
+    request<User>("auth/register", post({ email, password })),
+  login: (email: string, password: string) =>
+    request<{ access_token: string; user: User }>(
+      "auth/login",
+      post({ email, password }),
+    ),
 };
