@@ -1,6 +1,8 @@
 import type { Listing, Draft, Estimate, Label } from "../entities";
+// Empty in development: Vite proxies /api. In production, the backend URL without a trailing slash.
+const base = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch("/api/" + path, init);
+  const response = await fetch(`${base}/api/` + path, init);
   if (!response.ok) {
     const detail = (await response.json().catch(() => null))?.detail;
     throw new Error(
