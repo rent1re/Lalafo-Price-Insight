@@ -13,10 +13,15 @@ def client():
         yield c
 
 
-def test_estimate_without_price_keeps_old_body(client):
+def test_estimate_without_price_has_no_label(client):
     body = client.post("/api/estimate", json=DRAFT).json()
     assert body == dict(
-        market_price=10000, range_min=8000, range_max=12000, sample_size=0, confidence="low"
+        market_price=10000,
+        range_min=8000,
+        range_max=12000,
+        sample_size=0,
+        confidence="low",
+        data_source="demo",
     )
 
 

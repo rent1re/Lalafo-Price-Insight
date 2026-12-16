@@ -4,7 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import Settings
-from app.application.ports import EmailTaken, EstimateUnavailable, PriceEstimator
+from app.application.dto import DataSource, ListingSource
+from app.application.ports import (
+    EmailTaken,
+    EstimateUnavailable,
+    MarketDataRepository,
+    PriceEstimator,
+)
 from app.application.use_cases.auth import (
     GetCurrentUser,
     InvalidCredentials,
@@ -31,19 +37,42 @@ from app.presentation.dependencies import UseCases
 from app.presentation.routers import auth, listings, categories, estimate, health
 
 
-def build_estimator(settings: Settings) -> PriceEstimator:
+MIN_REAL_ROWS = 50
+
+
+def csv_source(path) -> DataSource:
+    # Real samples always carry source_url (ml/validate_dataset.py); demo.csv does not.
+    with open(path, encoding="utf-8-sig") as f:
+        return DataSource.REAL if "source_url" in f.readline().split(",") else DataSource.DEMO
+
+
+def build_estimator(
+    settings: Settings, market: MarketDataRepository | None = None
+) -> tuple[PriceEstimator, DataSource]:
+    """Pick the estimator and the data it learns from.
+
+    With a database, baseline reads seeded market rows: lalafo when there are at least
+    MIN_REAL_ROWS of them, otherwise synthetic. User listings never feed the estimator.
+    Without a database (tests, local runs) it reads the DATASET CSV. lgbm always uses CSV.
+    """
     if settings.estimator == "stub":
-        return StubEstimator()
+        return StubEstimator(), DataSource.DEMO
     if settings.estimator == "baseline":
         from app.infrastructure.ml.baseline_estimator import BaselineEstimator
 
-        return BaselineEstimator(settings.dataset_path)
+        if market is not None:
+            real = market.count(ListingSource.LALAFO) >= MIN_REAL_ROWS
+            source = ListingSource.LALAFO if real else ListingSource.SYNTHETIC
+            rows = market.rows(source)
+            if rows:
+                return BaselineEstimator(rows), DataSource.REAL if real else DataSource.DEMO
+        return BaselineEstimator(settings.dataset_path), csv_source(settings.dataset_path)
     if settings.estimator == "lgbm":
         from app.infrastructure.ml.lgbm_estimator import LgbmEstimator
 
         return LgbmEstimator(
             settings.ml_dir / "artifacts/model.joblib", settings.dataset_path
-        )
+        ), csv_source(settings.dataset_path)
     raise ValueError("ESTIMATOR must be stub, baseline or lgbm")
 
 
@@ -70,19 +99,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         cats = StaticCategories()
-        pricing = EstimatePrice(build_estimator(config), cats, PriceLabeler())
-        engine = None
+        engine, market = None, None
         if config.database_url:
             from app.infrastructure.db.session import open_database
-            from app.infrastructure.db.repositories import SQLListingRepository
+            from app.infrastructure.db.repositories import (
+                SQLListingRepository,
+                SQLMarketData,
+            )
             from app.infrastructure.db.users import SQLUserRepository
 
             engine, sessions = open_database(config.database_url)
             repo = SQLListingRepository(sessions)
             users = SQLUserRepository(sessions)
+            market = SQLMarketData(sessions)
         else:
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
+        estimator, data_source = build_estimator(config, market)
+        pricing = EstimatePrice(estimator, cats, PriceLabeler(), data_source)
         hasher = ScryptPasswordHasher()
         try:
             app.state.cases = UseCases(

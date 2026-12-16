@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from app.config import Settings
 from app.domain.entities import Listing
-from app.domain.value_objects import Condition
+from app.domain.value_objects import Condition, ListingSource
 from app.main import create_app
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
 from app.infrastructure.auth.passwords import ScryptPasswordHasher
@@ -149,7 +149,9 @@ def test_only_owner_can_delete(c):
 
 
 def test_listing_without_owner_cannot_be_deleted(c):
-    seeded = Listing("Смартфоны", "Apple", Condition.USED, "Seed", 9000)
+    seeded = Listing(
+        "Смартфоны", "Apple", Condition.USED, "Seed", 9000, source=ListingSource.SYNTHETIC
+    )
     c.app.state.cases.create.repo.add(seeded)
     h = auth(c, "anyone@example.com")
     assert c.delete(f"/api/listings/{seeded.id}", headers=h).status_code == 404
