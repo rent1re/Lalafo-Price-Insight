@@ -48,3 +48,41 @@ def test_similar_comes_from_real_rows_with_links_once_there_are_enough(tmp_path)
         body = c.post("/api/estimate", json=ESTIMATE).json()
     assert len(body["similar"]) == 5
     assert all(s["source_url"].startswith("https://lalafo.kg/ad/") for s in body["similar"])
+
+
+def test_similar_diversifies_sites_and_matches_model():
+    rows = [
+        row("Apple iPhone 15 128GB", 65000, condition="new", url="https://www.myphone.kg/1"),
+        row("Apple iPhone 15 128GB Blue", 65500, condition="new", url="https://www.myphone.kg/2"),
+        row("Apple iPhone 15 128GB Black", 66000, condition="new", url="https://softech.kg/1"),
+        row("Apple iPhone 15 256GB", 72000, condition="new", url="https://www.kivano.kg/1"),
+        row("Apple iPhone 15 Plus", 78000, condition="new", url="https://enter.kg/1"),
+    ]
+    found = RowsSimilarListings(rows).find(
+        "Смартфоны", "Apple", "used", near=55000, limit=4, title="iPhone 15 128"
+    )
+    hosts = {s.source_url.split("/")[2].removeprefix("www.") for s in found}
+    assert hosts == {"myphone.kg", "softech.kg", "kivano.kg", "enter.kg"}
+
+
+def test_baseline_scales_condition_when_real_catalog_only_has_new():
+    from app.infrastructure.ml.baseline_estimator import BaselineEstimator
+
+    est = BaselineEstimator(
+        [
+            dict(
+                category="Смартфоны",
+                brand="Apple",
+                model="iPhone 15",
+                storage_gb="128",
+                condition="new",
+                title="Apple iPhone 15 128GB",
+                description="",
+                price="75000",
+            )
+        ]
+    )
+    used = est.estimate("Смартфоны", "Apple", "used", "iPhone 15 128")
+    assert used.market_price == 60000
+    like_new = est.estimate("Смартфоны", "Apple", "like_new", "iPhone 15 128")
+    assert like_new.market_price == 67200

@@ -94,6 +94,7 @@ class EstimatePrice:
                     data.condition.value,
                     estimate.market_price,
                     SIMILAR_LIMIT,
+                    title=data.title,
                 )
             )
         return EstimateView(estimate, label, market.data_source, similar)

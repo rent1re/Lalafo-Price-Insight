@@ -4,6 +4,7 @@ import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
 import { compressPhoto } from "../../shared/image";
 import { money } from "../../shared/ui/Price";
+import { sourceHost } from "../../shared/url";
 
 export function Form({
   categories,
@@ -176,22 +177,31 @@ export function Form({
                   Похожие объявления ({estimate.similar.length})
                 </summary>
                 <ul>
-                  {estimate.similar.map((s, i) => (
-                    <li key={i}>
-                      {s.source_url ? (
-                        <a
-                          href={s.source_url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          {s.title}
-                        </a>
-                      ) : (
-                        s.title
-                      )}{" "}
-                      — {money(s.price)}
-                    </li>
-                  ))}
+                  {estimate.similar.map((s, i) => {
+                    const host = sourceHost(s.source_url);
+                    return (
+                      <li key={i}>
+                        {s.source_url ? (
+                          <a
+                            href={s.source_url}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            {s.title}
+                          </a>
+                        ) : (
+                          s.title
+                        )}{" "}
+                        — {money(s.price)}
+                        {host && (
+                          <>
+                            {" "}
+                            <span className="site-tag">{host}</span>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </details>
             )}

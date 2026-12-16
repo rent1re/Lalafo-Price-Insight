@@ -5,6 +5,7 @@ import { money } from "../shared/ui/Price";
 import { ListingMedia } from "../shared/ui/ListingMedia";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
+import { sourceHost } from "../shared/url";
 
 type State =
   | { status: "loading" }
@@ -236,7 +237,7 @@ export function ListingPage({ id }: { id: string }) {
                     target="_blank"
                     rel="noreferrer noopener"
                   >
-                    Источник
+                    {sourceHost(s.source_url) || "Источник"}
                   </a>
                 )}
               </li>

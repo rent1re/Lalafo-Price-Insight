@@ -7,6 +7,15 @@ from app.application.ports import PriceEstimator, EstimateUnavailable
 from app.domain.value_objects import PriceEstimate
 
 
+CONDITION_FACTOR = {
+    "new": 1.25,
+    "like_new": 1.12,
+    "used": 1.00,
+    "broken": 0.30,
+}
+FALLBACK_CONDITIONS = ("new", "like_new", "used", "broken")
+
+
 def normalize(text):
     text = (
         text.casefold()
@@ -102,6 +111,30 @@ class BaselineEstimator(PriceEstimator):
         raise EstimateUnavailable(category)
 
     def estimate(self, category, brand, condition, title="", description=""):
-        return self.summaries[
-            self.resolve(category, brand, condition, title, description)
-        ]
+        try:
+            return self.summaries[
+                self.resolve(category, brand, condition, title, description)
+            ]
+        except EstimateUnavailable:
+            target_factor = CONDITION_FACTOR.get(condition)
+            if target_factor is None:
+                raise
+            for fallback in FALLBACK_CONDITIONS:
+                if fallback == condition:
+                    continue
+                try:
+                    base = self.summaries[
+                        self.resolve(category, brand, fallback, title, description)
+                    ]
+                except EstimateUnavailable:
+                    continue
+                ratio = target_factor / CONDITION_FACTOR[fallback]
+                scale = lambda v: max(1, round((v * ratio) / 10) * 10)
+                return PriceEstimate(
+                    market_price=scale(base.market_price),
+                    range_min=scale(base.range_min),
+                    range_max=scale(base.range_max),
+                    sample_size=base.sample_size,
+                    confidence=base.confidence,
+                )
+            raise

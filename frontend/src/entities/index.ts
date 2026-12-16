@@ -37,7 +37,7 @@ export const hints: Record<Label, string> = {
 export type User = { id: string; email: string };
 export type DataSource = "real" | "demo";
 export const dataNotes: Record<DataSource, string> = {
-  real: "Оценки по реальным объявлениям Lalafo",
+  real: "Оценки по реальным ценам площадок Бишкека",
   demo: "Оценки на тестовых данных",
 };
 export type Listing = Draft & {

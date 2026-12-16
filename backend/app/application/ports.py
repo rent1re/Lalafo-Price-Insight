@@ -50,7 +50,13 @@ class SimilarListings(ABC):
 
     @abstractmethod
     def find(
-        self, category: str, brand: str, condition: str, near: int, limit: int
+        self,
+        category: str,
+        brand: str,
+        condition: str,
+        near: int,
+        limit: int,
+        title: str = "",
     ) -> list[SimilarListing]: ...
 
 
