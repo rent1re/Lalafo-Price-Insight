@@ -23,6 +23,7 @@ export type Estimate = {
   range_max: number;
   sample_size: number;
   confidence: "low" | "medium" | "high";
+  data_source: DataSource;
   label?: Label;
 };
 export const hints: Record<Label, string> = {
@@ -31,10 +32,17 @@ export const hints: Record<Label, string> = {
   overpriced: "Ваша цена выше рынка",
 };
 export type User = { id: string; email: string };
+export type DataSource = "real" | "demo";
+export const dataNotes: Record<DataSource, string> = {
+  real: "Оценки по реальным объявлениям Lalafo",
+  demo: "Оценки на тестовых данных",
+};
 export type Listing = Draft & {
   price: number;
   id: string;
   owner_id: string | null;
+  source: "user" | "lalafo" | "synthetic";
+  source_url: string;
   market_price: number;
   label: Label;
 };

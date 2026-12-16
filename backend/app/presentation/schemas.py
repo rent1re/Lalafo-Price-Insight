@@ -1,6 +1,6 @@
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
-from app.application.dto import Condition, PriceLabel
+from app.application.dto import Condition, DataSource, ListingSource, PriceLabel
 
 
 class EstimateInput(BaseModel):
@@ -19,11 +19,12 @@ class EstimateOutput(BaseModel):
     range_max: int
     sample_size: int
     confidence: str
+    data_source: DataSource
     label: PriceLabel | None = None
 
     @classmethod
     def from_view(cls, view):
-        return cls(**vars(view.estimate), label=view.label)
+        return cls(**vars(view.estimate), data_source=view.data_source, label=view.label)
 
 
 class ListingInput(EstimateInput):
@@ -34,6 +35,10 @@ class ListingInput(EstimateInput):
 class ListingOutput(ListingInput):
     id: UUID
     owner_id: UUID | None
+    model: str
+    storage_gb: str
+    source: ListingSource
+    source_url: str
     market_price: int
     label: PriceLabel
 

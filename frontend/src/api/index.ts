@@ -1,4 +1,11 @@
-import type { Listing, Draft, Estimate, Label, User } from "../entities";
+import type {
+  Listing,
+  Draft,
+  Estimate,
+  Label,
+  User,
+  DataSource,
+} from "../entities";
 import { session } from "../shared/session";
 
 // Empty in development: Vite proxies /api. In production, the backend URL without a trailing slash.
@@ -27,6 +34,7 @@ const post = (data: unknown) => ({
 });
 export const api = {
   categories: () => request<string[]>("categories"),
+  health: () => request<{ status: string; data_source: DataSource }>("health"),
   listings: (q: string, category: string, label: Label | "", offset: number) =>
     request<Listing[]>(
       "listings?" +

@@ -37,7 +37,7 @@ def test_demo_price(title, condition, expected):
 
 
 def test_catalog_roundtrip():
-    estimator = build_estimator(Settings())
+    estimator, _ = build_estimator(Settings())
     counts = Counter()
     with (Settings.ml_dir / "data/demo.csv").open(encoding="utf-8") as source:
         for row in csv.DictReader(source):

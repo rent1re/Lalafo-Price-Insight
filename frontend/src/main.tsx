@@ -5,7 +5,7 @@ import { Form } from "./features/create-listing/Form";
 import { AuthForm } from "./features/auth/AuthForm";
 import { FeedPage } from "./pages/FeedPage";
 import { session, SESSION_EXPIRED } from "./shared/session";
-import type { User } from "./entities";
+import { dataNotes, type DataSource, type User } from "./entities";
 import "./style.css";
 
 type View = "feed" | "create" | "login";
@@ -25,6 +25,13 @@ function App() {
   const [next, setNext] = useState<View>("feed");
   const [categories, set] = useState<string[]>([]);
   const [error, fail] = useState("");
+  const [dataSource, setDataSource] = useState<DataSource>("demo");
+  useEffect(() => {
+    api
+      .health()
+      .then((h) => setDataSource(h.data_source))
+      .catch(() => undefined);
+  }, []);
   useEffect(() => {
     api
       .categories()
@@ -91,7 +98,7 @@ function App() {
         </nav>
       </header>
       <h1>{titles[view]}</h1>
-      <p>Демоверсия · Оценки на тестовых данных</p>
+      <p>Демоверсия · {dataNotes[dataSource]}</p>
       {view === "login" ? (
         <AuthForm
           notice={notice}

@@ -1,4 +1,5 @@
 from app.application.dto import (
+    DataSource,
     EstimatePriceDTO,
     EstimateView,
     ListingView,
@@ -19,8 +20,10 @@ class EstimatePrice:
         estimator: PriceEstimator,
         categories: CategoryRepository,
         labeler: PriceLabeler,
+        data_source: DataSource = DataSource.DEMO,
     ):
         self.estimator, self.categories, self.labeler = estimator, categories, labeler
+        self.data_source = data_source
 
     def execute(self, data: EstimatePriceDTO | Listing) -> PriceEstimate:
         if data.category not in self.categories.list():
@@ -41,7 +44,7 @@ class EstimatePrice:
             if data.price is None
             else self.labeler.label(data.price, estimate.market_price)
         )
-        return EstimateView(estimate, label)
+        return EstimateView(estimate, label, self.data_source)
 
     def view(self, listing: Listing) -> ListingView:
         market = self.execute(listing).market_price

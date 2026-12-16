@@ -27,7 +27,7 @@ def test_normalize_database_url(url, expected):
 
 def test_health():
     with TestClient(create_app(Settings(estimator="stub"))) as c:
-        assert c.get("/api/health").json() == {"status": "ok"}
+        assert c.get("/api/health").json() == {"status": "ok", "data_source": "demo"}
 
 
 def test_cors_allows_only_frontend_url(monkeypatch):
@@ -60,3 +60,6 @@ def test_dockerfile_ends_with_prod_stage_running_start_script():
     assert lines[-1] == 'CMD ["sh","/srv/backend/start.sh"]'
     script = (root / "backend/start.sh").read_bytes()
     assert b"\r\n" not in script and b'--port "${PORT:-8000}"' in script
+    text = script.decode()
+    steps = [text.index(s) for s in ("alembic upgrade head", "python -m app.seed_market", "exec uvicorn")]
+    assert steps == sorted(steps), "migrate, then seed, then serve"

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../../api";
-import { conditions, hints, type Draft } from "../../entities";
+import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
 import { money } from "../../shared/ui/Price";
 
@@ -90,6 +90,12 @@ export function Form({
             <br />
             {money(estimate.range_min)} — {money(estimate.range_max)} · Примеров{" "}
             {estimate.sample_size}
+            {estimate.data_source === "demo" && (
+              <>
+                <br />
+                <small>{dataNotes.demo}: цены условные, не рыночные</small>
+              </>
+            )}
           </>
         )}
       </aside>
