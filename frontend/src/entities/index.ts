@@ -6,7 +6,7 @@ export const conditions = {
 };
 export const labels = {
   below_market: "Ниже рынка",
-  fair: "В рынке",
+  fair: "Рыночная цена",
   overpriced: "Выше рынка",
 };
 export type Label = keyof typeof labels;

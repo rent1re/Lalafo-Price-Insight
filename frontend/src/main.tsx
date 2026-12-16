@@ -5,6 +5,7 @@ import { Form } from "./features/create-listing/Form";
 import { AuthForm } from "./features/auth/AuthForm";
 import { FeedPage } from "./pages/FeedPage";
 import { session, SESSION_EXPIRED } from "./shared/session";
+import { TrendIcon, UserIcon } from "./shared/ui/icons";
 import { dataNotes, type DataSource, type User } from "./entities";
 import "./style.css";
 
@@ -26,6 +27,7 @@ function App() {
   const [categories, set] = useState<string[]>([]);
   const [error, fail] = useState("");
   const [dataSource, setDataSource] = useState<DataSource>("demo");
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     api
       .health()
@@ -56,73 +58,111 @@ function App() {
     setNext("create");
     show("login");
   };
+  const logout = () => {
+    session.clear();
+    setUser(null);
+    setMenu(false);
+    show("feed");
+  };
+  const login = () => {
+    setNotice("");
+    setNext("feed");
+    show("login");
+  };
   return (
-    <main>
+    <>
       <header className="site-header">
-        <b>lalafo / Price Insight</b>
-        <nav>
-          {view !== "feed" && (
-            <button className="link" onClick={() => show("feed")}>
-              К ленте
+        <div className="site-header__inner">
+          <button
+            type="button"
+            className="logo"
+            onClick={() => show("feed")}
+            aria-label="Price Insight, к объявлениям"
+          >
+            <span className="logo__mark">
+              <TrendIcon size={20} />
+            </span>
+            Price Insight
+          </button>
+          <nav className="site-nav" aria-label="Разделы">
+            <button
+              type="button"
+              className="site-nav__link"
+              aria-current={view === "feed" ? "page" : undefined}
+              onClick={() => show("feed")}
+            >
+              Объявления
             </button>
-          )}
-          {user ? (
-            <>
-              <small>{user.email}</small>
+          </nav>
+          <div className="site-header__actions">
+            {view !== "create" && (
               <button
-                className="link"
-                onClick={() => {
-                  session.clear();
-                  setUser(null);
-                  show("feed");
-                }}
+                type="button"
+                className="site-header__cta"
+                onClick={create}
               >
-                Выйти
+                + Разместить объявление
               </button>
-            </>
-          ) : (
-            view !== "login" && (
+            )}
+            <div className="profile">
               <button
-                className="link"
-                onClick={() => {
-                  setNotice("");
-                  setNext("feed");
-                  show("login");
-                }}
+                type="button"
+                className="profile__button"
+                aria-label={user ? `Профиль: ${user.email}` : "Войти"}
+                aria-expanded={user ? menu : undefined}
+                onClick={() => (user ? setMenu(!menu) : login())}
               >
-                Войти
+                <UserIcon size={22} />
               </button>
-            )
-          )}
-          {view !== "create" && (
-            <button className="button button--header" onClick={create}>
-              + Разместить
-            </button>
-          )}
-        </nav>
+              {user && menu && (
+                <div className="profile__menu">
+                  <small>{user.email}</small>
+                  <button type="button" className="link" onClick={logout}>
+                    Выйти
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </header>
-      <h1>{titles[view]}</h1>
-      <p>Демоверсия · {dataNotes[dataSource]}</p>
-      {view === "login" ? (
-        <AuthForm
-          notice={notice}
-          done={(u) => {
-            setUser(u);
-            setNotice("");
-            show(next);
-          }}
-        />
-      ) : (
-        error ||
-        (!categories.length ? (
-          "Загрузка…"
+      <main>
+        <div className="page-head">
+          <h1>{titles[view]}</h1>
+          {view === "feed" && (
+            <p>Сравнивайте предложения по рыночной оценке.</p>
+          )}
+        </div>
+        {view === "login" ? (
+          <AuthForm
+            notice={notice}
+            done={(u) => {
+              setUser(u);
+              setNotice("");
+              show(next);
+            }}
+          />
+        ) : error ? (
+          <p role="alert">{error}</p>
+        ) : !categories.length ? (
+          <p className="loading-note" role="status">
+            Загрузка…
+          </p>
         ) : view === "create" && user ? (
           <Form categories={categories} done={() => show("feed")} />
         ) : (
-          <FeedPage categories={categories} userId={user?.id} />
-        ))
+          <FeedPage categories={categories} userId={user?.id} create={create} />
+        )}
+        <p className="data-note">Демоверсия · {dataNotes[dataSource]}</p>
+      </main>
+      {view === "feed" && (
+        <div className="mobile-cta">
+          <button type="button" onClick={create}>
+            + Разместить объявление
+          </button>
+        </div>
       )}
-    </main>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
