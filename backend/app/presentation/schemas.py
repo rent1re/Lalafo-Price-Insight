@@ -33,6 +33,7 @@ class ListingInput(EstimateInput):
 
 class ListingOutput(ListingInput):
     id: UUID
+    owner_id: UUID | None
     market_price: int
     label: PriceLabel
 
@@ -41,3 +42,24 @@ class ListingOutput(ListingInput):
         return cls(
             **vars(view.listing), market_price=view.market_price, label=view.label
         )
+
+
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserOutput(BaseModel):
+    id: UUID
+    email: str
+
+    @classmethod
+    def from_user(cls, user):
+        return cls(id=user.id, email=user.email)
+
+
+class TokenOutput(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOutput

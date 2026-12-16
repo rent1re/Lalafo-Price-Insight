@@ -3,14 +3,18 @@ import pytest
 from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
+from helpers import auth
 
 
 @pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL"), reason="Requires isolated PostgreSQL database"
 )
 def test_postgres_persistence():
-    config = Settings(database_url=os.environ["TEST_DATABASE_URL"])
+    config = Settings(
+        database_url=os.environ["TEST_DATABASE_URL"], jwt_secret="test-secret-0123456789abcdef0123456789"
+    )
     with TestClient(create_app(config)) as c:
+        h = auth(c, email="pg-persistence@example.com")
         response = c.post(
             "/api/listings",
             json=dict(
@@ -20,12 +24,13 @@ def test_postgres_persistence():
                 title="Телефон",
                 price=10000,
             ),
+            headers=h,
         )
         assert response.status_code == 201
         row = response.json()
     with TestClient(create_app(config)) as c:
         assert row in c.get("/api/listings", params={"q": "телефон"}).json()
-        assert c.delete("/api/listings/" + row["id"]).status_code == 204
+        assert c.delete("/api/listings/" + row["id"], headers=h).status_code == 204
 
 
 @pytest.mark.skipif(

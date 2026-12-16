@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
+from helpers import auth
 
 DRAFT = dict(category="Смартфоны", brand="Apple", condition="used", title="iPhone")
 
@@ -27,7 +28,9 @@ def test_estimate_with_price_returns_domain_label(client, price, label):
     body = client.post("/api/estimate", json=DRAFT | {"price": price}).json()
     assert body["market_price"] == 10000
     assert body["label"] == label
-    listing = client.post("/api/listings", json=DRAFT | {"price": price}).json()
+    listing = client.post(
+        "/api/listings", json=DRAFT | {"price": price}, headers=auth(client)
+    ).json()
     assert listing["label"] == label
 
 
