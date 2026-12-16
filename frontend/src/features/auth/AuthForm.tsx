@@ -22,11 +22,12 @@ export function AuthForm({
         const f = new FormData(e.currentTarget);
         const email = String(f.get("email"));
         const password = String(f.get("password"));
+        const name = String(f.get("display_name") ?? "").trim();
         wait(true);
         fail("");
         setOffline(false);
         try {
-          if (registering) await api.register(email, password);
+          if (registering) await api.register(email, password, name);
           const { access_token, user } = await api.login(email, password);
           session.set({ token: access_token, user });
           done(user);
@@ -38,6 +39,19 @@ export function AuthForm({
       }}
     >
       {notice && <p>{notice}</p>}
+      {registering && (
+        <label>
+          Имя для объявлений
+          <input
+            name="display_name"
+            required
+            minLength={2}
+            maxLength={50}
+            autoComplete="name"
+            placeholder="Например, Анна К."
+          />
+        </label>
+      )}
       <label>
         Email
         <input name="email" type="email" required autoComplete="email" />
@@ -52,7 +66,11 @@ export function AuthForm({
           autoComplete={registering ? "new-password" : "current-password"}
         />
       </label>
-      {registering && <small>Не короче 8 символов</small>}
+      {registering && (
+        <small>
+          Пароль не короче 8 символов. Имя увидят покупатели, почту — нет.
+        </small>
+      )}
       {error && (
         <p role="alert">
           {error}

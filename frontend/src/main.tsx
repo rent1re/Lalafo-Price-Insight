@@ -5,6 +5,8 @@ import { Form } from "./features/create-listing/Form";
 import { AuthForm } from "./features/auth/AuthForm";
 import { FeedPage } from "./pages/FeedPage";
 import { ListingPage } from "./pages/ListingPage";
+import { SellerPage } from "./pages/SellerPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { session, SESSION_EXPIRED } from "./shared/session";
 import { linkTo, match, navigate, usePath } from "./shared/router";
 import { SearchIcon, TrendIcon, UserIcon } from "./shared/ui/icons";
@@ -15,6 +17,7 @@ const titles = {
   feed: "Объявления",
   create: "Новое объявление",
   login: "Вход",
+  profile: "Мой профиль",
 };
 
 function App() {
@@ -53,15 +56,33 @@ function App() {
     window.addEventListener(SESSION_EXPIRED, expired);
     return () => window.removeEventListener(SESSION_EXPIRED, expired);
   }, []);
-  // /new opened directly without an account: ask to log in, then come back.
+  // /new or /profile/edit opened without an account: ask to log in, then come back.
   useEffect(() => {
-    if (route.name === "create" && !user) {
-      setNotice("Войдите, чтобы разместить объявление");
-      setNext("/new");
+    if ((route.name === "create" || route.name === "profile") && !user) {
+      setNotice(
+        route.name === "create"
+          ? "Войдите, чтобы разместить объявление"
+          : "Войдите, чтобы изменить профиль",
+      );
+      setNext(location.pathname);
       navigate("/login", true);
     }
   }, [route.name, user]);
   useEffect(() => setMenu(false), [route.name]);
+  // Sessions saved before profiles existed have no display_name: fetch it once.
+  useEffect(() => {
+    if (!user || user.display_name) return;
+    api
+      .me()
+      .then((me) => remember({ ...user, display_name: me.display_name }))
+      .catch(() => undefined);
+  }, [user]);
+  // Keep the header and the stored session in step after login or a profile edit.
+  const remember = (next: User) => {
+    const saved = session.get();
+    if (saved) session.set({ ...saved, user: next });
+    setUser(next);
+  };
   const create = () => {
     if (user) return navigate("/new");
     setNotice("Войдите, чтобы разместить объявление");
@@ -113,10 +134,23 @@ function App() {
               </button>
             )}
             <div className="profile">
+              {user && (
+                <a
+                  className="profile__link"
+                  title="Моя страница продавца"
+                  {...linkTo(`/sellers/${user.id}`)}
+                >
+                  {user.display_name ?? "Моя страница"}
+                </a>
+              )}
               <button
                 type="button"
                 className="profile__button"
-                aria-label={user ? `Профиль: ${user.email}` : "Войти"}
+                aria-label={
+                  user
+                    ? `Профиль: ${user.display_name ?? "мой профиль"}`
+                    : "Войти"
+                }
                 aria-expanded={user ? menu : undefined}
                 onClick={() => (user ? setMenu(!menu) : login())}
               >
@@ -124,7 +158,16 @@ function App() {
               </button>
               {user && menu && (
                 <div className="profile__menu">
-                  <small>{user.email}</small>
+                  {/* The public name, not the email: the header is seen over the shoulder too. */}
+                  <a
+                    className="profile__name"
+                    {...linkTo(`/sellers/${user.id}`)}
+                  >
+                    {user.display_name ?? "Моя страница"}
+                  </a>
+                  <a className="link" {...linkTo("/profile/edit")}>
+                    Редактировать профиль
+                  </a>
                   <button type="button" className="link" onClick={logout}>
                     Выйти
                   </button>
@@ -145,6 +188,16 @@ function App() {
         )}
         {route.name === "listing" ? (
           <ListingPage id={route.id} />
+        ) : route.name === "seller" ? (
+          <SellerPage id={route.id} userId={user?.id} />
+        ) : route.name === "profile" ? (
+          user ? (
+            <ProfilePage
+              saved={(me) =>
+                remember({ ...user, display_name: me.display_name })
+              }
+            />
+          ) : null
         ) : route.name === "missing" ? (
           <section className="state">
             <span className="state__icon">
@@ -160,7 +213,7 @@ function App() {
           <AuthForm
             notice={notice}
             done={(u) => {
-              setUser(u);
+              remember(u);
               setNotice("");
               navigate(next, true);
             }}
