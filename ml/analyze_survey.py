@@ -4,8 +4,10 @@
 
 The input is the CSV that Google Forms exports: one row per respondent, headers are the
 question texts. Keep it under ml/data/raw/ (not committed: answers may hold contacts).
-Multi-choice answers come joined with ", ", and some options contain commas themselves,
-so options are found as substrings instead of splitting. Nothing is invented: with no
+Multi-choice answers come joined with ", " or "; ", and some options contain commas
+themselves, so options are found as substrings instead of splitting.
+Shares are counted over sellers only (answered «Да» to the first question); the
+summary says how many answers were excluded and why. Nothing is invented: with no
 answers the summary says «ожидаем ответы».
 """
 
@@ -19,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs/evidence/survey-summary.md"
-MAX_QUOTES = 10
+MAX_QUOTES = 8
 MIN_QUOTE_LENGTH = 20
 SMALL_SAMPLE = 10
 
@@ -146,6 +148,18 @@ def percent(part: int, whole: int) -> str:
 class Summary:
     respondents: int
     sections: dict[str, list[str]]
+    sellers: int | None = None  # None when the first question is missing
+
+
+def is_seller(row: dict, headers: list[str]) -> bool | None:
+    column = find_column(headers, POSTED)
+    if column is None:
+        return None
+    return single_choice(row.get(column) or "", POSTED.options) == "Да"
+
+
+def ru(x: float) -> str:
+    return f"{x:.2f}".replace(".", ",")
 
 
 def counts_table(answered: int, counts: dict[str, int], note: str) -> list[str]:
@@ -156,12 +170,19 @@ def counts_table(answered: int, counts: dict[str, int], note: str) -> list[str]:
 
 def summarize(headers: list[str], rows: list[dict]) -> Summary:
     sections = {}
+    everyone = rows
+    flags = [is_seller(r, headers) for r in rows]
+    sellers = None
+    if rows and None not in flags:
+        rows = [r for r, seller in zip(rows, flags) if seller]
+        sellers = len(rows)
     for q in QUESTIONS:
         column = find_column(headers, q)
         if column is None:
             sections[q.title] = ["Вопрос не найден в выгрузке." if rows else "Ожидаем ответы."]
             continue
-        answers = [(r.get(column) or "").strip() for r in rows]
+        pool = everyone if q is POSTED else rows
+        answers = [(r.get(column) or "").strip() for r in pool]
         answers = [a for a in answers if a]
         if not answers:
             sections[q.title] = ["Ожидаем ответы."]
@@ -182,23 +203,28 @@ def summarize(headers: list[str], rows: list[dict]) -> Summary:
             lines = counts_table(
                 len(answers), counts, "Можно было выбрать несколько, поэтому сумма долей больше 100%."
             )
+            if q is SITUATIONS:
+                problem = sum(
+                    any(o != "Не сталкивался" for o in multi_choice(a, q.options)) for a in answers
+                )
+                lines += ["", f"**Сталкивались хотя бы с одной проблемой: {problem} из {len(answers)} ({percent(problem, len(answers))}).**"]
         elif q.kind == "scale":
             scores = [int(a) for a in answers if a.isdigit() and 1 <= int(a) <= 5]
             if not scores:
                 sections[q.title] = ["Ожидаем ответы."]
                 continue
             mean = sum(scores) / len(scores)
-            lines = [f"Ответили: {len(scores)}. **Среднее: {mean:.1f} из 5.**", ""]
+            lines = [f"Ответили: {len(scores)}. **Среднее: {ru(mean)} из 5.**", ""]
             lines += ["| Оценка | Ответов | Доля |", "|---|---:|---:|"]
             lines += [f"| {s} | {scores.count(s)} | {percent(scores.count(s), len(scores))} |" for s in range(1, 6)]
             hard = sum(s >= 4 for s in scores)
             lines += ["", f"Оценили сложность на 4–5: {hard} из {len(scores)} ({percent(hard, len(scores))})."]
         else:
             quotes = [mask_contacts(a) for a in answers if len(a) >= MIN_QUOTE_LENGTH][:MAX_QUOTES]
-            lines = [f"Ответили: {len(answers)}. Цитаты дословно, контакты скрыты, первые {MAX_QUOTES}:", ""]
+            lines = [f"Ответили: {len(answers)}. Цитаты дословно, контакты скрыты, не больше {MAX_QUOTES}:", ""]
             lines += [f"> {' '.join(q_.split())}\n" for q_ in quotes] or ["Пока нет развёрнутых ответов."]
         sections[q.title] = lines
-    return Summary(len(rows), sections)
+    return Summary(len(everyone), sections, sellers)
 
 
 def render(summary: Summary, source: str) -> str:
@@ -213,6 +239,21 @@ def render(summary: Summary, source: str) -> str:
         out += ["**Респондентов: 0. Ожидаем ответы.** Цифр пока нет, и мы их не придумываем.", ""]
     else:
         out += [f"**Респондентов: {n}.**", ""]
+        if summary.sellers is not None:
+            excluded = n - summary.sellers
+            out += [
+                f"**Продавцов: {summary.sellers}.** Все доли ниже, кроме первого вопроса, посчитаны по ним.",
+                "",
+            ]
+            if excluded:
+                out += [
+                    f"Исключено ответов: {excluded}. На первый вопрос они ответили не «Да», то есть объявлений не размещали, поэтому их ответы о выборе цены не описывают опыт продавца.",
+                    "",
+                ]
+            out += [
+                f"Ограничения: выборка {summary.sellers} человек, собрана через знакомых и не репрезентативна для всех продавцов Lalafo. Сумм потерь в опросе нет: сколько денег теряют продавцы, отсюда сказать нельзя.",
+                "",
+            ]
         if n < SMALL_SAMPLE:
             out += [f"Выборка меньше {SMALL_SAMPLE} человек: доли ориентировочные, выводы делать рано.", ""]
     for title, lines in summary.sections.items():
