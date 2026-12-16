@@ -1,8 +1,8 @@
 from uuid import UUID
 from fastapi import APIRouter, Query, HTTPException
 from app.application.dto import CreateListingDTO, PriceLabel
-from ..dependencies import Cases, CurrentUser
-from ..schemas import ListingInput, ListingOutput
+from ..dependencies import Cases, CurrentUser, OptionalUser
+from ..schemas import ListingDetailOutput, ListingInput, ListingOutput
 
 router = APIRouter(prefix="/listings")
 
@@ -28,6 +28,15 @@ def listings(
         ListingOutput.from_view(v)
         for v in cases.listings.execute(category, q.strip(), limit, offset, label)
     ]
+
+
+@router.get("/{id}")
+def listing(id: UUID, cases: Cases, viewer: OptionalUser) -> ListingDetailOutput:
+    """Any listing by id, also seeded ones; is_owner only for the author's valid token."""
+    detail = cases.listing.execute(id, viewer.id if viewer else None)
+    if detail is None:
+        raise HTTPException(404, "Объявление не найдено")
+    return ListingDetailOutput.from_detail(detail)
 
 
 @router.delete("/{id}", status_code=204)

@@ -68,6 +68,36 @@ class ListingOutput(ListingInput):
         )
 
 
+class ListingDetailOutput(ListingOutput):
+    """GET /listings/{id}: the feed fields plus the estimate range, similar and is_owner."""
+
+    range_min: int
+    range_max: int
+    sample_size: int
+    confidence: str
+    quick_sale_price: int
+    data_source: DataSource
+    similar: list[SimilarOutput]
+    is_owner: bool
+
+    @classmethod
+    def from_detail(cls, detail):
+        e = detail.estimate
+        return cls(
+            **vars(detail.view.listing),
+            market_price=detail.view.market_price,
+            label=detail.view.label,
+            range_min=e.estimate.range_min,
+            range_max=e.estimate.range_max,
+            sample_size=e.estimate.sample_size,
+            confidence=e.estimate.confidence,
+            quick_sale_price=e.estimate.quick_sale_price,
+            data_source=e.data_source,
+            similar=[SimilarOutput(**vars(s)) for s in e.similar],
+            is_owner=detail.is_owner,
+        )
+
+
 class Credentials(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: str = Field(min_length=3, max_length=254)
