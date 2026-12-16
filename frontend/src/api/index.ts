@@ -10,11 +10,25 @@ import { session } from "../shared/session";
 
 // Empty in development: Vite proxies /api. In production, the backend URL without a trailing slash.
 const base = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+// fetch rejects without a response: the server is asleep (Render free plan),
+// unreachable, or the browser blocked it (CORS). The browser itself only says «Failed to fetch».
+export class NetworkError extends Error {
+  constructor() {
+    super("Сервер просыпается, подождите минуту и попробуйте снова");
+    this.name = "NetworkError";
+  }
+}
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = session.get()?.token;
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", "Bearer " + token);
-  const response = await fetch(`${base}/api/` + path, { ...init, headers });
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/` + path, { ...init, headers });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new NetworkError();
+  }
   if (!response.ok) {
     const detail = (await response.json().catch(() => null))?.detail;
     // An expired or invalid token: forget it and send the user back to the login screen.

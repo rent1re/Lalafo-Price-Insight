@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "../../api";
+import { api, NetworkError } from "../../api";
 import { session } from "../../shared/session";
 import type { User } from "../../entities";
 
@@ -12,6 +12,7 @@ export function AuthForm({
 }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, fail] = useState("");
+  const [offline, setOffline] = useState(false);
   const [busy, wait] = useState(false);
   const registering = mode === "register";
   return (
@@ -23,6 +24,7 @@ export function AuthForm({
         const password = String(f.get("password"));
         wait(true);
         fail("");
+        setOffline(false);
         try {
           if (registering) await api.register(email, password);
           const { access_token, user } = await api.login(email, password);
@@ -30,6 +32,7 @@ export function AuthForm({
           done(user);
         } catch (e) {
           fail((e as Error).message);
+          setOffline(e instanceof NetworkError);
           wait(false);
         }
       }}
@@ -50,7 +53,19 @@ export function AuthForm({
         />
       </label>
       {registering && <small>Не короче 8 символов</small>}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error}
+          {offline && (
+            <>
+              {" "}
+              <button type="submit" className="link" disabled={busy}>
+                Повторить
+              </button>
+            </>
+          )}
+        </p>
+      )}
       <button disabled={busy}>
         {registering ? "Зарегистрироваться" : "Войти"}
       </button>

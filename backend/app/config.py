@@ -1,6 +1,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True)
@@ -20,7 +21,23 @@ class Settings:
 
     @property
     def cors_origins(self) -> list[str]:
-        return [o.strip().rstrip("/") for o in self.frontend_url.split(",") if o.strip()]
+        """Browser origins from FRONTEND_URL, comma separated.
+
+        An origin is only scheme://host[:port], so forgiving the usual paste mistakes:
+        a missing https://, a trailing slash or path, upper case, spaces.
+        """
+        origins = []
+        for raw in self.frontend_url.split(","):
+            value = raw.strip()
+            if not value:
+                continue
+            if "://" not in value:
+                value = "https://" + value
+            parts = urlsplit(value)
+            origin = f"{parts.scheme}://{parts.netloc}".lower()
+            if parts.netloc and origin not in origins:
+                origins.append(origin)
+        return origins
 
     @property
     def is_development(self) -> bool:
