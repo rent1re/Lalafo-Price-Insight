@@ -134,3 +134,11 @@ button.link {
 nav .link {
   color: #007757;
 }
+
+.similar {
+  margin-top: 0.5rem;
+}
+.similar ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}

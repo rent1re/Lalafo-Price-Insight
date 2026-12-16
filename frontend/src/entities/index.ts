@@ -23,9 +23,12 @@ export type Estimate = {
   range_max: number;
   sample_size: number;
   confidence: "low" | "medium" | "high";
+  quick_sale_price: number;
   data_source: DataSource;
+  similar: Similar[];
   label?: Label;
 };
+export type Similar = { title: string; price: number; source_url: string };
 export const hints: Record<Label, string> = {
   below_market: "Ваша цена ниже рынка",
   fair: "Ваша цена в рынке",
