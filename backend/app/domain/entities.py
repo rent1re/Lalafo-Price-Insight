@@ -41,6 +41,7 @@ class Listing:
     storage_gb: str = ""
     source: ListingSource = ListingSource.USER
     source_url: str = ""
+    photo_url: str = ""
 
     def __post_init__(self):
         if self.source == ListingSource.USER and self.owner_id is None:

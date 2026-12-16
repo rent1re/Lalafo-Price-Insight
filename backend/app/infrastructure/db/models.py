@@ -1,7 +1,7 @@
 from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, MetaData, String
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, LargeBinary, MetaData, String
 
 # Stable constraint names, so Alembic migrations can refer to them (taken from feature/database).
 NAMING_CONVENTION = {
@@ -54,7 +54,21 @@ class ListingRow(Base):
     price: Mapped[int] = mapped_column(BigInteger)
     source: Mapped[str] = mapped_column(String(16), default="user", index=True)
     source_url: Mapped[str | None] = mapped_column(String(1024), unique=True)
+    photo_url: Mapped[str] = mapped_column(String(512), default="")
     owner_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     created_at: Mapped[datetime] = mapped_column(default=_now, index=True)
+
+
+class PhotoRow(Base):
+    """A listing photo, already checked and stripped of metadata (see UploadPhoto)."""
+
+    __tablename__ = "photos"
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    media_type: Mapped[str] = mapped_column(String(16))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(default=_now)

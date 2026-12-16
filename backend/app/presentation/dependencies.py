@@ -9,6 +9,7 @@ from app.application.use_cases.delete_listing import DeleteListing
 from app.application.use_cases.list_listings import ListListings
 from app.application.use_cases.estimate_price import EstimatePrice
 from app.application.use_cases.get_categories import GetCategories
+from app.application.use_cases.upload_photo import UploadPhoto
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class UseCases:
     register: RegisterUser
     login: LoginUser
     current_user: GetCurrentUser
+    photos: UploadPhoto
 
 
 def get_cases(request: Request) -> UseCases:

@@ -10,6 +10,7 @@ import { session } from "../shared/session";
 
 // Empty in development: Vite proxies /api. In production, the backend URL without a trailing slash.
 const base = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+export const photoSrc = (path: string) => (path ? `${base}${path}` : "");
 // fetch rejects without a response: the server is asleep (Render free plan),
 // unreachable, or the browser blocked it (CORS). The browser itself only says «Failed to fetch».
 export class NetworkError extends Error {
@@ -59,8 +60,13 @@ export const api = {
           ...(label && { label }),
         }),
     ),
-  create: (data: Draft & { price: number }) =>
+  create: (data: Draft & { price: number; photo_url?: string }) =>
     request<Listing>("listings", post(data)),
+  uploadPhoto: (photo: Blob) => {
+    const body = new FormData();
+    body.append("file", photo, "photo.jpg");
+    return request<{ photo_url: string }>("photos", { method: "POST", body });
+  },
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
   estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),

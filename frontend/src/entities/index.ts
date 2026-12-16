@@ -46,6 +46,7 @@ export type Listing = Draft & {
   owner_id: string | null;
   source: "user" | "lalafo" | "synthetic";
   source_url: string;
+  photo_url: string;
   market_price: number;
   label: Label;
 };

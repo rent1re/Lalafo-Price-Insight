@@ -9,6 +9,7 @@ from app.application.dto import DataSource, ListingSource
 from app.application.ports import (
     EmailTaken,
     EstimateUnavailable,
+    InvalidPhoto,
     MarketDataRepository,
     PriceEstimator,
 )
@@ -30,6 +31,7 @@ from app.application.use_cases.estimate_price import (
     UnknownCategory,
 )
 from app.application.use_cases.get_categories import GetCategories
+from app.application.use_cases.upload_photo import UploadPhoto
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
 from app.infrastructure.auth.passwords import ScryptPasswordHasher
@@ -41,7 +43,7 @@ from app.infrastructure.ml.similar import RowsSimilarListings
 from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
-from app.presentation.routers import auth, listings, categories, estimate, health
+from app.presentation.routers import auth, listings, categories, estimate, health, photos
 
 log = logging.getLogger("uvicorn.error")
 
@@ -133,14 +135,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 SQLMarketData,
             )
             from app.infrastructure.db.users import SQLUserRepository
+            from app.infrastructure.db.photos import SQLPhotoStorage
 
             engine, sessions = open_database(config.database_url)
             repo = SQLListingRepository(sessions)
             users = SQLUserRepository(sessions)
             market = SQLMarketData(sessions)
+            photos = SQLPhotoStorage(sessions)
         else:
+            from app.infrastructure.db.photos import InMemoryPhotoStorage
+
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
+            photos = InMemoryPhotoStorage()
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
             first.estimator,
@@ -161,6 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 RegisterUser(users, hasher),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
+                UploadPhoto(photos),
             )
             yield
         finally:
@@ -185,6 +193,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         estimate.router,
         health.router,
         auth.router,
+        photos.router,
     ]:
         api.include_router(router, prefix="/api")
 
@@ -192,6 +201,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return lambda request, exc: JSONResponse({"detail": detail}, status, headers)
 
     api.add_exception_handler(UnknownCategory, error(422, "Неизвестная категория"))
+    api.add_exception_handler(
+        InvalidPhoto,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 422),
+    )
     api.add_exception_handler(EstimateUnavailable, error(503, "Нет данных для оценки"))
     api.add_exception_handler(
         EmailTaken, error(409, "Пользователь с таким email уже зарегистрирован")

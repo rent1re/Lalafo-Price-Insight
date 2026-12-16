@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
+import { compressPhoto } from "../../shared/image";
 import { money } from "../../shared/ui/Price";
 
 export function Form({
@@ -21,6 +22,19 @@ export function Form({
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
   const [price, setPrice] = useState("");
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [compressing, setCompressing] = useState(false);
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!photo) {
+      setPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const typed = Number(price);
   const valid = Number.isInteger(typed) && typed > 0 && typed <= 1e12;
   const estimate = useEstimatePrice(data, valid ? typed : undefined);
@@ -38,7 +52,10 @@ export function Form({
         e.preventDefault();
         wait(true);
         try {
-          await api.create({ ...data, price: typed });
+          const photo_url = photo
+            ? (await api.uploadPhoto(photo)).photo_url
+            : "";
+          await api.create({ ...data, price: typed, photo_url });
           done();
         } catch (e) {
           fail((e as Error).message);
@@ -81,6 +98,42 @@ export function Form({
         Описание
         <textarea maxLength={4000} {...field("description")} />
       </label>
+      <label>
+        Фото (необязательно)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-describedby="photo-error"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            setPhoto(null);
+            setPhotoError("");
+            if (!file) return;
+            setCompressing(true);
+            try {
+              setPhoto(await compressPhoto(file));
+            } catch (err) {
+              setPhotoError((err as Error).message);
+              e.target.value = "";
+            } finally {
+              setCompressing(false);
+            }
+          }}
+        />
+      </label>
+      {compressing && <small>Сжимаем фото…</small>}
+      {photoError && (
+        <small id="photo-error" role="alert" className="field-error">
+          {photoError}
+        </small>
+      )}
+      {preview && (
+        <img
+          className="photo-preview"
+          src={preview}
+          alt="Предпросмотр фото объявления"
+        />
+      )}
       <aside aria-live="polite">
         {typeof estimate === "string" ? (
           estimate
@@ -165,7 +218,7 @@ export function Form({
         </p>
       )}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>Опубликовать</button>
+      <button disabled={busy || compressing}>Опубликовать</button>
     </form>
   );
 }

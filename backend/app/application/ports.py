@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
-from app.application.dto import SimilarListing
+from app.application.dto import SimilarListing, StoredPhoto
 
 
 class PriceEstimator(ABC):
@@ -102,3 +102,18 @@ class EstimateUnavailable(Exception):
 
 class EmailTaken(Exception):
     pass
+
+
+class InvalidPhoto(Exception):
+    pass
+
+
+class PhotoStorage(ABC):
+    """Keeps checked listing photos. In the database, so they survive restarts and deploys."""
+
+    @abstractmethod
+    def add(self, photo: StoredPhoto) -> None: ...
+    @abstractmethod
+    def get(self, id: UUID) -> StoredPhoto | None: ...
+    @abstractmethod
+    def count(self, owner_id: UUID) -> int: ...
