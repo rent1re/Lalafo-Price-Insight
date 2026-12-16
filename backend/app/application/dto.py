@@ -28,10 +28,18 @@ class CreateListingDTO(EstimatePriceDTO):
 
 
 @dataclass(frozen=True)
+class SimilarListing:
+    title: str
+    price: int
+    source_url: str  # empty for synthetic demo rows
+
+
+@dataclass(frozen=True)
 class EstimateView:
     estimate: PriceEstimate
     label: PriceLabel | None
     data_source: DataSource
+    similar: tuple[SimilarListing, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -45,6 +53,7 @@ __all__ = [
     "Condition",
     "DataSource",
     "ListingSource",
+    "SimilarListing",
     "PriceLabel",
     "PriceEstimate",
     "EstimatePriceDTO",

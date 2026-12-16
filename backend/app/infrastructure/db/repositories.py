@@ -4,7 +4,17 @@ from app.domain.entities import Listing
 from app.domain.value_objects import Condition, ListingSource
 from .models import ListingRow as Row
 
-MARKET_COLUMNS = ("category", "brand", "model", "storage_gb", "condition", "title", "description", "price")
+MARKET_COLUMNS = (
+    "category",
+    "brand",
+    "model",
+    "storage_gb",
+    "condition",
+    "title",
+    "description",
+    "price",
+    "source_url",
+)
 
 
 def to_row(listing: Listing) -> Row:

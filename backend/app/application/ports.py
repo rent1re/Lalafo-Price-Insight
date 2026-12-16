@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
+from app.application.dto import SimilarListing
 
 
 class PriceEstimator(ABC):
@@ -37,6 +38,15 @@ class MarketDataRepository(ABC):
     @abstractmethod
     def rows(self, source: ListingSource) -> list[dict]:
         """Rows with category, brand, model, storage_gb, condition, title, description, price."""
+
+
+class SimilarListings(ABC):
+    """Market listings to compare with, closest in price to the estimate first."""
+
+    @abstractmethod
+    def find(
+        self, category: str, brand: str, condition: str, near: int, limit: int
+    ) -> list[SimilarListing]: ...
 
 
 class CategoryRepository(ABC):

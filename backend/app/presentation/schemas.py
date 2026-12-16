@@ -13,18 +13,32 @@ class EstimateInput(BaseModel):
     price: int | None = Field(default=None, gt=0, le=10**12, strict=True)
 
 
+class SimilarOutput(BaseModel):
+    title: str
+    price: int
+    source_url: str
+
+
 class EstimateOutput(BaseModel):
     market_price: int
     range_min: int
     range_max: int
     sample_size: int
     confidence: str
+    quick_sale_price: int
     data_source: DataSource
+    similar: list[SimilarOutput]
     label: PriceLabel | None = None
 
     @classmethod
     def from_view(cls, view):
-        return cls(**vars(view.estimate), data_source=view.data_source, label=view.label)
+        return cls(
+            **vars(view.estimate),
+            quick_sale_price=view.estimate.quick_sale_price,
+            data_source=view.data_source,
+            similar=[SimilarOutput(**vars(s)) for s in view.similar],
+            label=view.label,
+        )
 
 
 class ListingInput(EstimateInput):
