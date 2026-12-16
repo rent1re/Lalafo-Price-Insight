@@ -54,6 +54,7 @@ class ListingInput(EstimateInput):
 class ListingOutput(ListingInput):
     id: UUID
     owner_id: UUID | None
+    owner_avatar_url: str = ""
     model: str
     storage_gb: str
     source: ListingSource
@@ -104,13 +105,25 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class VerifyEmailInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
 class UserOutput(BaseModel):
     id: UUID
     email: str
+    avatar_url: str = ""
+    email_verified: bool = False
 
     @classmethod
     def from_user(cls, user):
-        return cls(id=user.id, email=user.email)
+        return cls(
+            id=user.id,
+            email=user.email,
+            avatar_url=user.avatar_url,
+            email_verified=user.email_verified,
+        )
 
 
 class TokenOutput(BaseModel):
@@ -121,3 +134,28 @@ class TokenOutput(BaseModel):
 
 class PhotoOutput(BaseModel):
     photo_url: str
+
+
+class PushKeysInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    p256dh: str = Field(min_length=1, max_length=256)
+    auth: str = Field(min_length=1, max_length=256)
+
+
+class PushSubscribeInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    endpoint: str = Field(min_length=8, max_length=1024, pattern=r"^https?://")
+    keys: PushKeysInput
+
+
+class PushUnsubscribeInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    endpoint: str = Field(min_length=8, max_length=1024)
+
+
+class NotificationPreferencesSchema(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    notify_below_market: bool = True
+    notify_overpriced: bool = True
+    notify_email_verified: bool = True
+    saved_category: str = Field(default="", max_length=80)

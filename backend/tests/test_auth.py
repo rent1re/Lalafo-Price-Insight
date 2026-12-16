@@ -31,7 +31,7 @@ def test_register_normalizes_email_and_hides_password(c):
     r = c.post("/api/auth/register", json=dict(email="  Seller@Example.COM ", password=PASSWORD))
     assert r.status_code == 201
     assert r.json()["email"] == "seller@example.com"
-    assert set(r.json()) == {"id", "email"}
+    assert set(r.json()) == {"id", "email", "avatar_url", "email_verified"}
     assert login(c, "SELLER@example.com").status_code == 200
 
 

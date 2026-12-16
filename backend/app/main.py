@@ -7,11 +7,16 @@ from fastapi.responses import JSONResponse
 from app.config import Settings
 from app.application.dto import DataSource, ListingSource
 from app.application.ports import (
+    AvatarTooLarge,
+    EmailNotVerified,
     EmailTaken,
     EstimateUnavailable,
+    InvalidAvatarType,
     InvalidPhoto,
+    InvalidVerificationCode,
     MarketDataRepository,
-    PriceEstimator,
+    TooManyCodeRequests,
+    VerificationBlocked,
 )
 from app.application.use_cases.auth import (
     GetCurrentUser,
@@ -31,20 +36,41 @@ from app.application.use_cases.estimate_price import (
     UnknownCategory,
 )
 from app.application.use_cases.get_categories import GetCategories
+from app.application.use_cases.avatar import ManageAvatar
+from app.application.use_cases.notifications import ManageNotifications
 from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.get_listing import GetListing
+from app.application.use_cases.verify_email import SendVerificationCode, VerifyEmail
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
 from app.infrastructure.auth.passwords import ScryptPasswordHasher
 from app.infrastructure.auth.tokens import JwtTokenService
 from app.infrastructure.db.memory import InMemoryListingRepository
+from app.infrastructure.db.push import InMemoryPushSubscriptionRepository
 from app.infrastructure.db.seed import StaticCategories
+from app.infrastructure.db.verification import InMemoryVerificationCodeRepository
+from app.infrastructure.email.sender import (
+    LogEmailSender,
+    ResendEmailSender,
+    SmtpEmailSender,
+)
 from app.infrastructure.ml.baseline_estimator import read_csv
 from app.infrastructure.ml.similar import RowsSimilarListings
 from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
+from app.infrastructure.push.webpush import WebPushNotifier
+from app.infrastructure.storage.avatars import LocalAvatarStorage, S3AvatarStorage
 from app.presentation.dependencies import UseCases
-from app.presentation.routers import auth, listings, categories, estimate, health, photos
+from app.presentation.routers import (
+    auth,
+    categories,
+    estimate,
+    health,
+    listings,
+    photos as photos_router,
+    push,
+    users as users_router,
+)
 
 log = logging.getLogger("uvicorn.error")
 
@@ -121,6 +147,32 @@ def build_tokens(settings: Settings) -> JwtTokenService:
         raise RuntimeError(f"JWT_SECRET is too short: {exc}") from None
 
 
+def build_avatar_storage(settings: Settings):
+    if settings.s3_bucket and settings.s3_access_key_id and settings.s3_secret_access_key:
+        return S3AvatarStorage(
+            bucket=settings.s3_bucket,
+            endpoint_url=settings.s3_endpoint_url,
+            access_key_id=settings.s3_access_key_id,
+            secret_access_key=settings.s3_secret_access_key,
+            public_url=settings.s3_public_url,
+        )
+    return LocalAvatarStorage(settings.upload_dir)
+
+
+def build_email_sender(settings: Settings):
+    if settings.resend_api_key:
+        return ResendEmailSender(api_key=settings.resend_api_key, sender=settings.email_from)
+    if settings.smtp_host:
+        return SmtpEmailSender(
+            host=settings.smtp_host,
+            port=settings.smtp_port,
+            username=settings.smtp_user,
+            password=settings.smtp_password,
+            sender=settings.email_from,
+        )
+    return LogEmailSender(settings.is_development)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings.from_env()
     tokens = build_tokens(config)
@@ -137,17 +189,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             from app.infrastructure.db.users import SQLUserRepository
             from app.infrastructure.db.photos import SQLPhotoStorage
+            from app.infrastructure.db.verification import SQLVerificationCodeRepository
+            from app.infrastructure.db.push import SQLPushSubscriptionRepository
 
             engine, sessions = open_database(config.database_url)
             repo = SQLListingRepository(sessions)
             users = SQLUserRepository(sessions)
+            code_repo = SQLVerificationCodeRepository(sessions)
+            push_repo = SQLPushSubscriptionRepository(sessions)
             market = SQLMarketData(sessions)
             photos = SQLPhotoStorage(sessions)
         else:
             from app.infrastructure.db.photos import InMemoryPhotoStorage
 
-            repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
+            repo = InMemoryListingRepository(users)
+            code_repo = InMemoryVerificationCodeRepository()
+            push_repo = InMemoryPushSubscriptionRepository()
             photos = InMemoryPhotoStorage()
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
@@ -159,18 +217,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tuple(rest),
         )
         hasher = ScryptPasswordHasher()
+        list_uc = ListListings(repo, pricing)
+        avatar_storage = build_avatar_storage(config)
+        email_sender = build_email_sender(config)
+        notifier = WebPushNotifier(
+            push_repo, config.vapid_private_key, config.vapid_claims_sub
+        )
         try:
             app.state.cases = UseCases(
-                CreateListing(repo, pricing),
-                DeleteListing(repo),
-                ListListings(repo, pricing),
-                pricing,
-                GetCategories(cats),
-                RegisterUser(users, hasher),
-                LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
-                GetCurrentUser(users, tokens),
-                UploadPhoto(photos),
-                GetListing(repo, pricing),
+                create=CreateListing(
+                    repo,
+                    pricing,
+                    require_email_verification=config.require_email_verification,
+                ),
+                delete=DeleteListing(repo),
+                listings=list_uc,
+                estimate=pricing,
+                categories=GetCategories(cats),
+                register=RegisterUser(users, hasher),
+                login=LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
+                current_user=GetCurrentUser(users, tokens),
+                photos=UploadPhoto(photos),
+                listing=GetListing(repo, pricing),
+                avatar=ManageAvatar(users, avatar_storage),
+                send_code=SendVerificationCode(code_repo, email_sender, tokens.secret),
+                verify_email=VerifyEmail(users, code_repo, tokens.secret),
+                notifications=ManageNotifications(users, push_repo, notifier),
+                vapid_public_key=config.vapid_public_key,
             )
             yield
         finally:
@@ -184,7 +257,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         api.add_middleware(
             CORSMiddleware,
             allow_origins=config.cors_origins,
-            allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+            allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             allow_headers=["Content-Type", "Authorization"],
         )
     elif not config.is_development:
@@ -195,7 +268,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         estimate.router,
         health.router,
         auth.router,
-        photos.router,
+        photos_router.router,
+        users_router.router,
+        push.router,
     ]:
         api.include_router(router, prefix="/api")
 
@@ -227,6 +302,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         Unauthorized,
         error(401, "Войдите, чтобы продолжить", {"WWW-Authenticate": "Bearer"}),
     )
+    api.add_exception_handler(
+        InvalidAvatarType,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 415),
+    )
+    api.add_exception_handler(
+        AvatarTooLarge,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 413),
+    )
+    api.add_exception_handler(
+        InvalidVerificationCode,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 422),
+    )
+    api.add_exception_handler(
+        VerificationBlocked,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 429),
+    )
+    api.add_exception_handler(
+        TooManyCodeRequests,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 429),
+    )
+    api.add_exception_handler(EmailNotVerified, error(403, "Подтвердите почту"))
     return api
 
 

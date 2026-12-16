@@ -5,9 +5,17 @@
 | Метод | Путь | Результат |
 | --- | --- | --- |
 | GET | /health | 200, `{"status":"ok","data_source":"demo"}` для проверки хостинга и пометки в интерфейсе |
-| POST | /auth/register | 201, `{id, email}`. 409 для занятого email, 422 для неверного email или пароля короче 8 символов |
+| POST | /auth/register | 201, `{id, email, avatar_url, email_verified}`. 409 для занятого email, 422 для неверного email или пароля короче 8 символов |
 | POST | /auth/login | 200, `{access_token, token_type, user}`. 401 при неверных данных, 429 после 5 неудачных попыток за 15 минут |
-| GET | /auth/me | 200, `{id, email}` для токена из заголовка, иначе 401 |
+| GET | /auth/me | 200, `{id, email, avatar_url, email_verified}` для токена из заголовка, иначе 401 |
+| POST | /auth/verify-email | 200, подтверждает почту 6-значным кодом `{code}` (5 попыток, 429 при блокировке) |
+| POST | /auth/resend-code | 200, повторная отправка кода (не чаще 1 раза в 60 с и 5 в час, иначе 429) |
+| PUT | /users/me/avatar | 200, загрузка аватара (JPEG/PNG/WebP до 2 МБ, 256×256 без EXIF; 415/413) |
+| DELETE | /users/me/avatar | 204, удаление аватара текущего пользователя |
+| GET | /push/vapid-key | 200, `{public_key}` для Web Push |
+| POST | /push/subscriptions | 201, подписка Web Push для текущего пользователя |
+| DELETE | /push/subscriptions | 204, удаление своей подписки (`404` для чужой) |
+| GET / PUT | /push/preferences | 200, настройки типов уведомлений (`notify_below_market`, `notify_overpriced`, `notify_email_verified`, `saved_category`) |
 | GET | /categories | 200, массив строк |
 | POST | /estimate | 200, оценка без сохранения |
 | POST | /listings | 201, созданное объявление. Только с токеном, иначе 401 |
@@ -99,7 +107,7 @@ GET /listings принимает `q` для поиска подстроки по
 
 ## Поля объявления
 
-Кроме полей запроса, `GET /listings` и `POST /listings` возвращают `model`, `storage_gb` (пустая строка, если неизвестно), `source` (`user`, `lalafo` или `synthetic`), `source_url` (ссылка на исходное объявление для `lalafo`, иначе пустая строка) и `photo_url` (ссылка `/api/photos/<uuid>.<ext>` или пустая строка). Объявления `lalafo` и `synthetic` загружает сид, у них `owner_id` равен `null`.
+Кроме полей запроса, `GET /listings` и `POST /listings` возвращают `model`, `storage_gb` (пустая строка, если неизвестно), `source` (`user`, `lalafo` или `synthetic`), `source_url` (ссылка на исходное объявление для `lalafo`, иначе пустая строка), `photo_url` (ссылка `/api/photos/<uuid>.<ext>` или пустая строка) и `owner_avatar_url`. Объявления `lalafo` и `synthetic` загружает сид, у них `owner_id` равен `null`.
 
 ## Фото объявления
 

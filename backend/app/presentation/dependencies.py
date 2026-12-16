@@ -4,13 +4,16 @@ from fastapi import Request, Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.application.dto import User
 from app.application.use_cases.auth import GetCurrentUser, LoginUser, RegisterUser
+from app.application.use_cases.avatar import ManageAvatar
 from app.application.use_cases.create_listing import CreateListing
 from app.application.use_cases.delete_listing import DeleteListing
 from app.application.use_cases.list_listings import ListListings
 from app.application.use_cases.estimate_price import EstimatePrice
 from app.application.use_cases.get_categories import GetCategories
+from app.application.use_cases.notifications import ManageNotifications
 from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.get_listing import GetListing
+from app.application.use_cases.verify_email import SendVerificationCode, VerifyEmail
 from app.application.use_cases.auth import Unauthorized
 
 
@@ -26,6 +29,11 @@ class UseCases:
     current_user: GetCurrentUser
     photos: UploadPhoto
     listing: GetListing
+    avatar: ManageAvatar
+    send_code: SendVerificationCode
+    verify_email: VerifyEmail
+    notifications: ManageNotifications
+    vapid_public_key: str = ""
 
 
 def get_cases(request: Request) -> UseCases:

@@ -1,7 +1,13 @@
 from dataclasses import dataclass
 from uuid import UUID
 from enum import StrEnum
-from app.domain.entities import Listing, User
+from app.domain.entities import (
+    EmailVerificationCode,
+    Listing,
+    NotificationPreferences,
+    PushSubscription,
+    User,
+)
 from app.domain.value_objects import Condition, ListingSource, PriceLabel, PriceEstimate
 
 
@@ -18,6 +24,12 @@ class StoredPhoto:
     owner_id: UUID
     media_type: str
     content: bytes
+
+
+class NotificationType(StrEnum):
+    BELOW_MARKET = "below_market"
+    OVERPRICED = "overpriced"
+    EMAIL_VERIFIED = "email_verified"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -62,8 +74,13 @@ class ListingView:
 __all__ = [
     "Condition",
     "DataSource",
+    "EmailVerificationCode",
     "ListingSource",
+    "NotificationPreferences",
+    "NotificationType",
+    "PushSubscription",
     "SimilarListing",
+    "StoredPhoto",
     "PriceLabel",
     "PriceEstimate",
     "EstimatePriceDTO",

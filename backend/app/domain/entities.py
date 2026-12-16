@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import re
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
@@ -16,14 +17,49 @@ def normalize_email(email: str) -> str:
 
 
 @dataclass(frozen=True)
+class NotificationPreferences:
+    notify_below_market: bool = True
+    notify_overpriced: bool = True
+    notify_email_verified: bool = True
+    saved_category: str = ""
+
+
+@dataclass(frozen=True)
+class PushSubscription:
+    user_id: UUID
+    endpoint: str
+    p256dh: str
+    auth: str
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(frozen=True)
+class EmailVerificationCode:
+    user_id: UUID
+    code_hash: str
+    expires_at: datetime
+    created_at: datetime
+    attempts: int = 0
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(frozen=True)
 class User:
     email: str
     password_hash: str
     id: UUID = field(default_factory=uuid4)
+    avatar_url: str = ""
+    email_verified_at: datetime | None = None
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    preferences: NotificationPreferences = field(default_factory=NotificationPreferences)
 
     def __post_init__(self):
         if normalize_email(self.email) != self.email or not self.password_hash:
             raise ValueError("Invalid user")
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
 
 
 @dataclass(frozen=True)
@@ -42,6 +78,7 @@ class Listing:
     source: ListingSource = ListingSource.USER
     source_url: str = ""
     photo_url: str = ""
+    owner_avatar_url: str = ""
 
     def __post_init__(self):
         if self.source == ListingSource.USER and self.owner_id is None:

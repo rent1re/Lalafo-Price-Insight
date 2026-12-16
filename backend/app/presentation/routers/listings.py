@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from app.application.dto import CreateListingDTO, PriceLabel
 from ..dependencies import Cases, CurrentUser, OptionalUser
 from ..schemas import ListingDetailOutput, ListingInput, ListingOutput
@@ -8,11 +8,24 @@ router = APIRouter(prefix="/listings")
 
 
 @router.post("", status_code=201)
-def create(data: ListingInput, cases: Cases, user: CurrentUser) -> ListingOutput:
+def create(
+    data: ListingInput,
+    cases: Cases,
+    user: CurrentUser,
+    background: BackgroundTasks,
+) -> ListingOutput:
     # The owner always comes from the token, never from the request body.
-    return ListingOutput.from_view(
-        cases.create.execute(CreateListingDTO(**data.model_dump()), user.id)
+    view = cases.create.execute(
+        CreateListingDTO(**data.model_dump()),
+        user.id,
+        email_verified=user.email_verified,
+        owner_avatar_url=user.avatar_url,
     )
+    if view.label == PriceLabel.BELOW_MARKET:
+        background.add_task(
+            cases.notifications.notify_below_market, view.listing, view.market_price
+        )
+    return ListingOutput.from_view(view)
 
 
 @router.get("")

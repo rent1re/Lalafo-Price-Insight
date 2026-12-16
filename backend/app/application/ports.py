@@ -1,8 +1,16 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
+from pathlib import Path
 from uuid import UUID
-from app.domain.entities import Listing, User
+from app.domain.entities import (
+    EmailVerificationCode,
+    Listing,
+    NotificationPreferences,
+    PushSubscription,
+    User,
+)
 from app.domain.value_objects import ListingSource, PriceEstimate
-from app.application.dto import SimilarListing, StoredPhoto
+from app.application.dto import NotificationType, SimilarListing, StoredPhoto
 
 
 class PriceEstimator(ABC):
@@ -68,6 +76,16 @@ class UserRepository(ABC):
     def by_email(self, email: str) -> User | None: ...
     @abstractmethod
     def get(self, id: UUID) -> User | None: ...
+    @abstractmethod
+    def update_avatar(self, user_id: UUID, avatar_url: str) -> User | None: ...
+    @abstractmethod
+    def mark_verified(self, user_id: UUID, verified_at: datetime) -> User | None: ...
+    @abstractmethod
+    def update_preferences(
+        self, user_id: UUID, preferences: NotificationPreferences
+    ) -> User | None: ...
+    @abstractmethod
+    def list_all(self) -> list[User]: ...
 
 
 class PasswordHasher(ABC):
@@ -117,3 +135,97 @@ class PhotoStorage(ABC):
     def get(self, id: UUID) -> StoredPhoto | None: ...
     @abstractmethod
     def count(self, owner_id: UUID) -> int: ...
+
+
+class AvatarStorage(ABC):
+    """Stores user avatars in external storage (S3/R2) or local directory."""
+
+    @abstractmethod
+    def save(self, user_id: UUID, content: bytes) -> str:
+        """Validate, resize/strip EXIF, store, and return public/relative avatar_url."""
+
+    @abstractmethod
+    def delete(self, avatar_url: str) -> None: ...
+
+    def path(self, filename: str) -> Path | None:
+        return None
+
+
+class EmailSender(ABC):
+    """Delivers verification emails (SMTP/Resend in prod, log in dev)."""
+
+    @abstractmethod
+    def send_verification_code(self, email: str, code: str) -> None: ...
+
+
+class VerificationCodeRepository(ABC):
+    """Stores hashed email verification codes."""
+
+    @abstractmethod
+    def add(self, code: EmailVerificationCode) -> EmailVerificationCode: ...
+
+    @abstractmethod
+    def latest_for_user(self, user_id: UUID) -> EmailVerificationCode | None: ...
+
+    @abstractmethod
+    def count_since(self, user_id: UUID, since: datetime) -> int: ...
+
+    @abstractmethod
+    def increment_attempts(self, code_id: UUID) -> int: ...
+
+    @abstractmethod
+    def delete_for_user(self, user_id: UUID) -> None: ...
+
+
+class PushSubscriptionRepository(ABC):
+    """Stores per-user Web Push subscriptions."""
+
+    @abstractmethod
+    def upsert(self, subscription: PushSubscription) -> PushSubscription: ...
+
+    @abstractmethod
+    def delete(self, user_id: UUID, endpoint: str) -> bool: ...
+
+    @abstractmethod
+    def delete_by_endpoint(self, endpoint: str) -> None: ...
+
+    @abstractmethod
+    def list_for_user(self, user_id: UUID) -> list[PushSubscription]: ...
+
+
+class Notifier(ABC):
+    """Sends Web Push notifications to subscribers."""
+
+    @abstractmethod
+    def send(
+        self,
+        subscription: PushSubscription,
+        event: NotificationType,
+        title: str,
+        body: str,
+        url: str = "/",
+    ) -> None: ...
+
+
+class InvalidAvatarType(Exception):
+    pass
+
+
+class AvatarTooLarge(Exception):
+    pass
+
+
+class InvalidVerificationCode(Exception):
+    pass
+
+
+class VerificationBlocked(Exception):
+    pass
+
+
+class TooManyCodeRequests(Exception):
+    pass
+
+
+class EmailNotVerified(Exception):
+    pass

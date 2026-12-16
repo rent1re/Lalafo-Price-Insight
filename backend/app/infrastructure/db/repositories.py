@@ -2,7 +2,7 @@ from sqlalchemy import select, delete, or_, func
 from app.application.ports import ListingRepository, MarketDataRepository
 from app.domain.entities import Listing
 from app.domain.value_objects import Condition, ListingSource
-from .models import ListingRow as Row
+from .models import ListingRow as Row, UserRow
 
 MARKET_COLUMNS = (
     "category",
@@ -35,7 +35,8 @@ def to_row(listing: Listing) -> Row:
     )
 
 
-def _listing(r: Row) -> Listing:
+def _listing(r: Row, avatar_url: str | None = None) -> Listing:
+    is_user = r.source == ListingSource.USER.value
     return Listing(
         category=r.category,
         brand=r.brand,
@@ -50,6 +51,7 @@ def _listing(r: Row) -> Listing:
         source=ListingSource(r.source),
         source_url=r.source_url or "",
         photo_url=r.photo_url or "",
+        owner_avatar_url=(avatar_url or "") if is_user else "",
     )
 
 
@@ -63,16 +65,25 @@ class SQLListingRepository(ListingRepository):
         return listing
 
     def get(self, id):
+        stmt = (
+            select(Row, UserRow.avatar_url)
+            .outerjoin(UserRow, Row.owner_id == UserRow.id)
+            .where(Row.id == id)
+        )
         with self.sessions() as session:
-            row = session.get(Row, id)
-            return _listing(row) if row else None
+            row = session.execute(stmt).first()
+            return _listing(*row) if row else None
 
     def delete(self, id):
         with self.sessions.begin() as session:
             return session.execute(delete(Row).where(Row.id == id)).rowcount > 0
 
     def list(self, category, q, limit, offset):
-        stmt = select(Row).where(Row.source == ListingSource.USER.value)
+        stmt = (
+            select(Row, UserRow.avatar_url)
+            .outerjoin(UserRow, Row.owner_id == UserRow.id)
+            .where(Row.source == ListingSource.USER.value)
+        )
         if category:
             stmt = stmt.where(Row.category == category)
         if q:
@@ -86,7 +97,7 @@ class SQLListingRepository(ListingRepository):
             )
         stmt = stmt.order_by(Row.created_at.desc(), Row.id).limit(limit).offset(offset)
         with self.sessions() as session:
-            return [_listing(r) for r in session.scalars(stmt)]
+            return [_listing(*r) for r in session.execute(stmt)]
 
 
 class SQLMarketData(MarketDataRepository):

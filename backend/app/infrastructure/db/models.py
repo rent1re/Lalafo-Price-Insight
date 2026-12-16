@@ -1,7 +1,7 @@
 from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, LargeBinary, MetaData, String
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, ForeignKey, Integer, LargeBinary, MetaData, String
 
 # Stable constraint names, so Alembic migrations can refer to them (taken from feature/database).
 NAMING_CONVENTION = {
@@ -26,6 +26,36 @@ class UserRow(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    avatar_url: Mapped[str] = mapped_column(String(512), default="")
+    email_verified_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    notify_below_market: Mapped[bool] = mapped_column(Boolean, default=True)
+    notify_overpriced: Mapped[bool] = mapped_column(Boolean, default=True)
+    notify_email_verified: Mapped[bool] = mapped_column(Boolean, default=True)
+    saved_category: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class EmailVerificationCodeRow(Base):
+    __tablename__ = "email_verification_codes"
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime]
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(default=_now, index=True)
+
+
+class PushSubscriptionRow(Base):
+    __tablename__ = "push_subscriptions"
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    endpoint: Mapped[str] = mapped_column(String(1024), unique=True)
+    p256dh: Mapped[str] = mapped_column(String(256))
+    auth: Mapped[str] = mapped_column(String(256))
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
 
