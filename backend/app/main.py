@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import Settings
 from app.application.ports import EstimateUnavailable, PriceEstimator
@@ -13,7 +14,7 @@ from app.infrastructure.db.memory import InMemoryListingRepository
 from app.infrastructure.db.seed import StaticCategories
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
-from app.presentation.routers import listings, categories, estimate
+from app.presentation.routers import listings, categories, estimate, health
 
 
 def build_estimator(settings: Settings) -> PriceEstimator:
@@ -62,7 +63,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 engine.dispose()
 
     api = FastAPI(title="Lalafo Price Insight", lifespan=lifespan)
-    for router in [listings.router, categories.router, estimate.router]:
+    if config.cors_origins:
+        # Without FRONTEND_URL CORS stays off: in development Vite proxies /api.
+        api.add_middleware(
+            CORSMiddleware,
+            allow_origins=config.cors_origins,
+            allow_methods=["GET", "POST", "DELETE"],
+            allow_headers=["Content-Type"],
+        )
+    for router in [listings.router, categories.router, estimate.router, health.router]:
         api.include_router(router, prefix="/api")
 
     @api.exception_handler(UnknownCategory)

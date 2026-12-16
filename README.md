@@ -1,5 +1,7 @@
 # Lalafo Price Insight
 
+**Живое демо:** <ссылка> · **API:** <ссылка>/docs · [Как развернуть](#деплой)
+
 A prototype feature for the Lalafo marketplace, built at Hack Bishkek (Track 3: Lalafo Challenge).
 
 ## Problem
@@ -42,6 +44,49 @@ npm run dev
 ```
 
 По умолчанию процесс хранит объявления в памяти и рассчитывает медиану по демоданным. Для сохранения данных между перезапусками задайте `DATABASE_URL` в формате `postgresql+psycopg://user:password@host/dbname`. Для фиксированной заглушки задайте `ESTIMATOR=stub` перед запуском сервера. В PowerShell используйте `$env:ESTIMATOR = "stub"`.
+
+## Деплой
+
+Схема: фронтенд на Vercel, бэкенд в Docker на Render, PostgreSQL на Render или Neon. Production собирается из ветки `main`, остальные ветки дают preview-ссылки.
+
+### 1. База данных
+
+- **Render:** New → PostgreSQL, регион тот же, что у бэкенда. Скопируйте **Internal Database URL**, если бэкенд тоже на Render, иначе External.
+- **Neon:** создайте проект и скопируйте строку подключения. В ней уже есть `?sslmode=require`, оставьте его.
+
+Строки вида `postgres://` и `postgresql://` подходят как есть: бэкенд сам переключит их на драйвер psycopg 3. Таблицы создаются при первом запуске.
+
+### 2. Бэкенд на Render
+
+1. New → Web Service → подключите этот репозиторий.
+2. Language: **Docker**, Branch: `main`, Root Directory: пусто (корень репозитория).
+3. Dockerfile Path: `backend/Dockerfile`, Docker Build Context Directory: `.`. Последняя стадия `prod` запускает uvicorn на порту из `PORT`.
+4. Health Check Path: `/api/health`.
+5. Переменные окружения:
+
+| Переменная | Значение |
+| --- | --- |
+| `ESTIMATOR` | `baseline` |
+| `DATASET` | `demo.csv` или `listings.csv`, когда появятся реальные данные |
+| `DATABASE_URL` | строка подключения из шага 1 |
+| `FRONTEND_URL` | адрес Vercel из шага 3, без слэша в конце. Несколько адресов через запятую |
+
+6. Deploy. Проверьте `https://<сервис>.onrender.com/api/health`: ответ `{"status":"ok"}`.
+
+Бесплатный сервис Render засыпает без запросов и просыпается до минуты. Перед показом откройте `/api/health`.
+
+### 3. Фронтенд на Vercel
+
+1. Add New… → Project → импортируйте этот репозиторий.
+2. Root Directory: `frontend`, Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`.
+3. Переменная `VITE_API_URL`: адрес бэкенда из шага 2 без слэша в конце, например `https://lalafo-price-insight-api.onrender.com`.
+4. Deploy. Затем вставьте адрес `*.vercel.app` в `FRONTEND_URL` на Render и перезапустите бэкенд.
+
+`VITE_API_URL` вшивается при сборке: после изменения нужен Deployments → … → Redeploy. Судьям даём короткий production-домен `*.vercel.app`. Проверьте Settings → Deployment Protection и откройте ссылку в приватном окне и с телефона.
+
+Шаблоны переменных лежат в [backend/.env.example](backend/.env.example) и [frontend/.env.example](frontend/.env.example). Файлы `.env` в git не попадают.
+
+**Внимание:** авторизации нет, любой посетитель публичного демо может создавать и удалять объявления.
 
 ## Документация команды
 
