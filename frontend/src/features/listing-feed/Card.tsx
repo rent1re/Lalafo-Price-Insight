@@ -5,6 +5,15 @@ export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
     <article>
       <small>
         {item.category} · {item.brand} · {conditions[item.condition]}
+        {item.source === "synthetic" && " · тестовое объявление"}
+        {item.source === "lalafo" && item.source_url && (
+          <>
+            {" · "}
+            <a href={item.source_url} target="_blank" rel="noreferrer noopener">
+              объявление на Lalafo
+            </a>
+          </>
+        )}
       </small>
       <h2>{item.title}</h2>
       <p>{item.description}</p>
