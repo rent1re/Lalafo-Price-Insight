@@ -10,6 +10,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { session, SESSION_EXPIRED } from "./shared/session";
 import { linkTo, match, navigate, usePath } from "./shared/router";
 import { SearchIcon, TrendIcon, UserIcon } from "./shared/ui/icons";
+import { Avatar } from "./shared/ui/Avatar";
 import { dataNotes, type DataSource, type User } from "./entities";
 import "./style.css";
 
@@ -68,12 +69,18 @@ function App() {
     }
   }, [route.name, user]);
   useEffect(() => setMenu(false), [route.name]);
-  // Sessions saved before profiles existed have no display_name: fetch it once.
+  // Sessions saved before profiles or avatars existed lack those fields: fetch them once.
   useEffect(() => {
-    if (!user || user.display_name) return;
+    if (!user || (user.display_name && user.avatar_url !== undefined)) return;
     api
       .me()
-      .then((me) => remember({ ...user, display_name: me.display_name }))
+      .then((me) =>
+        remember({
+          ...user,
+          display_name: me.display_name,
+          avatar_url: me.avatar_url,
+        }),
+      )
       .catch(() => undefined);
   }, [user]);
   // Keep the header and the stored session in step after login or a profile edit.
@@ -161,7 +168,11 @@ function App() {
                     aria-expanded={user ? menu : undefined}
                     onClick={() => (user ? setMenu(!menu) : login())}
                   >
-                    <UserIcon size={22} />
+                    {user ? (
+                      <Avatar url={user.avatar_url} size={22} />
+                    ) : (
+                      <UserIcon size={22} />
+                    )}
                   </button>
                   {user && menu && (
                     <div className="profile__menu">
@@ -203,7 +214,11 @@ function App() {
           user ? (
             <ProfilePage
               saved={(me) =>
-                remember({ ...user, display_name: me.display_name })
+                remember({
+                  ...user,
+                  display_name: me.display_name,
+                  avatar_url: me.avatar_url,
+                })
               }
             />
           ) : null

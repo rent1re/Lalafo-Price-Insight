@@ -35,9 +35,19 @@ export const hints: Record<Label, string> = {
   overpriced: "Ваша цена выше рынка",
 };
 // The signed-in user. Sessions saved before profiles existed have no display_name.
-export type User = { id: string; email: string; display_name?: string };
+export type User = {
+  id: string;
+  email: string;
+  display_name?: string;
+  avatar_url?: string; // "" or a path under /api/photos
+};
 // What a listing shows about its seller: only public fields, never the email.
-export type Seller = { id: string; display_name: string; city: string };
+export type Seller = {
+  id: string;
+  display_name: string;
+  city: string;
+  avatar_url?: string;
+};
 // GET /api/sellers/{id}
 export type SellerProfile = Seller & {
   about: string;
@@ -50,8 +60,12 @@ export type MyProfile = User & {
   city: string;
   about: string;
   created_at: string;
+  avatar_url: string;
 };
-export type ProfileDraft = Pick<MyProfile, "display_name" | "city" | "about">;
+export type ProfileDraft = Pick<
+  MyProfile,
+  "display_name" | "city" | "about" | "avatar_url"
+>;
 export type DataSource = "real" | "demo";
 export const dataNotes: Record<DataSource, string> = {
   real: "Оценки по реальным объявлениям Lalafo",
