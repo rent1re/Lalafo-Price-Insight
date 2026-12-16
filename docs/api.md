@@ -151,3 +151,11 @@ GET /listings принимает `q` для поиска подстроки по
 | `is_owner` | `true`, только если передан действующий токен автора. Без токена или с просроченным — `false`, страница всё равно открывается |
 
 Почта и другие данные владельца не отдаются.
+
+## Окружение и зависимости (BE-H, BE-J, BE-K)
+
+- **Зависимости в `backend/requirements.txt`:** `Pillow` (ресайз аватаров до 256×256 и удаление EXIF), `boto3` (загрузка аватаров в S3/R2), `pywebpush` (отправка Web Push по VAPID).
+- **Переменные окружения на Render (в репозиторий не коммитятся):**
+  - Аватары (`S3` / Cloudflare R2): `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` (без них в dev используется локальный `UPLOAD_DIR`).
+  - Почта: `RESEND_API_KEY` или `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` (в dev-режиме без ключей коды пишутся только в dev-лог); `REQUIRE_EMAIL_VERIFICATION=true` включает ответ `403 «Подтвердите почту»` при `POST /listings` для неподтверждённых аккаунтов (по умолчанию `false`).
+  - Web Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CLAIMS_SUB`.
