@@ -1,6 +1,9 @@
 import type {
   Listing,
   ListingDetail,
+  MyProfile,
+  ProfileDraft,
+  SellerProfile,
   Draft,
   Estimate,
   Label,
@@ -30,6 +33,25 @@ export class HttpError extends Error {
     this.name = "HttpError";
   }
 }
+// Pydantic answers 422 with a list of English messages; name the field in Russian instead.
+const FIELDS: Record<string, string> = {
+  display_name: "Имя",
+  city: "Город",
+  about: "О себе",
+  email: "Email",
+  password: "Пароль",
+  title: "Название",
+  price: "Цена",
+  description: "Описание",
+};
+function describe(detail: unknown) {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length) {
+    const field = String(detail[0]?.loc?.at(-1) ?? "");
+    if (FIELDS[field]) return `Проверьте поле «${FIELDS[field]}»`;
+  }
+  return "Не удалось выполнить запрос. Проверьте данные.";
+}
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = session.get()?.token;
   const headers = new Headers(init.headers);
@@ -45,12 +67,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const detail = (await response.json().catch(() => null))?.detail;
     // An expired or invalid token: forget it and send the user back to the login screen.
     if (response.status === 401 && token) session.expire();
-    throw new HttpError(
-      response.status,
-      typeof detail === "string"
-        ? detail
-        : "Не удалось выполнить запрос. Проверьте данные.",
-    );
+    throw new HttpError(response.status, describe(detail));
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -72,6 +89,15 @@ export const api = {
           ...(label && { label }),
         }),
     ),
+  sellerListings: (ownerId: string, offset: number) =>
+    request<Listing[]>(
+      "listings?" +
+        new URLSearchParams({ owner_id: ownerId, offset: String(offset) }),
+    ),
+  seller: (id: string) => request<SellerProfile>("sellers/" + id),
+  me: () => request<MyProfile>("users/me"),
+  updateProfile: (data: Partial<ProfileDraft>) =>
+    request<MyProfile>("users/me", { ...post(data), method: "PATCH" }),
   create: (data: Draft & { price: number; photo_url?: string }) =>
     request<Listing>("listings", post(data)),
   uploadPhoto: (photo: Blob) => {
@@ -83,8 +109,8 @@ export const api = {
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
   estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),
-  register: (email: string, password: string) =>
-    request<User>("auth/register", post({ email, password })),
+  register: (email: string, password: string, display_name: string) =>
+    request<User>("auth/register", post({ email, password, display_name })),
   login: (email: string, password: string) =>
     request<{ access_token: string; user: User }>(
       "auth/login",
