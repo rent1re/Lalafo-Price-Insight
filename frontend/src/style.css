@@ -540,13 +540,122 @@ form:not(.filters) > label {
   margin-top: var(--s6);
 }
 
-/* Create form: estimate panel and its extras (detailed layout is FE-E, KAN-64) */
-aside {
+/* Create form: «Оценка рынка» panel (Figma, Create Listing) and the price field */
+.estimate {
   display: grid;
-  gap: var(--s2);
+  gap: var(--s3);
   padding: var(--s4);
   border-radius: var(--r-lg);
   background: var(--highlight);
+  transition: opacity 0.15s;
+}
+.estimate--busy .market__row,
+.estimate--busy .market__bar {
+  opacity: 0.55;
+}
+.estimate__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.estimate__head > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.estimate__head b {
+  font-size: 17px;
+  line-height: 22px;
+}
+.estimate__head small,
+.estimate__note,
+.estimate__status {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.estimate__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--text);
+}
+.estimate__low {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+}
+.estimate__error[role="alert"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.estimate__error .link {
+  color: var(--danger);
+  font-weight: 700;
+}
+.estimate__skeleton i:first-child {
+  width: 60%;
+}
+.estimate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-caption);
+}
+.chip:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
+.price-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.price-input:focus-within {
+  border-color: var(--action);
+  box-shadow: var(--focus);
+}
+.price-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+}
+.price-input > span {
+  padding-right: 16px;
+  color: var(--action);
+  font-weight: 700;
+}
+.price-input--below_market,
+.price-input--fair {
+  border-color: var(--action);
+  background: var(--highlight);
+}
+.price-input--overpriced {
+  border-color: var(--over);
+  background: var(--over-bg);
 }
 .similar ul {
   margin: var(--s1) 0 0;
@@ -1024,4 +1133,23 @@ aside {
   .seller-head__edit {
     width: 100%;
   }
+}
+.chip:hover,
+.chip:focus-visible {
+  background: var(--highlight);
+}
+.hint.below_market,
+.hint.fair,
+.hint.overpriced {
+  display: block;
+  width: auto;
+}
+.price-input input::-webkit-outer-spin-button,
+.price-input input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.price-input input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
