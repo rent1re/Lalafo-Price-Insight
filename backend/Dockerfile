@@ -18,3 +18,5 @@ CMD ["python","-m","pytest","-q"]
 
 # Hosts build the last stage by default, so the production image comes last.
 FROM api AS prod
+COPY backend/start.sh /srv/backend/start.sh
+CMD ["sh","/srv/backend/start.sh"]
