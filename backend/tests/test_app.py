@@ -10,6 +10,8 @@ from app.application.use_cases.estimate_price import EstimatePrice
 from app.infrastructure.db.seed import StaticCategories
 from app.infrastructure.db.memory import InMemoryListingRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
+from helpers import auth
+from uuid import uuid4
 
 data = dict(
     category="Смартфоны",
@@ -32,7 +34,7 @@ def test_use_case():
     repo = InMemoryListingRepository()
     result = CreateListing(
         repo, EstimatePrice(StubEstimator(), StaticCategories(), PriceLabeler())
-    ).execute(CreateListingDTO(**data))
+    ).execute(CreateListingDTO(**data), uuid4())
     assert result.label == "below_market"
     assert repo.list(None, "", 1, 0) == [result.listing]
 
@@ -50,18 +52,19 @@ def test_api(sql, tmp_path):
             ).json()["market_price"]
             == 10000
         )
+        h = auth(c)
         for change in [dict(category="UNKNOWN"), dict(price=0), dict(title=" ")]:
-            assert c.post("/api/listings", json=data | change).status_code == 422
+            assert c.post("/api/listings", json=data | change, headers=h).status_code == 422
         assert c.get("/api/listings").json() == []
-        response = c.post("/api/listings", json=data)
+        response = c.post("/api/listings", json=data, headers=h)
         assert response.status_code == 201
         row = response.json()
         assert row["label"] == "below_market"
         assert c.get("/api/listings?q=phone").json() == [row]
         assert c.get("/api/listings?q=%25").json() == []
         url = "/api/listings/" + row["id"]
-        assert c.delete(url).status_code == 204
-        assert c.delete(url).status_code == 404
+        assert c.delete(url, headers=h).status_code == 204
+        assert c.delete(url, headers=h).status_code == 404
 
 
 def test_baseline():

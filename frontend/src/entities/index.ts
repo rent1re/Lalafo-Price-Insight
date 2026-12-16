@@ -30,9 +30,11 @@ export const hints: Record<Label, string> = {
   fair: "Ваша цена в рынке",
   overpriced: "Ваша цена выше рынка",
 };
+export type User = { id: string; email: string };
 export type Listing = Draft & {
   price: number;
   id: string;
+  owner_id: string | null;
   market_price: number;
   label: Label;
 };

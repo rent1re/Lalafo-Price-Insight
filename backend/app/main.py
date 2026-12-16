@@ -1,20 +1,34 @@
+import secrets
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import Settings
-from app.application.ports import EstimateUnavailable, PriceEstimator
+from app.application.ports import EmailTaken, EstimateUnavailable, PriceEstimator
+from app.application.use_cases.auth import (
+    GetCurrentUser,
+    InvalidCredentials,
+    InvalidRegistration,
+    LoginUser,
+    RegisterUser,
+    TooManyAttempts,
+    Unauthorized,
+)
 from app.application.use_cases.create_listing import CreateListing
 from app.application.use_cases.delete_listing import DeleteListing
 from app.application.use_cases.list_listings import ListListings
 from app.application.use_cases.estimate_price import EstimatePrice, UnknownCategory
 from app.application.use_cases.get_categories import GetCategories
 from app.domain.services import PriceLabeler
+from app.infrastructure.auth.attempts import InMemoryLoginAttempts
+from app.infrastructure.auth.passwords import ScryptPasswordHasher
+from app.infrastructure.auth.tokens import JwtTokenService
 from app.infrastructure.db.memory import InMemoryListingRepository
 from app.infrastructure.db.seed import StaticCategories
+from app.infrastructure.db.users import InMemoryUserRepository
 from app.infrastructure.ml.stub_estimator import StubEstimator
 from app.presentation.dependencies import UseCases
-from app.presentation.routers import listings, categories, estimate, health
+from app.presentation.routers import auth, listings, categories, estimate, health
 
 
 def build_estimator(settings: Settings) -> PriceEstimator:
@@ -33,8 +47,25 @@ def build_estimator(settings: Settings) -> PriceEstimator:
     raise ValueError("ESTIMATOR must be stub, baseline or lgbm")
 
 
+def jwt_secret(settings: Settings) -> str:
+    if settings.jwt_secret:
+        return settings.jwt_secret
+    if settings.is_development:
+        # Tokens stop working after a restart; acceptable only for local development.
+        return secrets.token_urlsafe(32)
+    raise RuntimeError("JWT_SECRET must be set outside development (APP_ENV)")
+
+
+def build_tokens(settings: Settings) -> JwtTokenService:
+    try:
+        return JwtTokenService(jwt_secret(settings))
+    except ValueError as exc:
+        raise RuntimeError(f"JWT_SECRET is too short: {exc}") from None
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings.from_env()
+    tokens = build_tokens(config)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -44,11 +75,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if config.database_url:
             from app.infrastructure.db.session import open_database
             from app.infrastructure.db.repositories import SQLListingRepository
+            from app.infrastructure.db.users import SQLUserRepository
 
             engine, sessions = open_database(config.database_url)
             repo = SQLListingRepository(sessions)
+            users = SQLUserRepository(sessions)
         else:
             repo = InMemoryListingRepository()
+            users = InMemoryUserRepository()
+        hasher = ScryptPasswordHasher()
         try:
             app.state.cases = UseCases(
                 CreateListing(repo, pricing),
@@ -56,6 +91,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ListListings(repo, pricing),
                 pricing,
                 GetCategories(cats),
+                RegisterUser(users, hasher),
+                LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
+                GetCurrentUser(users, tokens),
             )
             yield
         finally:
@@ -69,19 +107,41 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=config.cors_origins,
             allow_methods=["GET", "POST", "DELETE"],
-            allow_headers=["Content-Type"],
+            allow_headers=["Content-Type", "Authorization"],
         )
-    for router in [listings.router, categories.router, estimate.router, health.router]:
+    for router in [
+        listings.router,
+        categories.router,
+        estimate.router,
+        health.router,
+        auth.router,
+    ]:
         api.include_router(router, prefix="/api")
 
-    @api.exception_handler(UnknownCategory)
-    async def unknown(request, exc):
-        return JSONResponse({"detail": "Неизвестная категория"}, 422)
+    def error(status, detail, headers=None):
+        return lambda request, exc: JSONResponse({"detail": detail}, status, headers)
 
-    @api.exception_handler(EstimateUnavailable)
-    async def unavailable(request, exc):
-        return JSONResponse({"detail": "Нет данных для оценки"}, 503)
-
+    api.add_exception_handler(UnknownCategory, error(422, "Неизвестная категория"))
+    api.add_exception_handler(EstimateUnavailable, error(503, "Нет данных для оценки"))
+    api.add_exception_handler(
+        EmailTaken, error(409, "Пользователь с таким email уже зарегистрирован")
+    )
+    api.add_exception_handler(
+        InvalidRegistration,
+        lambda request, exc: JSONResponse({"detail": str(exc)}, 422),
+    )
+    api.add_exception_handler(
+        InvalidCredentials,
+        error(401, "Неверный email или пароль", {"WWW-Authenticate": "Bearer"}),
+    )
+    api.add_exception_handler(
+        TooManyAttempts,
+        error(429, "Слишком много попыток входа. Попробуйте через 15 минут"),
+    )
+    api.add_exception_handler(
+        Unauthorized,
+        error(401, "Войдите, чтобы продолжить", {"WWW-Authenticate": "Bearer"}),
+    )
     return api
 
 

@@ -2,10 +2,27 @@ import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import { api } from "./api";
 import { Form } from "./features/create-listing/Form";
+import { AuthForm } from "./features/auth/AuthForm";
 import { FeedPage } from "./pages/FeedPage";
+import { session, SESSION_EXPIRED } from "./shared/session";
+import type { User } from "./entities";
 import "./style.css";
+
+type View = "feed" | "create" | "login";
+const titles: Record<View, string> = {
+  feed: "Объявления",
+  create: "Новое объявление",
+  login: "Вход",
+};
+
 function App() {
-  const [creating, toggle] = useState(false);
+  const [view, show] = useState<View>("feed");
+  const [user, setUser] = useState<User | null>(
+    () => session.get()?.user ?? null,
+  );
+  const [notice, setNotice] = useState("");
+  // Where to go after a successful login.
+  const [next, setNext] = useState<View>("feed");
   const [categories, set] = useState<string[]>([]);
   const [error, fail] = useState("");
   useEffect(() => {
@@ -16,24 +33,84 @@ function App() {
         fail("Не удалось загрузить категории. Проверьте подключение к API."),
       );
   }, []);
+  useEffect(() => {
+    const expired = () => {
+      setUser(null);
+      setNotice("Сессия истекла. Войдите снова.");
+      setNext("feed");
+      show("login");
+    };
+    window.addEventListener(SESSION_EXPIRED, expired);
+    return () => window.removeEventListener(SESSION_EXPIRED, expired);
+  }, []);
+  const create = () => {
+    if (user) return show("create");
+    setNotice("Войдите, чтобы разместить объявление");
+    setNext("create");
+    show("login");
+  };
   return (
     <main>
       <header>
         <b>lalafo / Price Insight</b>
-        <button onClick={() => toggle(!creating)}>
-          {creating ? "К ленте" : "+ Разместить"}
-        </button>
+        <nav>
+          {view !== "feed" && (
+            <button className="link" onClick={() => show("feed")}>
+              К ленте
+            </button>
+          )}
+          {user ? (
+            <>
+              <small>{user.email}</small>
+              <button
+                className="link"
+                onClick={() => {
+                  session.clear();
+                  setUser(null);
+                  show("feed");
+                }}
+              >
+                Выйти
+              </button>
+            </>
+          ) : (
+            view !== "login" && (
+              <button
+                className="link"
+                onClick={() => {
+                  setNotice("");
+                  setNext("feed");
+                  show("login");
+                }}
+              >
+                Войти
+              </button>
+            )
+          )}
+          {view !== "create" && <button onClick={create}>+ Разместить</button>}
+        </nav>
       </header>
-      <h1>{creating ? "Новое объявление" : "Объявления"}</h1>
+      <h1>{titles[view]}</h1>
       <p>Демоверсия · Оценки на тестовых данных</p>
-      {error ||
+      {view === "login" ? (
+        <AuthForm
+          notice={notice}
+          done={(u) => {
+            setUser(u);
+            setNotice("");
+            show(next);
+          }}
+        />
+      ) : (
+        error ||
         (!categories.length ? (
           "Загрузка…"
-        ) : creating ? (
-          <Form categories={categories} done={() => toggle(false)} />
+        ) : view === "create" && user ? (
+          <Form categories={categories} done={() => show("feed")} />
         ) : (
-          <FeedPage categories={categories} />
-        ))}
+          <FeedPage categories={categories} userId={user?.id} />
+        ))
+      )}
     </main>
   );
 }

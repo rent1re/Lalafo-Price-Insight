@@ -122,3 +122,15 @@ strong {
 .hint.overpriced {
   background: #ffe8d8;
 }
+nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+button.link {
+  padding: 4px 0;
+}
+nav .link {
+  color: #007757;
+}
