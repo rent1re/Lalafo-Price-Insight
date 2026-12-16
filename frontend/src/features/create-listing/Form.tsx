@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api";
-import { conditions, dataNotes, hints, type Draft } from "../../entities";
+import { conditions, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
+import { EstimatePanel } from "../price-estimate/EstimatePanel";
 import { compressPhoto } from "../../shared/image";
 import { money } from "../../shared/ui/Price";
 
@@ -38,6 +39,8 @@ export function Form({
   const typed = Number(price);
   const valid = Number.isInteger(typed) && typed > 0 && typed <= 1e12;
   const estimate = useEstimatePrice(data, valid ? typed : undefined);
+  const ready = estimate.status === "ready" ? estimate.estimate : undefined;
+  const label = valid ? ready?.label : undefined;
   const field = (key: keyof Draft) => ({
     value: data[key],
     onChange: (
@@ -134,87 +137,33 @@ export function Form({
           alt="Предпросмотр фото объявления"
         />
       )}
-      <aside aria-live="polite">
-        {typeof estimate === "string" ? (
-          estimate
-        ) : (
-          <>
-            <strong>Оценка • {money(estimate.market_price)}</strong>
-            <br />
-            {money(estimate.range_min)} — {money(estimate.range_max)} · Примеров{" "}
-            {estimate.sample_size}
-            <br />
-            Для быстрой продажи • {money(estimate.quick_sale_price)}{" "}
-            <small>
-              (дешевле трёх из четырёх похожих объявлений, нижняя граница
-              диапазона)
-            </small>
-            <br />
-            <button
-              type="button"
-              className="link"
-              onClick={() => setPrice(String(estimate.market_price))}
-            >
-              Поставить рыночную
-            </button>{" "}
-            <button
-              type="button"
-              className="link"
-              onClick={() => setPrice(String(estimate.quick_sale_price))}
-            >
-              Поставить для быстрой продажи
-            </button>
-            {estimate.data_source === "demo" && (
-              <>
-                <br />
-                <small>{dataNotes.demo}: цены условные, не рыночные</small>
-              </>
-            )}
-            {estimate.similar.length > 0 && (
-              <details className="similar">
-                <summary>
-                  Похожие объявления ({estimate.similar.length})
-                </summary>
-                <ul>
-                  {estimate.similar.map((s, i) => (
-                    <li key={i}>
-                      {s.source_url ? (
-                        <a
-                          href={s.source_url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          {s.title}
-                        </a>
-                      ) : (
-                        s.title
-                      )}{" "}
-                      — {money(s.price)}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </>
-        )}
-      </aside>
+      <EstimatePanel
+        state={estimate}
+        draft={data}
+        price={valid ? typed : undefined}
+        choose={(p) => setPrice(String(p))}
+      />
       <label>
-        Ваша цена в сомах
-        <input
-          name="price"
-          type="number"
-          min="1"
-          max="1000000000000"
-          required
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-        />
+        Ваша цена
+        <span
+          className={"price-input" + (label ? " price-input--" + label : "")}
+        >
+          <input
+            name="price"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="1000000000000"
+            required
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+          />
+          <span aria-hidden="true">сом</span>
+        </span>
       </label>
-      {typeof estimate !== "string" && estimate.label && valid && (
-        <p className={"hint " + estimate.label} aria-live="polite">
-          <b>{hints[estimate.label]}</b>
-          <br />
-          {difference(typed, estimate.market_price)}
+      {label && ready && (
+        <p className={"hint " + label} aria-live="polite">
+          <b>{hints[label]}</b> · {difference(typed, ready.market_price)}
         </p>
       )}
       {error && <p role="alert">{error}</p>}

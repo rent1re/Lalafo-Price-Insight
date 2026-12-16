@@ -3,6 +3,7 @@ import { api, HttpError, photoSrc } from "../api";
 import { conditions, dataNotes, labels, type ListingDetail } from "../entities";
 import { money } from "../shared/ui/Price";
 import { ListingMedia } from "../shared/ui/ListingMedia";
+import { MarketScale } from "../shared/ui/MarketScale";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
 import { SellerCard } from "../features/seller/SellerCard";
@@ -122,12 +123,6 @@ export function ListingPage({ id }: { id: string }) {
     );
 
   const { item } = state;
-  // The bar runs from 70% to 130% of the market price. Its zones use the same ±15% thresholds
-  // as the badge (display only: the label itself always comes from the API).
-  const position = Math.min(
-    100,
-    Math.max(0, ((item.price / item.market_price - 0.7) / 0.6) * 100),
-  );
   const details: [string, string][] = [
     ["Категория", item.category],
     ["Бренд", item.brand],
@@ -177,18 +172,11 @@ export function ListingPage({ id }: { id: string }) {
                 </b>
               </div>
             </div>
-            <div
-              className="market__bar"
-              role="img"
-              aria-label={`${labels[item.label]}: ${money(item.price)} при рыночной ${money(item.market_price)}`}
-            >
-              <span style={{ left: `${position}%` }} />
-            </div>
-            <div className="market__scale" aria-hidden="true">
-              <span>ниже</span>
-              <span>в рынке</span>
-              <span>выше</span>
-            </div>
+            <MarketScale
+              market={item.market_price}
+              price={item.price}
+              label={item.label}
+            />
             <p>
               Для быстрой продажи: {money(item.quick_sale_price)}. Оценка по{" "}
               {item.sample_size} похожим, надёжность{" "}
