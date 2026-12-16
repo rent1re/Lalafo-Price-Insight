@@ -23,10 +23,13 @@ def listings(
     limit: int = Query(30, ge=1, le=100),
     offset: int = Query(0, ge=0),
     label: PriceLabel | None = None,
+    owner_id: UUID | None = None,
 ) -> list[ListingOutput]:
     return [
         ListingOutput.from_view(v)
-        for v in cases.listings.execute(category, q.strip(), limit, offset, label)
+        for v in cases.listings.execute(
+            category, q.strip(), limit, offset, label, owner_id
+        )
     ]
 
 

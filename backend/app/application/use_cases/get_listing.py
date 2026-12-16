@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 from uuid import UUID
 from app.application.dto import EstimatePriceDTO, EstimateView, ListingView
-from app.application.ports import ListingRepository
+from app.application.ports import ListingRepository, UserRepository
 from app.application.use_cases.estimate_price import EstimatePrice
+from app.application.use_cases.sellers import with_sellers
 
 
 @dataclass(frozen=True)
@@ -15,8 +16,10 @@ class ListingDetail:
 class GetListing:
     """One listing for its own page: the same label as in the feed, plus the range and similar."""
 
-    def __init__(self, repo: ListingRepository, pricing: EstimatePrice):
-        self.repo, self.pricing = repo, pricing
+    def __init__(
+        self, repo: ListingRepository, pricing: EstimatePrice, users: UserRepository
+    ):
+        self.repo, self.pricing, self.users = repo, pricing, users
 
     def execute(self, id: UUID, viewer_id: UUID | None) -> ListingDetail | None:
         listing = self.repo.get(id)
@@ -33,5 +36,6 @@ class GetListing:
             )
         )
         view = ListingView(listing, quote.estimate.market_price, quote.label)
+        [view] = with_sellers([view], self.users)
         is_owner = viewer_id is not None and listing.is_owned_by(viewer_id)
         return ListingDetail(view, quote, is_owner)

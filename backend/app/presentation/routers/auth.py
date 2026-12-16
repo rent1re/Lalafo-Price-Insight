@@ -1,13 +1,15 @@
 from fastapi import APIRouter
 from ..dependencies import Cases, CurrentUser
-from ..schemas import Credentials, TokenOutput, UserOutput
+from ..schemas import Credentials, RegisterInput, TokenOutput, UserOutput
 
 router = APIRouter(prefix="/auth")
 
 
 @router.post("/register", status_code=201)
-def register(data: Credentials, cases: Cases) -> UserOutput:
-    return UserOutput.from_user(cases.register.execute(data.email, data.password))
+def register(data: RegisterInput, cases: Cases) -> UserOutput:
+    return UserOutput.from_user(
+        cases.register.execute(data.email, data.password, data.display_name)
+    )
 
 
 @router.post("/login")

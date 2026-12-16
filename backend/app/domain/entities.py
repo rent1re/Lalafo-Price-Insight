@@ -1,10 +1,16 @@
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from .value_objects import Condition, ListingSource
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LENGTH = 8
+# Public seller profile. The default name never comes from the email: it would show part of it.
+DEFAULT_DISPLAY_NAME = "Продавец"
+DISPLAY_NAME_LENGTH = (2, 50)
+MAX_CITY_LENGTH = 50
+MAX_ABOUT_LENGTH = 300
 
 
 def normalize_email(email: str) -> str:
@@ -15,15 +21,42 @@ def normalize_email(email: str) -> str:
     return email
 
 
+def clean_profile(display_name: str, city: str, about: str) -> tuple[str, str, str]:
+    """Trimmed profile fields, or ValueError naming the field that breaks the rules."""
+    display_name, city, about = display_name.strip(), city.strip(), about.strip()
+    low, high = DISPLAY_NAME_LENGTH
+    if not low <= len(display_name) <= high:
+        raise ValueError(f"Имя должно быть от {low} до {high} символов")
+    if len(city) > MAX_CITY_LENGTH:
+        raise ValueError(f"Город — не длиннее {MAX_CITY_LENGTH} символов")
+    if len(about) > MAX_ABOUT_LENGTH:
+        raise ValueError(f"«О себе» — не длиннее {MAX_ABOUT_LENGTH} символов")
+    return display_name, city, about
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 @dataclass(frozen=True)
 class User:
     email: str
     password_hash: str
     id: UUID = field(default_factory=uuid4)
+    display_name: str = DEFAULT_DISPLAY_NAME
+    city: str = ""
+    about: str = ""
+    created_at: datetime = field(default_factory=_now)
 
     def __post_init__(self):
         if normalize_email(self.email) != self.email or not self.password_hash:
             raise ValueError("Invalid user")
+        if clean_profile(self.display_name, self.city, self.about) != (
+            self.display_name,
+            self.city,
+            self.about,
+        ):
+            raise ValueError("Invalid profile")
 
 
 @dataclass(frozen=True)

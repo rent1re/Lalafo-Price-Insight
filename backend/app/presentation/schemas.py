@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from app.application.dto import Condition, DataSource, ListingSource, PriceLabel
@@ -51,9 +52,22 @@ class ListingInput(EstimateInput):
     )
 
 
+class SellerBrief(BaseModel):
+    """The seller on a listing: public name and city only."""
+
+    id: UUID
+    display_name: str
+    city: str
+
+
+def _seller(view) -> SellerBrief | None:
+    return SellerBrief(**vars(view.seller)) if view.seller else None
+
+
 class ListingOutput(ListingInput):
     id: UUID
     owner_id: UUID | None
+    seller: SellerBrief | None
     model: str
     storage_gb: str
     source: ListingSource
@@ -64,7 +78,10 @@ class ListingOutput(ListingInput):
     @classmethod
     def from_view(cls, view):
         return cls(
-            **vars(view.listing), market_price=view.market_price, label=view.label
+            **vars(view.listing),
+            seller=_seller(view),
+            market_price=view.market_price,
+            label=view.label,
         )
 
 
@@ -85,6 +102,7 @@ class ListingDetailOutput(ListingOutput):
         e = detail.estimate
         return cls(
             **vars(detail.view.listing),
+            seller=_seller(detail.view),
             market_price=detail.view.market_price,
             label=detail.view.label,
             range_min=e.estimate.range_min,
@@ -104,13 +122,70 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class RegisterInput(Credentials):
+    # Optional for older clients: without it the public name is «Продавец», never the email.
+    display_name: str | None = Field(default=None, min_length=2, max_length=50)
+
+
 class UserOutput(BaseModel):
+    """The signed-in user about themselves: the only response with the email."""
+
     id: UUID
     email: str
+    display_name: str
 
     @classmethod
     def from_user(cls, user):
-        return cls(id=user.id, email=user.email)
+        return cls(id=user.id, email=user.email, display_name=user.display_name)
+
+
+class MyProfileOutput(UserOutput):
+    city: str
+    about: str
+    created_at: datetime
+
+    @classmethod
+    def from_user(cls, user):
+        return cls(
+            id=user.id,
+            email=user.email,
+            display_name=user.display_name,
+            city=user.city,
+            about=user.about,
+            created_at=user.created_at,
+        )
+
+
+class ProfileInput(BaseModel):
+    """PATCH /users/me: fields that are left out stay as they are."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    display_name: str | None = Field(default=None, min_length=2, max_length=50)
+    city: str | None = Field(default=None, max_length=50)
+    about: str | None = Field(default=None, max_length=300)
+
+
+class SellerOutput(BaseModel):
+    """GET /sellers/{id}: public, so no email and nothing the seller did not fill in."""
+
+    id: UUID
+    display_name: str
+    city: str
+    about: str
+    created_at: datetime
+    listings_count: int
+
+    @classmethod
+    def from_profile(cls, profile):
+        u = profile.user
+        return cls(
+            id=u.id,
+            display_name=u.display_name,
+            city=u.city,
+            about=u.about,
+            created_at=u.created_at,
+            listings_count=profile.listings_count,
+        )
 
 
 class TokenOutput(BaseModel):

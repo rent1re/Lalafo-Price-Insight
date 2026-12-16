@@ -12,6 +12,7 @@ from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.get_listing import GetListing
 from app.application.use_cases.auth import Unauthorized
+from app.application.use_cases.sellers import GetSellerProfile, UpdateProfile
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,8 @@ class UseCases:
     current_user: GetCurrentUser
     photos: UploadPhoto
     listing: GetListing
+    seller: GetSellerProfile
+    update_profile: UpdateProfile
 
 
 def get_cases(request: Request) -> UseCases:
