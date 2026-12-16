@@ -5,9 +5,9 @@ from .baseline_estimator import BaselineEstimator
 
 
 class LgbmEstimator(PriceEstimator):
-    def __init__(self, path):
+    def __init__(self, path, dataset_path):
         self.model = joblib.load(path)["model"]
-        self.baseline = BaselineEstimator(path.parent.parent / "data/demo.csv")
+        self.baseline = BaselineEstimator(dataset_path)
 
     def estimate(self, category, brand, condition, title="", description=""):
         key = self.baseline.resolve(category, brand, condition, title, description)

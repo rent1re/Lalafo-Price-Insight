@@ -22,11 +22,13 @@ def build_estimator(settings: Settings) -> PriceEstimator:
     if settings.estimator == "baseline":
         from app.infrastructure.ml.baseline_estimator import BaselineEstimator
 
-        return BaselineEstimator(settings.ml_dir / "data/demo.csv")
+        return BaselineEstimator(settings.dataset_path)
     if settings.estimator == "lgbm":
         from app.infrastructure.ml.lgbm_estimator import LgbmEstimator
 
-        return LgbmEstimator(settings.ml_dir / "artifacts/model.joblib")
+        return LgbmEstimator(
+            settings.ml_dir / "artifacts/model.joblib", settings.dataset_path
+        )
     raise ValueError("ESTIMATOR must be stub, baseline or lgbm")
 
 

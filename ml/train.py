@@ -1,5 +1,6 @@
 """Train a demo model. Run from any working directory."""
 
+import os
 from pathlib import Path
 import joblib
 import pandas as pd
@@ -8,9 +9,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 
-def train(root: Path):
+def train(root: Path, dataset: str = "demo.csv"):
     df = pd.read_csv(
-        root / "data/demo.csv", dtype={"storage_gb": str}, keep_default_na=False
+        root / "data" / dataset, dtype={"storage_gb": str}, keep_default_na=False
     )
     df["brand"] = df.brand.str.casefold()
     model = make_pipeline(
@@ -32,4 +33,4 @@ def train(root: Path):
 
 
 if __name__ == "__main__":
-    train(Path(__file__).resolve().parent)
+    train(Path(__file__).resolve().parent, os.getenv("DATASET", "demo.csv"))
