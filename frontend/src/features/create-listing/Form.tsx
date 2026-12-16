@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { conditions, dataNotes, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
@@ -21,6 +21,17 @@ export function Form({
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
   const [price, setPrice] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!photo) {
+      setPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const typed = Number(price);
   const valid = Number.isInteger(typed) && typed > 0 && typed <= 1e12;
   const estimate = useEstimatePrice(data, valid ? typed : undefined);
@@ -38,7 +49,10 @@ export function Form({
         e.preventDefault();
         wait(true);
         try {
-          await api.create({ ...data, price: typed });
+          const photo_url = photo
+            ? (await api.uploadPhoto(photo)).photo_url
+            : "";
+          await api.create({ ...data, price: typed, photo_url });
           done();
         } catch (e) {
           fail((e as Error).message);
@@ -81,6 +95,21 @@ export function Form({
         Описание
         <textarea maxLength={4000} {...field("description")} />
       </label>
+      <label>
+        Фото (JPG, PNG или WebP до 5 МБ, необязательно)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+        />
+      </label>
+      {preview && (
+        <img
+          className="photo-preview"
+          src={preview}
+          alt="Предпросмотр фото объявления"
+        />
+      )}
       <aside aria-live="polite">
         {typeof estimate === "string" ? (
           estimate

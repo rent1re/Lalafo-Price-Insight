@@ -1,8 +1,17 @@
+import { photoSrc } from "../../api";
 import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
 export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
   return (
     <article className="listing-card">
+      {item.photo_url && (
+        <img
+          className="listing-photo"
+          src={photoSrc(item.photo_url)}
+          alt={item.title}
+          loading="lazy"
+        />
+      )}
       <small>
         {item.category} · {item.brand} · {conditions[item.condition]}
         {item.source === "synthetic" && " · тестовое объявление"}

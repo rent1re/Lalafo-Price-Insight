@@ -30,6 +30,7 @@ def to_row(listing: Listing) -> Row:
         price=listing.price,
         source=listing.source.value,
         source_url=listing.source_url or None,
+        photo_url=listing.photo_url,
         owner_id=listing.owner_id,
     )
 
@@ -48,6 +49,7 @@ def _listing(r: Row) -> Listing:
         storage_gb=r.storage_gb,
         source=ListingSource(r.source),
         source_url=r.source_url or "",
+        photo_url=r.photo_url or "",
     )
 
 

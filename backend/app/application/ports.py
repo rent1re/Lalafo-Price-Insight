@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
@@ -102,3 +103,17 @@ class EstimateUnavailable(Exception):
 
 class EmailTaken(Exception):
     pass
+
+
+class InvalidPhoto(Exception):
+    pass
+
+
+class PhotoStorage(ABC):
+    """Stores listing photos and resolves safe paths for serving them."""
+
+    @abstractmethod
+    def save(self, content: bytes, content_type: str = "") -> str: ...
+
+    @abstractmethod
+    def path(self, filename: str) -> Path | None: ...

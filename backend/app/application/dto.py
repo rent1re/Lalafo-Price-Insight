@@ -25,6 +25,7 @@ class EstimatePriceDTO:
 class CreateListingDTO(EstimatePriceDTO):
     title: str
     price: int
+    photo_url: str = ""
 
 
 @dataclass(frozen=True)

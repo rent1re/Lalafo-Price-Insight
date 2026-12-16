@@ -44,6 +44,11 @@ class EstimateOutput(BaseModel):
 class ListingInput(EstimateInput):
     title: str = Field(min_length=1, max_length=160)
     price: int = Field(gt=0, le=10**12, strict=True)
+    photo_url: str = Field(
+        default="",
+        max_length=512,
+        pattern=r"^$|^/api/photos/[0-9a-f-]{36}\.(jpg|png|webp)$",
+    )
 
 
 class ListingOutput(ListingInput):
@@ -82,3 +87,7 @@ class TokenOutput(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOutput
+
+
+class PhotoOutput(BaseModel):
+    photo_url: str

@@ -54,6 +54,7 @@ class ListingRow(Base):
     price: Mapped[int] = mapped_column(BigInteger)
     source: Mapped[str] = mapped_column(String(16), default="user", index=True)
     source_url: Mapped[str | None] = mapped_column(String(1024), unique=True)
+    photo_url: Mapped[str] = mapped_column(String(512), default="")
     owner_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )

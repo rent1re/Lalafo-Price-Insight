@@ -11,6 +11,8 @@
 | GET | /categories | 200, массив строк |
 | POST | /estimate | 200, оценка без сохранения |
 | POST | /listings | 201, созданное объявление. Только с токеном, иначе 401 |
+| POST | /photos | 201, `{photo_url}`. Загрузка одного фото (`multipart/form-data`, поле `file`), только с токеном |
+| GET | /photos/{filename} | 200, изображение (`image/jpeg`, `image/png`, `image/webp`) или 404 |
 | GET | /listings | 200, массив объявлений от новых к старым |
 | DELETE | /listings/{id} | 204 без тела. Только владелец: 401 без токена, 404 для чужого и отсутствующего |
 
@@ -96,7 +98,14 @@ GET /listings принимает `q` для поиска подстроки по
 
 ## Поля объявления
 
-Кроме полей запроса, `GET /listings` и `POST /listings` возвращают `model`, `storage_gb` (пустая строка, если неизвестно), `source` (`user`, `lalafo` или `synthetic`) и `source_url` (ссылка на исходное объявление для `lalafo`, иначе пустая строка). Объявления `lalafo` и `synthetic` загружает сид, у них `owner_id` равен `null`.
+Кроме полей запроса, `GET /listings` и `POST /listings` возвращают `model`, `storage_gb` (пустая строка, если неизвестно), `source` (`user`, `lalafo` или `synthetic`), `source_url` (ссылка на исходное объявление для `lalafo`, иначе пустая строка) и `photo_url` (ссылка `/api/photos/<uuid>.<ext>` или пустая строка). Объявления `lalafo` и `synthetic` загружает сид, у них `owner_id` равен `null`.
+
+## Фото объявления
+
+- `POST /photos` принимает одно изображение в поле `file` (`multipart/form-data`), требует заголовок `Authorization: Bearer <access_token>`.
+- Проверяются сигнатура файла (JPG, PNG или WebP) и размер (не более 5 МБ); при нарушении возвращается `422`.
+- В ответе `201`: `{"photo_url": "/api/photos/<uuid>.jpg"}`. Это значение можно передать в `POST /listings` в необязательном поле `photo_url` (по умолчанию `""`).
+- Загруженные файлы сохраняются в `UPLOAD_DIR` (в Compose — том `uploads:/srv/uploads`) и отдаются по `GET /photos/{filename}`.
 
 ## Рекомендация цены
 
