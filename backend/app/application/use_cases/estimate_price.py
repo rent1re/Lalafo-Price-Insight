@@ -1,4 +1,9 @@
-from app.application.dto import EstimatePriceDTO, ListingView, PriceEstimate
+from app.application.dto import (
+    EstimatePriceDTO,
+    EstimateView,
+    ListingView,
+    PriceEstimate,
+)
 from app.application.ports import CategoryRepository, PriceEstimator
 from app.domain.services import PriceLabeler
 from app.domain.entities import Listing
@@ -27,6 +32,16 @@ class EstimatePrice:
             data.title,
             data.description,
         )
+
+    def quote(self, data: EstimatePriceDTO) -> EstimateView:
+        """Estimate for the form; with the seller's price, also the domain label."""
+        estimate = self.execute(data)
+        label = (
+            None
+            if data.price is None
+            else self.labeler.label(data.price, estimate.market_price)
+        )
+        return EstimateView(estimate, label)
 
     def view(self, listing: Listing) -> ListingView:
         market = self.execute(listing).market_price

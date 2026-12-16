@@ -10,12 +10,19 @@ class EstimatePriceDTO:
     condition: Condition
     title: str = ""
     description: str = ""
+    price: int | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
 class CreateListingDTO(EstimatePriceDTO):
     title: str
     price: int
+
+
+@dataclass(frozen=True)
+class EstimateView:
+    estimate: PriceEstimate
+    label: PriceLabel | None
 
 
 @dataclass(frozen=True)
@@ -32,4 +39,5 @@ __all__ = [
     "EstimatePriceDTO",
     "CreateListingDTO",
     "ListingView",
+    "EstimateView",
 ]

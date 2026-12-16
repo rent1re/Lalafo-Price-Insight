@@ -10,6 +10,20 @@ class EstimateInput(BaseModel):
     condition: Condition
     title: str = Field(default="", max_length=160)
     description: str = Field(default="", max_length=4000)
+    price: int | None = Field(default=None, gt=0, le=10**12, strict=True)
+
+
+class EstimateOutput(BaseModel):
+    market_price: int
+    range_min: int
+    range_max: int
+    sample_size: int
+    confidence: str
+    label: PriceLabel | None = None
+
+    @classmethod
+    def from_view(cls, view):
+        return cls(**vars(view.estimate), label=view.label)
 
 
 class ListingInput(EstimateInput):
