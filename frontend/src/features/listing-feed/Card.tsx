@@ -4,7 +4,15 @@ import { money } from "../../shared/ui/Price";
 import { ListingMedia } from "../../shared/ui/ListingMedia";
 import { linkTo } from "../../shared/router";
 
-export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
+export function Card({
+  item,
+  remove,
+  showSeller = true,
+}: {
+  item: Listing;
+  remove?: () => void;
+  showSeller?: boolean;
+}) {
   return (
     <article className="listing-card">
       <ListingMedia
@@ -33,6 +41,15 @@ export function Card({ item, remove }: { item: Listing; remove?: () => void }) {
           {item.category} · {conditions[item.condition]}
           {item.source === "synthetic" && " · тестовое объявление"}
         </small>
+        {showSeller && item.seller && (
+          <a
+            className="listing-card__seller"
+            {...linkTo(`/sellers/${item.seller.id}`)}
+          >
+            {item.seller.display_name}
+            {item.seller.city && ` · ${item.seller.city}`}
+          </a>
+        )}
         <footer className="listing-card__footer">
           <span>Оценка {money(item.market_price)}</span>
           {remove && (

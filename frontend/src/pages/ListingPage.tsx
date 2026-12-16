@@ -5,6 +5,7 @@ import { money } from "../shared/ui/Price";
 import { ListingMedia } from "../shared/ui/ListingMedia";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
+import { SellerCard } from "../features/seller/SellerCard";
 
 type State =
   | { status: "loading" }
@@ -27,6 +28,21 @@ export function ListingPage({ id }: { id: string }) {
   const [attempt, retry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // «на сайте с …» lives in the seller profile: the listing carries only id, name and city.
+  const [since, setSince] = useState<string>();
+  const sellerId = state.status === "ready" ? state.item.seller?.id : undefined;
+  useEffect(() => {
+    let live = true;
+    setSince(undefined);
+    if (sellerId)
+      api
+        .seller(sellerId)
+        .then((s) => live && setSince(s.created_at))
+        .catch(() => undefined); // the block still shows the name and city
+    return () => {
+      live = false;
+    };
+  }, [sellerId]);
   useEffect(() => {
     let live = true;
     setState({ status: "loading" });
@@ -190,6 +206,8 @@ export function ListingPage({ id }: { id: string }) {
                 </div>
               ))}
           </dl>
+
+          {item.seller && <SellerCard seller={item.seller} since={since} />}
 
           {item.source_url && (
             <a
