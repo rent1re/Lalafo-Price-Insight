@@ -241,3 +241,12 @@ def test_migration_marks_existing_users_verified(tmp_path):
     with engine.connect() as conn:
         verified = conn.execute(text("SELECT email_verified_at FROM users")).scalar()
     assert verified is not None
+
+
+def test_provider_choice(monkeypatch):
+    from app.main import build_email_sender
+
+    assert isinstance(build_email_sender(Settings(email_provider="console")), ConsoleEmailSender)
+    with pytest.raises(ValueError):
+        build_email_sender(Settings(email_provider="smtp"))
+    assert not build_email_sender(Settings(app_env="production")).show_text

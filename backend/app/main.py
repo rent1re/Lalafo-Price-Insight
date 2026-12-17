@@ -144,16 +144,21 @@ def build_tokens(settings: Settings) -> JwtTokenService:
 
 
 def build_email_sender(settings: Settings):
-    """Brevo when EMAIL_PROVIDER=brevo, otherwise the log (development, tests, no key yet)."""
+    """Brevo when EMAIL_PROVIDER=brevo; otherwise the log (development, tests, no key yet).
+
+    EMAIL_PROVIDER=console also writes to the log but turns the confirmation UI on: for local checks.
+    """
     from app.infrastructure.email.senders import BrevoEmailSender, ConsoleEmailSender
 
     if settings.email_provider == "brevo":
         return BrevoEmailSender(
             settings.brevo_api_key, settings.email_from, settings.email_from_name
         )
-    if settings.email_provider:
-        raise ValueError("EMAIL_PROVIDER must be brevo or empty")
-    return ConsoleEmailSender()
+    if settings.email_provider not in ("", "console"):
+        raise ValueError("EMAIL_PROVIDER must be brevo, console or empty")
+    return ConsoleEmailSender(
+        show_text=settings.email_provider == "console" or settings.app_env == "development"
+    )
 
 
 def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:

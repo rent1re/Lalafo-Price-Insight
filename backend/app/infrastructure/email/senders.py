@@ -13,15 +13,18 @@ BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 class ConsoleEmailSender(EmailSender):
     """Development, tests and a server without a provider key: the message goes to the log.
 
-    The address is masked; the link is printed so a developer can open it.
+    The address is masked. The text, with its sign-in link, is printed only when show_text is set
+    (development or EMAIL_PROVIDER=console): on a server the link would let log readers sign in.
     """
 
-    def __init__(self):
+    def __init__(self, show_text: bool = True):
+        self.show_text = show_text
         self.sent: list[tuple[str, str, str]] = []  # (to, subject, text), read by tests
 
     def send(self, to, subject, text, html):
         self.sent.append((to, subject, text))
-        log.info("Email to %s (not sent, no EMAIL_PROVIDER): %s\n%s", mask_email(to), subject, text)
+        body = text if self.show_text else "(text hidden: set EMAIL_PROVIDER)"
+        log.info("Email to %s, not sent (no provider): %s\n%s", mask_email(to), subject, body)
 
 
 class BrevoEmailSender(EmailSender):
