@@ -1779,3 +1779,23 @@ a.similar-list__row small {
     gap: var(--s1) var(--s3);
   }
 }
+
+/* Tap areas on phones: 44 px for everything clickable (KAN-117). */
+@media (max-width: 600px) {
+  .favorite,
+  .password-input__toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .breadcrumbs a,
+  .facts__link,
+  button.link.auth__switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .listing-card__meta .card-link {
+    min-width: 24px;
+    justify-content: center;
+  }
+}
