@@ -95,3 +95,31 @@ def test_empty_and_header_only_files_promise_nothing(tmp_path):
     md = out.read_text(encoding="utf-8")
     assert "Респондентов: 0. Ожидаем ответы." in md and "%" not in md
     assert "Ожидаем ответы" in run(tmp_path, []) and "%" not in run(tmp_path, [])
+
+
+def test_until_keeps_only_the_pilot_answers():
+    rows = [
+        {"Отметка времени": "2026/12/16 6:00:05 PM GMT+6"},
+        {"Отметка времени": "2026/12/16 9:24:57 PM GMT+6"},
+        {"Отметка времени": "2026/12/16 9:47:40 PM GMT+6"},
+        {"Отметка времени": ""},
+    ]
+    from datetime import datetime
+
+    kept, dropped = survey.until(rows, datetime(2026, 12, 16, 21, 30))
+    assert [r["Отметка времени"][11:18] for r in kept] == ["6:00:05", "9:24:57"] and dropped == 2
+
+
+def test_pilot_note_is_in_the_summary(tmp_path):
+    path = tmp_path / "survey.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(HEADERS)
+        for row in ROWS:
+            writer.writerow(["2026/12/16 6:00:05 PM GMT+6", *row[1:]])
+        writer.writerow(["2026/12/16 11:00:00 PM GMT+6", *ROWS[0][1:]])
+    out = tmp_path / "summary.md"
+    survey.main([str(path), "--out", str(out), "--until", "2026-12-16 21:30"])
+    text = out.read_text(encoding="utf-8")
+    assert "**Респондентов: 5 (n = 5, пилотный опрос).**" in text
+    assert "Более поздние ответы (1) в выводах не используются" in text
