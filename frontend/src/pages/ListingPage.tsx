@@ -157,37 +157,52 @@ export function ListingPage({ id }: { id: string }) {
           large
         />
         <div className="listing-page__info">
-          <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+          {item.label ? (
+            <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+          ) : (
+            <span className="badge none">Нет данных</span>
+          )}
           <h1 className="listing-page__title">{item.title}</h1>
           <strong className="listing-page__price">{money(item.price)}</strong>
 
-          <section className="market" aria-label="Рыночная оценка">
-            <div className="market__row">
-              <div>
-                <small>Рыночная цена</small>
-                <b>{money(item.market_price)}</b>
+          {item.range_min === null ? (
+            <section className="market" aria-label="Рыночная оценка">
+              <p>
+                Похожих объявлений меньше трёх, поэтому рыночную цену не
+                показываем — выдуманная цена хуже честного «мало данных».
+              </p>
+            </section>
+          ) : (
+            <section className="market" aria-label="Рыночная оценка">
+              <div className="market__row">
+                <div>
+                  <small>Рыночная цена</small>
+                  <b>{money(item.market_price)}</b>
+                </div>
+                <div>
+                  <small>Типичный диапазон</small>
+                  <b className="market__range">
+                    {money(item.range_min).replace(" сом", "")}–
+                    {money(item.range_max)}
+                  </b>
+                </div>
               </div>
-              <div>
-                <small>Типичный диапазон</small>
-                <b className="market__range">
-                  {money(item.range_min).replace(" сом", "")}–
-                  {money(item.range_max)}
-                </b>
-              </div>
-            </div>
-            <MarketScale
-              market={item.market_price}
-              price={item.price}
-              label={item.label}
-            />
-            <p>
-              Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
-              {item.match === "brand" || item.match === "category"
-                ? `Модель не распознана: ориентир по всем объявлениям ${item.match === "brand" ? "бренда" : "категории"}, надёжность низкая.`
-                : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
-              {dataNotes[item.data_source]}.
-            </p>
-          </section>
+              <MarketScale
+                market={item.market_price}
+                fairMin={item.fair_min}
+                fairMax={item.fair_max}
+                price={item.price}
+                label={item.label}
+              />
+              <p>
+                Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
+                {item.confidence === "low"
+                  ? `Мало данных, оценка приблизительная: ${item.sample_size} похожих.`
+                  : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
+                {dataNotes[item.data_source]}.
+              </p>
+            </section>
+          )}
 
           <dl className="facts">
             {details

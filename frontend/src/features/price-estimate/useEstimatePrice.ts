@@ -18,12 +18,12 @@ export function useEstimatePrice(data: Draft, price?: number): EstimateState {
       set({ status: "idle" });
       return;
     }
-    // Drop the previous label: it belonged to the previous price.
+    // Keep the previous numbers on screen while counting, so the scale does not blink.
     set((s) => ({
       status: "loading",
       previous:
         s.status === "ready"
-          ? { ...s.estimate, label: undefined }
+          ? s.estimate
           : s.status === "loading"
             ? s.previous
             : undefined,
