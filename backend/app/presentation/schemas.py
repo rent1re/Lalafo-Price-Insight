@@ -243,3 +243,13 @@ class TokenOutput(BaseModel):
 
 class PhotoOutput(BaseModel):
     photo_url: str
+
+
+class PhotoMatchOutput(ListingOutput):
+    """A listing found by photo; similarity from 0 to 1, higher is closer."""
+
+    similarity: float
+
+    @classmethod
+    def from_match(cls, view, similarity):
+        return cls(**ListingOutput.from_view(view).model_dump(), similarity=similarity)

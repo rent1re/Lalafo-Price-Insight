@@ -45,6 +45,9 @@ class ListingRepository(ABC):
     def count_by_owner(self, owner_id: UUID) -> int: ...
     @abstractmethod
     def delete(self, id: UUID) -> bool: ...
+    @abstractmethod
+    def with_photos(self, photo_urls: "list[str]") -> "list[Listing]":  # list: the method above
+        """Published listings whose photo is one of these (photo search)."""
 
 
 class MarketDataRepository(ABC):
