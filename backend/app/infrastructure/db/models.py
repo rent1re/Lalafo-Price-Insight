@@ -40,6 +40,8 @@ class UserRow(Base):
     about: Mapped[str] = mapped_column(String(300), server_default="")
     avatar_url: Mapped[str] = mapped_column(String(80), server_default="")
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # "email" (the link), "migration" (marked by 0006) or NULL while not confirmed.
+    email_verified_via: Mapped[str | None] = mapped_column(String(16))
 
 
 class EmailVerificationRow(Base):

@@ -49,3 +49,38 @@ Render на бесплатном плане закрывает исходящи�
 - Ссылка открыта: почта подтверждена, пользователь вошёл — `screens/verify-done.png`. Токен сразу убирается из адресной строки.
 - Ошибки ссылки: недействительна, устарела, уже использована — `screens/verify-link-error.png`.
 - С `EMAIL_VERIFICATION_REQUIRED=true` страница «Разместить объявление» показывает «Проверьте почту» вместо формы, а ответ 403 `email_not_verified` в форме ведёт на повторную отправку.
+
+## Старые аккаунты: подтверждение письмом
+
+Миграция 0006 пометила всех, кто зарегистрировался до появления писем, подтверждёнными автоматически. Миграция 0008 записывает способ в `users.email_verified_via`: `email` — по ссылке из письма (есть использованный токен), `migration` — автоматически, пусто — не подтверждён. Данные не удаляются.
+
+Скрипт `backend/scripts/request_verification.py` берёт только `migration` и для каждого: снимает автоматическое подтверждение, шлёт письмо со ссылкой (24 часа, одноразовая, как у новых). Если Brevo не принял письмо, статус возвращается обратно и скрипт останавливается. Повторный запуск не пишет тем, кому письмо уже ушло.
+
+Не получают письмо (видно в `--dry-run` с причиной):
+- демо-продавец (имя «Демо продавец» или `DEMO_SELLER_EMAIL`) — остаётся подтверждённым всегда;
+- `VERIFY_EXCLUDE` — через запятую адреса (с `@`) или отображаемые имена; `--only` эти исключения не применяет, демо-продавца и проверки доменов — применяет;
+- тестовые домены: `example.*`, `test.com`, `*.test`, `*.local`, одноразовые (mailinator, yopmail и подобные);
+- домены без MX-записей или те, которые не удалось проверить. MX проверяется через DNS-over-HTTPS (Cloudflare): уходит только домен, не адрес.
+
+Пока `EMAIL_VERIFICATION_REQUIRED=false`, такие пользователи входят и публикуют как раньше, а при следующем открытии сайта видят плашку «Подтвердите почту» с «Отправить письмо ещё раз» — `screens/verify-old-account.png`.
+
+### Запуск на проде (с вашей машины)
+
+На бесплатном Render нет shell и разовых задач, поэтому скрипт запускается локально с внешним адресом базы. Условие: релиз с миграцией 0008 уже на проде. Все значения вводятся в PowerShell скрытым вводом и живут только в этом окне; скрипт печатает только маски адресов.
+
+```powershell
+cd C:\Users\ilyam\Projects\Lalafo-Price-Insight\backend
+Set-PSReadLineOption -HistorySaveStyle SaveNothing   # эта сессия не пишет историю команд
+function Read-Secret($name) { $s = Read-Host $name -AsSecureString; [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)) }
+$env:DATABASE_URL  = Read-Secret "DATABASE_URL (Render → база → External Database URL)"
+$env:BREVO_API_KEY = Read-Secret "BREVO_API_KEY"
+$env:EMAIL_PROVIDER = "brevo"
+$env:EMAIL_FROM     = "адрес отправителя, подтверждённый в Brevo"
+$env:APP_URL        = "https://lalafo-price-insight.vercel.app"
+$env:VERIFY_EXCLUDE = "ilya.medvedev.kg@gmail.com,uzbekistan,321321"
+```
+
+1. Список: `..\.venv\Scripts\python.exe scripts\request_verification.py --dry-run`. Проверьте маски и имена; всё подозрительное допишите в `VERIFY_EXCLUDE` и повторите.
+2. Проверка на себе: `... --only ilya.medvedev.kg@gmail.com`. Письмо пришло, ссылка открывает «Почта подтверждена».
+3. Остальные порциями: `... --limit 50` (пауза 2 с между письмами), не больше одного запуска в день, пока в Brevo (Statistics) нет отказов. Лимит Brevo 300 писем в день общий с регистрациями.
+4. В конце: `Remove-Item Env:DATABASE_URL, Env:BREVO_API_KEY` и закройте окно.

@@ -98,8 +98,18 @@ class UserRepository(ABC):
         """Users by id in one query, for the sellers of a feed page. Unknown ids are left out."""
     @abstractmethod
     def mark_verified(self, id: UUID, at: datetime) -> User | None:
-        """Set email_verified_at once; an earlier date is kept."""
+        """Confirmed by the email link: set email_verified_at once (an earlier date is kept)
+        and record the way as VIA_EMAIL."""
         raise NotImplementedError
+
+    @abstractmethod
+    def verified_by_migration(self) -> "list[User]":
+        """Accounts confirmed automatically by migration 0006, not by a link."""
+
+    @abstractmethod
+    def set_verification(self, id: UUID, at: datetime | None, via: str) -> None:
+        """Overwrite the confirmation state (reset to None/"" or restore after a failure)."""
+
 
     @abstractmethod
     def update_profile(self, user: User) -> User:
@@ -217,3 +227,11 @@ class VerificationStore(ABC):
         """Mark the token used; False if it was used already (one use even under a race)."""
     @abstractmethod
     def sent_since(self, user_id: UUID, since: datetime) -> int: ...
+
+
+class MailDomains(ABC):
+    """Whether a mail domain can receive email at all (it has MX records)."""
+
+    @abstractmethod
+    def accepts_mail(self, domain: str) -> bool | None:
+        """True or False; None when it could not be checked (treated as «do not send»)."""
