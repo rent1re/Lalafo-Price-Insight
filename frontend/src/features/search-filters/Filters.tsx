@@ -38,7 +38,7 @@ export function Filters({
   change,
 }: {
   value: FilterValue;
-  change: (next: FilterValue) => void;
+  change: (next: FilterValue, typing?: boolean) => void;
 }) {
   const [typed, setTyped] = useState({
     q: value.q,
@@ -60,7 +60,7 @@ export function Filters({
     typed.price_max !== value.price_max;
   useEffect(() => {
     if (!pending) return;
-    const timer = setTimeout(() => change({ ...value, ...typed }), 450);
+    const timer = setTimeout(() => change({ ...value, ...typed }, true), 450);
     return () => clearTimeout(timer);
   }, [typed, pending, value, change]);
   const price = (key: "price_min" | "price_max") => ({

@@ -5,17 +5,28 @@ import { useEffect, useState, type MouseEvent } from "react";
 
 const CHANGE = "app:navigate";
 
-export function navigate(path: string, replace = false) {
+// scroll=false keeps the page where it is: a filter changes the feed, not the page.
+export function navigate(path: string, replace = false, scroll = true) {
   if (path === location.pathname + location.search) return;
   history[replace ? "replaceState" : "pushState"](null, "", path);
   window.dispatchEvent(new Event(CHANGE));
-  window.scrollTo(0, 0);
+  if (scroll) window.scrollTo(0, 0);
 }
 
 export function usePath() {
-  const [path, setPath] = useState(location.pathname);
+  return useLocation(() => location.pathname);
+}
+
+// The query string (?category=…&q=…): the feed keeps its filters there, so the browser's
+// «back», a reload and a shared link all show the same feed.
+export function useSearch() {
+  return useLocation(() => location.search);
+}
+
+function useLocation(read: () => string) {
+  const [path, setPath] = useState(read);
   useEffect(() => {
-    const update = () => setPath(location.pathname);
+    const update = () => setPath(read());
     window.addEventListener("popstate", update);
     window.addEventListener(CHANGE, update);
     return () => {
