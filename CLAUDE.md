@@ -116,6 +116,7 @@ python ml/train.py                         # создаёт ml/artifacts/model.j
 cd backend && python -m pytest -q
 cd backend && alembic upgrade head          # схема PostgreSQL, нужен DATABASE_URL
 cd backend && python -m app.seed_market      # рыночные данные в БД, идемпотентно
+cd backend && python scripts/seed_demo_listings.py --api-url http://localhost:8000 [--dry-run | --delete-demo]  # демо-лента, см. ниже
 cd backend && python -m uvicorn app.main:app --reload
 python ml/analyze_survey.py ml/data/raw/survey.csv   # сводка опроса → docs/evidence/survey-summary.md
 cd frontend && npm ci && npm run dev
@@ -139,6 +140,8 @@ cd frontend && npm run build               # tsc + vite, обязательно 
 `GET /api/health` возвращает `{"status":"ok","data_source":"demo"}` и служит health check для хостинга. По `data_source` фронтенд выбирает пометку в шапке.
 
 ## 7. Данные и обучение
+
+- **Демо-объявления** (`backend/scripts/seed_demo_listings.py`): 45 объявлений, по 5 на категорию, от аккаунта «Демо продавец» (Бишкек) через публичный API. Учётные данные только из окружения: `DEMO_SELLER_EMAIL` + `DEMO_SELLER_PASSWORD` или `DEMO_SELLER_TOKEN`. Повторный запуск пропускает заголовки, которые уже есть у демо-продавца. `--dry-run` только печатает план, `--delete-demo` удаляет объявления демо-продавца; скрипт отказывается работать с аккаунтом под другим именем. Фото рисует сам скрипт (Pillow, только в `requirements-dev.txt`), чужие фото, в том числе с Lalafo, не используем. Это `source=user`, в оценку и обучение они не попадают. Засев прода — только с «да» лида: `--api-url https://lalafo-price-insight-api.onrender.com`.
 
 - Колонки CSV: `category, brand, model, storage_gb, condition, title, description, price`. `condition` принимает значения `new | like_new | used | broken`, цена целая, больше нуля, в сомах.
 - Категории в CSV должны совпадать с `StaticCategories` в `infrastructure/db/seed.py` и `CATEGORIES` в `ml/validate_dataset.py`: Смартфоны, Ноутбуки, Наушники, Планшеты, Смарт-часы, Игровые приставки, Шины, Велосипеды, Детские коляски. Новую категорию добавляй во все места, модели — в `ml/data/catalog.csv`.
