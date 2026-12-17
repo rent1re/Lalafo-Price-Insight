@@ -46,6 +46,7 @@ export type Route =
   | { name: "listing"; id: string }
   | { name: "seller"; id: string }
   | { name: "profile" }
+  | { name: "favorites" }
   | { name: "missing" };
 
 export function match(path: string): Route {
@@ -53,6 +54,7 @@ export function match(path: string): Route {
   if (path === "/new") return { name: "create" };
   if (path === "/login") return { name: "login" };
   if (path === "/profile/edit") return { name: "profile" };
+  if (path === "/favorites") return { name: "favorites" };
   const seller = /^\/sellers\/([0-9a-fA-F-]{36})\/?$/.exec(path);
   if (seller) return { name: "seller", id: seller[1].toLowerCase() };
   const listing = /^\/listings\/([0-9a-fA-F-]{36})\/?$/.exec(path);

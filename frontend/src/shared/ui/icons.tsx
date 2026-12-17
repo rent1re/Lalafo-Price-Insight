@@ -156,3 +156,18 @@ export const CallIcon = (p: { size?: number }) => (
     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" />
   </Icon>
 );
+export const HeartIcon = (p: { size?: number; filled?: boolean }) => (
+  <svg
+    width={p.size ?? 24}
+    height={p.size ?? 24}
+    viewBox="0 0 24 24"
+    fill={p.filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
+  </svg>
+);

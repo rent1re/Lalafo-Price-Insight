@@ -1,3 +1,4 @@
+import { FavoriteButton } from "../favorites/FavoriteButton";
 import { photoSrc } from "../../api";
 import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
@@ -16,6 +17,7 @@ export function Card({
 }) {
   return (
     <article className="listing-card">
+      <FavoriteButton id={item.id} className="favorite--card" />
       <ListingMedia
         category={item.category}
         photo={item.photo_url ? photoSrc(item.photo_url) : ""}
