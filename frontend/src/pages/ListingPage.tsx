@@ -9,6 +9,7 @@ import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
 import { SellerCard } from "../features/seller/SellerCard";
 import { ContactActions } from "../features/contact/ContactActions";
+import { FavoriteButton } from "../features/favorites/FavoriteButton";
 
 type State =
   | { status: "loading" }
@@ -171,7 +172,10 @@ export function ListingPage({ id }: { id: string }) {
           ) : (
             <span className="badge none">Нет данных</span>
           )}
-          <h1 className="listing-page__title">{item.title}</h1>
+          <div className="listing-page__head">
+            <h1 className="listing-page__title">{item.title}</h1>
+            <FavoriteButton id={item.id} />
+          </div>
           <strong className="listing-page__price">{money(item.price)}</strong>
 
           {item.range_min === null ? (

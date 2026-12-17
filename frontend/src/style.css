@@ -1658,3 +1658,45 @@ form:not(.filters) > label {
     max-width: 20ch;
   }
 }
+
+/* Favorites (localStorage) */
+.favorite {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+.favorite:hover {
+  background: var(--bg);
+  color: var(--danger);
+}
+.favorite[aria-pressed="true"] {
+  color: var(--danger);
+}
+.listing-card .favorite--card {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+.listing-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.site-header__fav {
+  display: none;
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  .site-header__fav {
+    display: inline-grid;
+  }
+}
