@@ -76,3 +76,52 @@ def test_ten_searches_a_minute(c):
 def test_off_by_default():
     with TestClient(create_app(Settings(estimator="stub"))) as client:
         assert search(client, jpeg(RED)).status_code == 404
+
+
+def test_unrelated_listings_are_not_shown(c):
+    found = [x["title"] for x in search(c, jpeg((210, 40, 30))).json()]
+    assert found == ["Красный"]
+
+
+def test_cut_keeps_close_matches_and_drops_far_ones(monkeypatch):
+    from types import SimpleNamespace
+    from app.application.use_cases.search_by_photo import MAX_GAP, MIN_SCORE, SearchByPhoto
+
+    scores = {"a": 0.90, "b": 0.90 - MAX_GAP + 0.01, "c": 0.90 - MAX_GAP - 0.01, "d": 0.4}
+
+    class Embedder:
+        def embed(self, content):
+            return b"q"
+
+        def nearest(self, query, vectors, top):
+            return sorted(scores.items(), key=lambda x: -x[1])
+
+    listing = lambda pid: SimpleNamespace(photo_url=f"/api/photos/{pid}.jpg", owner_id=None)
+
+    class Repo:
+        def with_photos(self, urls):
+            return [listing(p) for p in scores if f"/api/photos/{p}.jpg" in urls]
+
+    class Pricing:
+        def view(self, x):
+            return SimpleNamespace(listing=x, seller=None)
+
+    class Attempts:
+        def blocked(self, key):
+            return False
+
+        def failed(self, key):
+            pass
+
+    class Vectors:
+        def all(self):
+            return {}
+
+    case = SearchByPhoto(Embedder(), Vectors(), Repo(), Pricing(), None, Attempts())
+    case_found = lambda: [v.listing.photo_url for v, _ in case.execute(jpeg(RED), "ip")]
+    import app.application.use_cases.search_by_photo as m
+
+    monkeypatch.setattr(m, "with_sellers", lambda views, users: views)
+    assert case_found() == ["/api/photos/a.jpg", "/api/photos/b.jpg"]
+    scores.update(a=MIN_SCORE - 0.01, b=0.3, c=0.2)
+    assert case_found() == []
