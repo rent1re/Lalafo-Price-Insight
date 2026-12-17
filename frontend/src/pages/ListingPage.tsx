@@ -7,6 +7,7 @@ import { MarketScale } from "../shared/ui/MarketScale";
 import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
+import { feedHref } from "../features/search-filters/url";
 import { SellerCard } from "../features/seller/SellerCard";
 import { ContactActions } from "../features/contact/ContactActions";
 import { FavoriteButton } from "../features/favorites/FavoriteButton";
@@ -127,9 +128,10 @@ export function ListingPage({ id }: { id: string }) {
     );
 
   const { item } = state;
-  const details: [string, string][] = [
-    ["Категория", item.category],
-    ["Бренд", item.brand],
+  // Category and brand lead to the feed filtered by them, as parameters on a classified site do.
+  const details: [string, string, string?][] = [
+    ["Категория", item.category, feedHref({ category: item.category })],
+    ["Бренд", item.brand, feedHref({ q: item.brand })],
     ["Модель", item.model],
     ["Память", item.storage_gb ? `${item.storage_gb} ГБ` : ""],
     ["Состояние", conditions[item.condition]],
@@ -168,7 +170,13 @@ export function ListingPage({ id }: { id: string }) {
         />
         <div className="listing-page__info">
           {item.label ? (
-            <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+            <a
+              className={`badge badge--link ${item.label}`}
+              title={`Показать все: ${labels[item.label].toLowerCase()}`}
+              {...linkTo(feedHref({ label: item.label }))}
+            >
+              {labels[item.label]}
+            </a>
           ) : (
             <span className="badge none">Нет данных</span>
           )}
@@ -222,10 +230,18 @@ export function ListingPage({ id }: { id: string }) {
           <dl className="facts">
             {details
               .filter(([, v]) => v)
-              .map(([k, v]) => (
+              .map(([k, v, href]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{v}</dd>
+                  <dd>
+                    {href ? (
+                      <a className="facts__link" {...linkTo(href)}>
+                        {v}
+                      </a>
+                    ) : (
+                      v
+                    )}
+                  </dd>
                 </div>
               ))}
           </dl>
@@ -270,18 +286,31 @@ export function ListingPage({ id }: { id: string }) {
         <section className="listing-section">
           <h2>Похожие объявления</h2>
           <ul className="similar-list">
+            {/* Similar listings are market data: real ones open on Lalafo, synthetic ones have
+                nowhere to go and say so. */}
             {item.similar.map((s, i) => (
               <li key={i}>
-                <span>{s.title}</span>
-                <b>{money(s.price)}</b>
-                {s.source_url && (
+                {s.source_url ? (
                   <a
+                    className="similar-list__row"
                     href={s.source_url}
                     target="_blank"
                     rel="noreferrer noopener"
+                    title="Открыть объявление на Lalafo"
                   >
-                    Источник
+                    <span>{s.title}</span>
+                    <b>{money(s.price)}</b>
+                    <small>Lalafo ↗</small>
                   </a>
+                ) : (
+                  <div
+                    className="similar-list__row"
+                    title="Тестовое объявление из демо-данных: страницы у него нет"
+                  >
+                    <span>{s.title}</span>
+                    <b>{money(s.price)}</b>
+                    <small>тестовое</small>
+                  </div>
                 )}
               </li>
             ))}
