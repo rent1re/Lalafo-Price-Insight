@@ -48,6 +48,8 @@ export type User = {
   // Sessions saved before email confirmation existed lack it: treated as confirmed.
   email_verified?: boolean;
 };
+// POST /api/search/by-photo: a feed card plus how close its photo is (0..1).
+export type PhotoMatch = Listing & { similarity: number };
 // GET /api/health → features: which switchable parts are on.
 export type Features = {
   email_verification: boolean; // confirmation emails really go out

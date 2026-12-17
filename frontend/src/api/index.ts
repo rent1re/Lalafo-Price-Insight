@@ -9,6 +9,7 @@ import type {
   User,
   DataSource,
   Features,
+  PhotoMatch,
 } from "../entities";
 import { session } from "../shared/session";
 
@@ -69,7 +70,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const body = await response.json().catch(() => null);
     // An expired or invalid token: forget it and send the user back to the login screen.
     if (response.status === 401 && token) session.expire();
-    throw new HttpError(response.status, describe(body?.detail), body?.code ?? "");
+    throw new HttpError(
+      response.status,
+      describe(body?.detail),
+      body?.code ?? "",
+    );
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -108,6 +113,15 @@ export const api = {
     const body = new FormData();
     body.append("file", photo, "photo.jpg");
     return request<{ photo_url: string }>("photos", { method: "POST", body });
+  },
+  searchByPhoto: (photo: Blob, signal: AbortSignal) => {
+    const body = new FormData();
+    body.append("file", photo, "photo.jpg");
+    return request<PhotoMatch[]>("search/by-photo", {
+      method: "POST",
+      body,
+      signal,
+    });
   },
   listing: (id: string) => request<ListingDetail>("listings/" + id),
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
