@@ -136,7 +136,7 @@ def test_clean_drops_reposts_and_outliers():
     rows.append(row(30000, "https://lalafo.kg/a/1"))  # same link
     rows.append(row(30000, "https://lalafo.kg/a/99", title="iPhone 14 128 https://lalafo.kg/a/1"))  # repost
     kept, report = clean_listings.clean(rows)
-    assert report == dict(read=8, same_link=1, reposts=1, outliers=2, kept=4)
+    assert report == dict(read=8, mismatch=0, too_cheap=0, same_link=1, reposts=1, outliers=2, kept=4)
     assert sorted(int(r["price"]) for r in kept) == [28500, 29000, 30000, 31000]
 
 
@@ -155,3 +155,61 @@ def test_network_error_stops_the_run_and_keeps_rows(catalog):
     messages = []
     rows = lalafo.collect(["iphone 14", "iphone 13"], 1, fetcher, catalog, log=messages.append)
     assert rows and "network error" in messages[0] and len(calls) == 3
+
+
+def test_rows_are_saved_after_each_query_so_a_stop_loses_nothing(catalog):
+    saved = []
+    fetcher = lalafo.Fetcher(opener=FakeWeb([(200, PAGE), (429, "")]), sleep=lambda s: None)
+    lalafo.collect(["iphone 14", "iphone 13"], 1, fetcher, catalog, log=lambda m: None, save=saved.append)
+    assert len(saved) == 1 and saved[0]
+
+
+def test_longer_model_names_are_other_models(catalog):
+    assert catalog.match("Google Pixel 9 Pro XL, Новый, 256 ГБ") is None
+    assert catalog.match("Google Pixel 9 Pro, Б/у, 128 ГБ")[2] == "Pixel 9 Pro"
+    assert catalog.match("Poco X6 Pro 5G, Б/у, 256 ГБ")[2] == "POCO X6 Pro"
+
+
+def test_clean_rechecks_models_with_the_current_matcher(catalog):
+    old = row(63000, "https://lalafo.kg/a/1", model="Pixel 9 Pro", title="Google Pixel 9 Pro XL 256 новый")
+    old |= dict(brand="Google")
+    good = row(30000, "https://lalafo.kg/a/2", title="iPhone 14 128 б/у")
+    kept, report = clean_listings.clean([old, good], catalog.match)
+    assert kept == [good] and report["mismatch"] == 1
+
+
+@pytest.mark.parametrize("title", [
+    "Xiaomi, 13 Pro, Б/у, 256 ГБ, цвет - Черный",
+    "Redmi, Redmi Note 15 Pro, Б/у, 256 ГБ",
+    "Xiaomi, 17 Pro Max, Новый, 256 ГБ",
+    "Honor 14 Pro 256 б/у",
+])
+def test_short_model_names_never_take_another_brand(catalog, title):
+    assert catalog.match(title) is None
+
+
+def test_clean_drops_replicas_far_below_the_catalog_reference(catalog):
+    reference = clean_listings.reference_prices(catalog.rows)
+    pods = dict(category="Наушники", brand="Apple", model="AirPods Pro 2", storage_gb="")
+    replica = row(900, "https://lalafo.kg/a/1", condition="new") | pods
+    genuine = row(11000, "https://lalafo.kg/a/2", condition="used") | pods
+    broken = row(1500, "https://lalafo.kg/a/3", condition="broken")
+    kept, report = clean_listings.clean([replica, genuine, broken], reference=reference)
+    assert kept == [genuine, broken] and report["too_cheap"] == 1
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("Apple iPhone 11, белого цвета. Память 128 гб Батарея 100% новая", None),
+    ("iPhone 13 128 б/у, акб новый", "used"),
+    ("Sony WH1000-XM5, состояние почти новое", "like_new"),
+    ("iPhone 15 128 новый, запечатан", "new"),
+    ("iPhone 12 64 разбит экран", "broken"),
+])
+def test_condition_is_about_the_item_not_a_part(title, expected):
+    assert lalafo.condition_of(title) == expected
+
+
+def test_clean_rechecks_conditions():
+    wrong = row(20000, "https://lalafo.kg/a/1", condition="new", title="iPhone 14 128 батарея новая")
+    kept, report = clean_listings.clean([wrong], condition=lalafo.condition_of)
+    assert kept == [] and report["mismatch"] == 1

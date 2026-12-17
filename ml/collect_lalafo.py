@@ -51,8 +51,14 @@ WORDS = {
     "аирподс": "airpods", "эирподс": "airpods", "макбук": "macbook", "эйр": "air",
 }
 # A model name followed by one of these is a different model (iPhone 14 + Plus = iPhone 14 Plus).
-VARIANTS = {"pro", "max", "plus", "mini", "ultra", "fe", "lite", "air", "e", "neo"}
+VARIANTS = {"pro", "max", "plus", "mini", "ultra", "fe", "lite", "air", "e", "neo", "xl", "fold", "flip"}
 PREFIXES = {"iphone", "galaxy"}
+# Brand words that make «13 Pro» or «S24» someone else's model, not an iPhone or a Galaxy.
+BRANDS = {
+    "apple", "iphone", "samsung", "galaxy", "xiaomi", "redmi", "poco", "mi", "note", "google",
+    "pixel", "honor", "huawei", "realme", "tecno", "infinix", "oppo", "vivo", "oneplus", "nokia",
+    "motorola", "zte", "nothing", "itel", "meizu", "asus", "sony", "lenovo",
+}
 PHONE = re.compile(r"(?:\+?996|0)[\s\-()]*\d(?:[\s\-()]*\d){7,}")
 
 
@@ -79,11 +85,14 @@ def storage_of(text: str) -> str:
 def condition_of(title: str) -> str | None:
     """Only what the seller states; None when the title does not say."""
     t = title.casefold().replace("ё", "е")
+    # «батарея новая», «экран новый» describe a part, not the item.
+    t = re.sub(r"(батаре\w*|акб|аккумулятор\w*|акум\w*|экран\w*|дисплей\w*|корпус\w*|стекл\w*)"
+               r"[\s\d%,.:-]*нов\w*", " ", t)
     if re.search(r"на запчасти|разбит|не работает|не включается|битый|сломан", t):
         return "broken"
     if re.search(r"\bб\s*/\s*у\b|\bбу\b|\bб\.у\.?|\bused\b", t):
         return "used"
-    if re.search(r"идеальн|как нов|в идеале|\bидеал\b", t):
+    if re.search(r"идеальн|как нов|почти нов|в идеале|\bидеал\b", t):
         return "like_new"
     if re.search(r"\bнов(ый|ая|ое|ые)\b|запечатан|не распакован|\bnew\b", t):
         return "new"
@@ -118,7 +127,9 @@ class Catalog:
     def match(self, title: str):
         words = tokens(title)
         for name, key in self.names:
-            for alias in (name, name[1:] if name[0] in PREFIXES and len(name) > 2 else None):
+            # «14 про макс» means an iPhone only when the title names no brand at all.
+            short = name[0] in PREFIXES and len(name) > 2 and not BRANDS & set(words)
+            for alias in (name, name[1:] if short else None):
                 if not alias:
                     continue
                 for i in range(len(words) - len(alias) + 1):
@@ -233,12 +244,14 @@ def search_url(query: str, page: int) -> str:
     return f"{BASE}/kyrgyzstan/q-{slug}" + (f"?page={page}" if page > 1 else "")
 
 
-def collect(queries, pages, fetcher, catalog, today=None, log=print) -> list[dict]:
+def collect(queries, pages, fetcher, catalog, today=None, log=print, save=None) -> list[dict]:
+    """Rows for all queries; save(rows) after each query keeps them if the run stops later."""
     today = today or date.today().isoformat()
     rows, seen = [], set()
     stats = dict(items=0, kept=0)
     try:
         for query in queries:
+            start = len(rows)
             for page in range(1, pages + 1):
                 items = page_items(fetcher.get(search_url(query, page)))
                 stats["items"] += len(items)
@@ -249,6 +262,8 @@ def collect(queries, pages, fetcher, catalog, today=None, log=print) -> list[dic
                         rows.append(row)
                 if not items:
                     break
+            if save:
+                save(rows[start:])
     except Blocked as stop:
         log(f"Остановлено: {stop}")
     stats["kept"] = len(rows)
@@ -286,8 +301,9 @@ def main(argv=None) -> int:
     if not queries:
         parser.error("нужен запрос или --catalog")
     fetcher = Fetcher(min(args.max_requests, MAX_REQUESTS), args.delay)
-    rows = collect(queries, max(1, args.pages), fetcher, catalog)
-    print(f"Новых строк в {args.out}: {merge(args.out, rows)}")
+    added = []
+    collect(queries, max(1, args.pages), fetcher, catalog, save=lambda rows: added.append(merge(args.out, rows)))
+    print(f"Новых строк в {args.out}: {sum(added)}")
     return 0
 
 

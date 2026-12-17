@@ -11,13 +11,14 @@ its prices are generated, so any metric on it would say nothing about the market
 """
 
 import argparse
+import re
 import sys
 import tempfile
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit
 
 ML = Path(__file__).resolve().parent
 ROOT = ML.parent
@@ -72,6 +73,27 @@ def predict(estimator, test: pd.DataFrame) -> list[tuple[int, int, int, int]]:
     return pairs
 
 
+def same_post(title: str) -> str:
+    """Titles that differ only in case, spaces or punctuation: one seller's repeated post."""
+    return " ".join(re.findall(r"\w+", title.casefold()))
+
+
+def split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Hold out whole groups of repeated posts, so no listing is both learned and tested.
+
+    A shop posts one template title under many links with prices a few som apart; a random split
+    would put copies on both sides and make the error look smaller than it is. The same model on
+    both sides is not a leak: pricing a new listing of a known model is the task.
+    """
+    groups = df.title.map(same_post)
+    splitter = GroupShuffleSplit(n_splits=1, test_size=TEST_SHARE, random_state=SEED)
+    train_idx, test_idx = next(splitter.split(df, groups=groups))
+    train_df, test_df = df.iloc[train_idx], df.iloc[test_idx]
+    assert not set(train_df.source_url) & set(test_df.source_url)
+    assert not set(groups.iloc[train_idx]) & set(groups.iloc[test_idx])
+    return train_df, test_df
+
+
 def evaluate(path: Path) -> dict:
     rows, errors = validate_dataset.validate(path)
     if errors:
@@ -84,7 +106,7 @@ def evaluate(path: Path) -> dict:
             f"Строк {len(rows)}, нужно хотя бы {MIN_ROWS}, иначе метрики случайны."
         )
     df = pd.DataFrame(rows)
-    train_df, test_df = train_test_split(df, test_size=TEST_SHARE, random_state=SEED)
+    train_df, test_df = split(df)
     with tempfile.TemporaryDirectory() as tmp:
         train_csv = Path(tmp) / "train.csv"
         train_df.to_csv(train_csv, index=False)
@@ -136,15 +158,15 @@ def markdown(report: dict) -> str:
 
 Сгенерировано `python ml/evaluate.py` {date.today().isoformat()}. Не редактируйте вручную, перезапустите скрипт.
 
-- Выборка: `{dataset}`, {report['rows']} объявлений, собранных вручную со ссылками на источник ({categories}).
-- Разбиение: {report['train']} для обучения, {report['test']} отложено (доля {TEST_SHARE:.0%}, seed {SEED}). Оценщики не видели отложенные объявления.
+- Выборка: `{dataset}`, {report['rows']} объявлений Lalafo со ссылками на источник ({categories}). Как собраны и очищены: `docs/data-collection.md`.
+- Разбиение: {report['train']} для обучения, {report['test']} отложено (доля {TEST_SHARE:.0%} групп, seed {SEED}). Объявления с одинаковым заголовком (повторы одного продавца) целиком попадают в одну часть, ссылки не пересекаются: оценщики не видели отложенные объявления и их копии.
 - Покрытие: для скольких отложенных объявлений оценщик вернул цену. Остальные дали бы 503 «нет данных».
 
 {table(report)}
 
 **Как читать.** MAE — средняя ошибка в сомах. MAPE — средняя ошибка в процентах от реальной цены. «В пределах ±15%» — доля оценок, которые отличаются от цены объявления не больше чем на 15%. Это та же граница, что у метки «в рынке». «Цена в диапазоне» — как часто реальная цена попадает в показанный типичный диапазон (25–75-й процентили): у честного диапазона это около 50%, сильно больше — диапазон слишком широкий, сильно меньше — слишком узкий.
 
-**Ограничения.** Цена объявления — это цена, которую попросил продавец, а не цена сделки. Выборка небольшая и собрана вручную, поэтому цифры показывают порядок ошибки, а не гарантию.
+**Ограничения.** Цена объявления — это цена, которую попросил продавец, а не цена сделки. Выборка небольшая, поэтому цифры показывают порядок ошибки, а не гарантию. Состояние берётся только из заголовка, где продавец его указал.
 """
 
 
