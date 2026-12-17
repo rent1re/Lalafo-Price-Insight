@@ -72,6 +72,15 @@ class SQLListingRepository(ListingRepository):
         with self.sessions.begin() as session:
             return session.execute(delete(Row).where(Row.id == id)).rowcount > 0
 
+    def with_photos(self, photo_urls):
+        if not photo_urls:
+            return []
+        with self.sessions() as session:
+            stmt = select(Row).where(
+                Row.source == ListingSource.USER.value, Row.photo_url.in_(photo_urls)
+            )
+            return [_listing(r) for r in session.scalars(stmt)]
+
     def count_by_owner(self, owner_id):
         with self.sessions() as session:
             return session.scalar(

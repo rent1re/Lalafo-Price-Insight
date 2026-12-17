@@ -1,4 +1,6 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
@@ -43,6 +45,9 @@ class ListingRepository(ABC):
     def count_by_owner(self, owner_id: UUID) -> int: ...
     @abstractmethod
     def delete(self, id: UUID) -> bool: ...
+    @abstractmethod
+    def with_photos(self, photo_urls: "list[str]") -> "list[Listing]":  # list: the method above
+        """Published listings whose photo is one of these (photo search)."""
 
 
 class MarketDataRepository(ABC):
@@ -91,6 +96,11 @@ class UserRepository(ABC):
     @abstractmethod
     def get_many(self, ids: set[UUID]) -> dict[UUID, User]:
         """Users by id in one query, for the sellers of a feed page. Unknown ids are left out."""
+    @abstractmethod
+    def mark_verified(self, id: UUID, at: datetime) -> User | None:
+        """Set email_verified_at once; an earlier date is kept."""
+        raise NotImplementedError
+
     @abstractmethod
     def update_profile(self, user: User) -> User:
         """Save display_name, city and about. Email, password and created_at do not change."""
@@ -145,3 +155,65 @@ class PhotoStorage(ABC):
     def count(self, owner_id: UUID) -> int: ...
     @abstractmethod
     def delete(self, id: UUID) -> None: ...
+
+
+class EmbeddingFailed(Exception):
+    """The image could not be read or the model failed. Never fatal for an upload."""
+
+
+class ImageEmbedder(ABC):
+    """Turns a photo into a fixed-size vector; similar photos get close vectors (photo search)."""
+
+    @abstractmethod
+    def embed(self, content: bytes) -> bytes: ...
+    @abstractmethod
+    def nearest(
+        self, query: bytes, vectors: dict[UUID, bytes], top: int
+    ) -> list[tuple[UUID, float]]:
+        """The closest vectors to query, best first, with a similarity from 0 to 1."""
+
+
+class PhotoVectorStore(ABC):
+    """Vectors of stored photos, kept next to the photos."""
+
+    @abstractmethod
+    def set(self, photo_id: UUID, vector: bytes) -> None: ...
+    @abstractmethod
+    def all(self) -> dict[UUID, bytes]: ...
+    @abstractmethod
+    def without_vector(self, limit: int) -> list[UUID]:
+        """Photos stored before photo search was on (for the backfill)."""
+
+
+class EmailDeliveryFailed(Exception):
+    """The provider did not accept the message. The text never contains the address."""
+
+
+class EmailSender(ABC):
+    """Sends one message. Implementations: an HTTP API provider, or the log for development."""
+
+    @abstractmethod
+    def send(self, to: str, subject: str, text: str, html: str) -> None: ...
+
+
+@dataclass(frozen=True)
+class VerificationRecord:
+    token_hash: str
+    user_id: UUID
+    created_at: datetime
+    expires_at: datetime
+    used_at: datetime | None = None
+
+
+class VerificationStore(ABC):
+    """Email confirmation tokens, kept only as hashes. Rows also count sends for rate limits."""
+
+    @abstractmethod
+    def add(self, record: VerificationRecord) -> None: ...
+    @abstractmethod
+    def get(self, token_hash: str) -> VerificationRecord | None: ...
+    @abstractmethod
+    def use(self, token_hash: str, at: datetime) -> bool:
+        """Mark the token used; False if it was used already (one use even under a race)."""
+    @abstractmethod
+    def sent_since(self, user_id: UUID, since: datetime) -> int: ...

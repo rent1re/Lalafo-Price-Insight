@@ -4,6 +4,8 @@ import { CallIcon, ChatIcon, ShareIcon } from "../../shared/ui/icons";
 // «Позвонить», «Написать» and «Поделиться» where a classified site has them. The prototype keeps
 // no phone numbers and has no chat, so the first two only say so; sharing is real: the system
 // share sheet on a phone, otherwise the link is copied.
+const STUB = "Прототип: звонки и сообщения появятся в рабочей версии";
+
 export function ContactActions({ title }: { title: string }) {
   const [note, setNote] = useState("");
   const stub = () =>
@@ -27,10 +29,15 @@ export function ContactActions({ title }: { title: string }) {
   return (
     <div className="contact">
       <div className="contact__buttons">
-        <button type="button" onClick={stub}>
+        <button type="button" onClick={stub} title={STUB}>
           <CallIcon size={18} /> Позвонить
         </button>
-        <button type="button" className="button--secondary" onClick={stub}>
+        <button
+          type="button"
+          className="button--secondary"
+          onClick={stub}
+          title={STUB}
+        >
           <ChatIcon size={18} /> Написать
         </button>
         <button

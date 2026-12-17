@@ -8,6 +8,8 @@ import type {
   Estimate,
   User,
   DataSource,
+  Features,
+  PhotoMatch,
 } from "../entities";
 import { session } from "../shared/session";
 
@@ -23,10 +25,12 @@ export class NetworkError extends Error {
   }
 }
 // An HTTP error with its status, so pages can tell «not found» from other failures.
+// code: a machine-readable reason some answers carry (email_not_verified, token_expired…).
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code = "",
   ) {
     super(message);
     this.name = "HttpError";
@@ -63,10 +67,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new NetworkError();
   }
   if (!response.ok) {
-    const detail = (await response.json().catch(() => null))?.detail;
+    const body = await response.json().catch(() => null);
     // An expired or invalid token: forget it and send the user back to the login screen.
     if (response.status === 401 && token) session.expire();
-    throw new HttpError(response.status, describe(detail));
+    throw new HttpError(
+      response.status,
+      describe(body?.detail),
+      body?.code ?? "",
+    );
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -77,7 +85,10 @@ const post = (data: unknown) => ({
 });
 export const api = {
   categories: () => request<string[]>("categories"),
-  health: () => request<{ status: string; data_source: DataSource }>("health"),
+  health: () =>
+    request<{ status: string; data_source: DataSource; features?: Features }>(
+      "health",
+    ),
   // filter: the feed filters as strings, "" = not set (see search-filters/Filters.tsx).
   listings: (filter: Record<string, string>, offset: number) =>
     request<Listing[]>(
@@ -103,12 +114,28 @@ export const api = {
     body.append("file", photo, "photo.jpg");
     return request<{ photo_url: string }>("photos", { method: "POST", body });
   },
+  searchByPhoto: (photo: Blob, signal: AbortSignal) => {
+    const body = new FormData();
+    body.append("file", photo, "photo.jpg");
+    return request<PhotoMatch[]>("search/by-photo", {
+      method: "POST",
+      body,
+      signal,
+    });
+  },
   listing: (id: string) => request<ListingDetail>("listings/" + id),
   remove: (id: string) => request<void>("listings/" + id, { method: "DELETE" }),
   estimate: (data: Draft & { price?: number }, signal: AbortSignal) =>
     request<Estimate>("estimate", { ...post(data), signal }),
   register: (email: string, password: string, display_name: string) =>
     request<User>("auth/register", post({ email, password, display_name })),
+  verifyEmail: (token: string) =>
+    request<{ access_token: string; user: User }>(
+      "auth/verify-email",
+      post({ token }),
+    ),
+  resendVerification: () =>
+    request<{ sent: boolean }>("auth/resend-verification", post({})),
   login: (email: string, password: string) =>
     request<{ access_token: string; user: User }>(
       "auth/login",

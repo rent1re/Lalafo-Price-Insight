@@ -158,6 +158,7 @@ class UserOutput(BaseModel):
     email: str
     display_name: str
     avatar_url: str
+    email_verified: bool
 
     @classmethod
     def from_user(cls, user):
@@ -166,6 +167,7 @@ class UserOutput(BaseModel):
             email=user.email,
             display_name=user.display_name,
             avatar_url=user.avatar_url,
+            email_verified=user.email_verified,
         )
 
 
@@ -181,6 +183,7 @@ class MyProfileOutput(UserOutput):
             email=user.email,
             display_name=user.display_name,
             avatar_url=user.avatar_url,
+            email_verified=user.email_verified,
             city=user.city,
             about=user.about,
             created_at=user.created_at,
@@ -227,6 +230,11 @@ class SellerOutput(BaseModel):
         )
 
 
+class VerifyEmailInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=1, max_length=200)
+
+
 class TokenOutput(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -235,3 +243,13 @@ class TokenOutput(BaseModel):
 
 class PhotoOutput(BaseModel):
     photo_url: str
+
+
+class PhotoMatchOutput(ListingOutput):
+    """A listing found by photo; similarity from 0 to 1, higher is closer."""
+
+    similarity: float
+
+    @classmethod
+    def from_match(cls, view, similarity):
+        return cls(**ListingOutput.from_view(view).model_dump(), similarity=similarity)

@@ -4,6 +4,7 @@ import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
 import { ListingMedia } from "../../shared/ui/ListingMedia";
 import { linkTo } from "../../shared/router";
+import { feedHref } from "../search-filters/url";
 import { Avatar } from "../../shared/ui/Avatar";
 
 export function Card({
@@ -25,7 +26,13 @@ export function Card({
       />
       <div className="listing-card__body">
         {item.label ? (
-          <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+          <a
+            className={`badge badge--link ${item.label}`}
+            title={`Показать все: ${labels[item.label].toLowerCase()}`}
+            {...linkTo(feedHref({ label: item.label }))}
+          >
+            {labels[item.label]}
+          </a>
         ) : (
           <span className="badge none">Нет данных</span>
         )}
@@ -45,7 +52,23 @@ export function Card({
           <p className="listing-card__description">{item.description}</p>
         )}
         <small className="listing-card__meta">
-          {item.category} · {conditions[item.condition]}
+          <a
+            className="card-link"
+            title={`Все объявления: ${item.category}`}
+            {...linkTo(feedHref({ category: item.category }))}
+          >
+            {item.category}
+          </a>
+          {" · "}
+          <a
+            className="card-link"
+            title={`Искать ${item.brand}`}
+            {...linkTo(feedHref({ q: item.brand }))}
+          >
+            {item.brand}
+          </a>
+          {" · "}
+          {conditions[item.condition]}
           {item.source === "synthetic" && " · тестовое объявление"}
         </small>
         {showSeller && item.seller && (

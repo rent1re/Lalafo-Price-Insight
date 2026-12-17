@@ -135,6 +135,8 @@ python scripts/seed_demo_listings.py --api-url http://localhost:8000 --delete-de
 
 `VITE_API_URL` вшивается при сборке: после изменения нужен Deployments → … → Redeploy. Судьям даём короткий production-домен `*.vercel.app`. Проверьте Settings → Deployment Protection и откройте ссылку в приватном окне и с телефона.
 
+**Подтверждение почты.** Регистрация шлёт письмо со ссылкой через Brevo (HTTP API: SMTP на бесплатном Render закрыт). Как получить ключ и какие переменные задать на Render — [docs/email.md](docs/email.md). Без ключа ссылка печатается в лог сервера. `EMAIL_VERIFICATION_REQUIRED=true` запрещает публикацию до подтверждения; по умолчанию выключено, старые аккаунты и демо-продавец уже подтверждены.
+
 Шаблоны переменных лежат в [backend/.env.example](backend/.env.example) и [frontend/.env.example](frontend/.env.example). Файлы `.env` в git не попадают. Вне разработки (`APP_ENV` не `development`) бэкенд не стартует без `JWT_SECRET` длиной от 32 байт.
 
 ## Ограничения прототипа

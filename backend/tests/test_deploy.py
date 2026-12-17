@@ -27,7 +27,11 @@ def test_normalize_database_url(url, expected):
 
 def test_health():
     with TestClient(create_app(Settings(estimator="stub"))) as c:
-        assert c.get("/api/health").json() == {"status": "ok", "data_source": "demo"}
+        assert c.get("/api/health").json() == {
+            "status": "ok",
+            "data_source": "demo",
+            "features": {"email_verification": False, "email_verification_required": False, "photo_search": False},
+        }
 
 
 def test_cors_allows_only_frontend_url(monkeypatch):

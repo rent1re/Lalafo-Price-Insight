@@ -5,8 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import Settings
-from app.application.dto import DataSource, ListingSource
+from app.application.dto import DataSource, Features, ListingSource
 from app.application.ports import (
+    EmailDeliveryFailed,
     EmailTaken,
     EstimateUnavailable,
     InvalidPhoto,
@@ -32,11 +33,21 @@ from app.application.use_cases.estimate_price import (
 )
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
+from app.application.use_cases.photo_vectors import IndexPhoto
+from app.application.use_cases.search_by_photo import SearchByPhoto, TooManySearches
 from app.application.use_cases.get_listing import GetListing
 from app.application.use_cases.sellers import (
     GetSellerProfile,
     InvalidProfile,
     UpdateProfile,
+)
+from app.application.use_cases.verify_email import (
+    AlreadyVerified,
+    EmailNotVerified,
+    SendVerification,
+    TooManyEmails,
+    VerificationFailed,
+    VerifyEmail,
 )
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
@@ -56,6 +67,7 @@ from app.presentation.routers import (
     estimate,
     health,
     photos,
+    search,
     sellers,
 )
 
@@ -134,9 +146,51 @@ def build_tokens(settings: Settings) -> JwtTokenService:
         raise RuntimeError(f"JWT_SECRET is too short: {exc}") from None
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def build_email_sender(settings: Settings):
+    """Brevo when EMAIL_PROVIDER=brevo; otherwise the log (development, tests, no key yet).
+
+    EMAIL_PROVIDER=console also writes to the log but turns the confirmation UI on: for local checks.
+    """
+    from app.infrastructure.email.senders import BrevoEmailSender, ConsoleEmailSender
+
+    if settings.email_provider == "brevo":
+        return BrevoEmailSender(
+            settings.brevo_api_key, settings.email_from, settings.email_from_name
+        )
+    if settings.email_provider not in ("", "console"):
+        raise ValueError("EMAIL_PROVIDER must be brevo, console or empty")
+    return ConsoleEmailSender(
+        show_text=settings.email_provider == "console" or settings.app_env == "development"
+    )
+
+
+def build_embedder(settings: Settings):
+    """The photo search model when PHOTO_SEARCH_ENABLED is set and the model file exists."""
+    if not settings.photo_search_enabled:
+        return None
+    from app.infrastructure.vision.onnx_embedder import OnnxImageEmbedder
+
+    embedder = OnnxImageEmbedder(settings.photo_model_path)
+    if not embedder.ready():
+        log.warning("PHOTO_SEARCH_ENABLED but no model at %s: photo search stays off", settings.photo_model_path)
+        return None
+    return embedder
+
+
+def create_app(
+    settings: Settings | None = None, email_sender=None, embedder=None
+) -> FastAPI:
     config = settings or Settings.from_env()
     tokens = build_tokens(config)
+    sender = email_sender or build_email_sender(config)
+    embedder = embedder or build_embedder(config)
+    features = Features(
+        email_verification=bool(config.email_provider) or email_sender is not None,
+        email_verification_required=config.email_verification_required,
+        photo_search=embedder is not None,
+    )
+    if features.email_verification_required and not features.email_verification:
+        log.warning("EMAIL_VERIFICATION_REQUIRED without EMAIL_PROVIDER: links go to the log only")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -156,12 +210,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             users = SQLUserRepository(sessions)
             market = SQLMarketData(sessions)
             photos = SQLPhotoStorage(sessions)
+            from app.infrastructure.db.photos import SQLPhotoVectors
+
+            vectors = SQLPhotoVectors(sessions)
+            from app.infrastructure.db.verification import SQLVerificationStore
+
+            verifications = SQLVerificationStore(sessions)
         else:
+            from app.infrastructure.db.verification import InMemoryVerificationStore
+
+            verifications = InMemoryVerificationStore()
             from app.infrastructure.db.photos import InMemoryPhotoStorage
 
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
             photos = InMemoryPhotoStorage()
+            from app.infrastructure.db.photos import InMemoryPhotoVectors
+
+            vectors = InMemoryPhotoVectors(photos)
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
             first.estimator,
@@ -172,20 +238,39 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tuple(rest),
         )
         hasher = ScryptPasswordHasher()
+        index = IndexPhoto(photos, vectors, embedder) if embedder else None
+        app.state.photo_vectors = vectors
+        send_verification = SendVerification(verifications, sender, config.app_url)
         try:
             app.state.cases = UseCases(
-                CreateListing(repo, pricing, users),
+                CreateListing(
+                    repo, pricing, users, config.email_verification_required
+                ),
                 DeleteListing(repo, photos, users),
                 ListListings(repo, pricing, users),
                 pricing,
                 GetCategories(cats),
-                RegisterUser(users, hasher),
+                RegisterUser(users, hasher, send_verification.after_registration),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
-                UploadPhoto(photos),
+                UploadPhoto(photos, index),
                 GetListing(repo, pricing, users),
                 GetSellerProfile(users, repo),
                 UpdateProfile(users, photos),
+                send_verification,
+                VerifyEmail(verifications, users, tokens),
+                features,
+                SearchByPhoto(
+                    embedder,
+                    vectors,
+                    repo,
+                    pricing,
+                    users,
+                    # Every search runs the model: 10 a minute per client address.
+                    InMemoryLoginAttempts(limit=10, window=60),
+                )
+                if embedder
+                else None,
             )
             yield
         finally:
@@ -211,6 +296,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         health.router,
         auth.router,
         photos.router,
+        search.router,
         sellers.router,
     ]:
         api.include_router(router, prefix="/api")
@@ -240,12 +326,66 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         error(401, "Неверный email или пароль", {"WWW-Authenticate": "Bearer"}),
     )
     api.add_exception_handler(
+        TooManySearches,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Слишком много поисков по фото. Попробуйте через минуту",
+                "code": "too_many_searches",
+            },
+            429,
+            {"Retry-After": str(exc.retry_after)},
+        ),
+    )
+    api.add_exception_handler(
         TooManyAttempts,
         error(429, "Слишком много попыток входа. Попробуйте через 15 минут"),
     )
     api.add_exception_handler(
         Unauthorized,
         error(401, "Войдите, чтобы продолжить", {"WWW-Authenticate": "Bearer"}),
+    )
+    api.add_exception_handler(
+        EmailNotVerified,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Подтвердите почту, чтобы размещать объявления",
+                "code": "email_not_verified",
+            },
+            403,
+        ),
+    )
+    verification_errors = {
+        "token_invalid": (400, "Ссылка недействительна. Запросите новое письмо"),
+        "token_expired": (410, "Ссылка устарела. Запросите новое письмо"),
+        "token_used": (409, "Ссылка уже использована. Если почта подтверждена, просто войдите"),
+    }
+    api.add_exception_handler(
+        VerificationFailed,
+        lambda request, exc: JSONResponse(
+            {"detail": verification_errors[exc.code][1], "code": exc.code},
+            verification_errors[exc.code][0],
+        ),
+    )
+    api.add_exception_handler(
+        EmailDeliveryFailed,
+        error(502, "Не удалось отправить письмо. Попробуйте через минуту"),
+    )
+    api.add_exception_handler(
+        AlreadyVerified,
+        lambda request, exc: JSONResponse(
+            {"detail": "Почта уже подтверждена", "code": "already_verified"}, 409
+        ),
+    )
+    api.add_exception_handler(
+        TooManyEmails,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Письмо уже отправлено. Повторить можно чуть позже",
+                "code": "too_many_emails",
+            },
+            429,
+            {"Retry-After": str(exc.retry_after)},
+        ),
     )
     return api
 

@@ -4,10 +4,12 @@
 
 | Метод | Путь | Результат |
 | --- | --- | --- |
-| GET | /health | 200, `{"status":"ok","data_source":"demo"}` для проверки хостинга и пометки в интерфейсе |
+| GET | /health | 200, `{"status":"ok","data_source":"demo","features":{...}}` для проверки хостинга, пометки в интерфейсе и включённых функций |
 | POST | /auth/register | 201, `{id, email, display_name, avatar_url}`. Необязательное `display_name` (2–50 символов), без него имя «Продавец». 409 для занятого email, 422 для неверного email, имени или пароля короче 8 символов |
 | POST | /auth/login | 200, `{access_token, token_type, user}`. 401 при неверных данных, 429 после 5 неудачных попыток за 15 минут |
-| GET | /auth/me | 200, `{id, email, display_name, avatar_url}` для токена из заголовка, иначе 401 |
+| GET | /auth/me | 200, `{id, email, display_name, avatar_url, email_verified}` для токена из заголовка, иначе 401 |
+| POST | /auth/verify-email | 200, `{access_token, token_type, user}` по токену из письма. 400 `token_invalid`, 410 `token_expired`, 409 `token_used` |
+| POST | /auth/resend-verification | 202 `{sent: true}`. Только с токеном. 409 `already_verified`, 429 `too_many_emails` с `Retry-After`, 502 если провайдер не принял письмо |
 | GET | /users/me | 200, мой профиль: `{id, email, display_name, avatar_url, city, about, created_at}`. Только с токеном, иначе 401 |
 | PATCH | /users/me | 200, мой профиль после изменения `display_name`, `city`, `about`, `avatar_url`. 401 без токена, 422 при ошибке |
 | GET | /sellers/{id} | 200, публичный профиль продавца без email; 404 если нет, 422 если id не UUID |
@@ -19,6 +21,25 @@
 | GET | /listings | 200, массив объявлений, по умолчанию от новых к старым. Параметры `q`, `category`, `label`, `condition`, `price_min`, `price_max`, `sort`, `owner_id`, `limit`, `offset` |
 | GET | /listings/{id} | 200, объявление с оценкой и похожими; 404 если нет, 422 если id не UUID. Токен необязателен |
 | DELETE | /listings/{id} | 204 без тела. Только владелец: 401 без токена, 404 для чужого и отсутствующего. Фото объявления удаляется вместе с ним, если это не аватар владельца и не фото другого его объявления |
+
+## Поиск по фото
+
+`POST /search/by-photo`, multipart, поле `file` (JPEG, PNG или WebP, до 5 МБ). Вход не нужен, как для ленты. Ответ 200 — до 12 опубликованных объявлений с фото, ближайшие первыми: те же поля, что у карточки ленты, плюс `similarity` от 0 до 1. Само фото запроса не сохраняется.
+
+- 404 — поиск выключен (`PHOTO_SEARCH_ENABLED` не задан или нет модели; см. `GET /health` → `features.photo_search`).
+- 422 — пустой файл, не картинка, больше 5 МБ или не читается.
+- 429 `too_many_searches` с `Retry-After: 60` — больше 10 поисков в минуту с одного адреса.
+
+Векторы фото считаются при загрузке (`POST /photos`), старые фото индексирует `python -m app.backfill_photo_vectors`. Выбор модели и замеры — [photo-search.md](photo-search.md).
+
+## Подтверждение почты
+
+- Регистрация отправляет письмо со ссылкой `APP_URL/verify-email?token=<токен>`. Токен случайный (32 байта), в базе хранится только его SHA-256. Ссылка действует 24 часа и срабатывает один раз. Если провайдер не принял письмо, регистрация всё равно проходит (в логе — маска адреса), письмо можно запросить снова.
+- `POST /auth/verify-email` с `{"token": "..."}` подтверждает почту и сразу выдаёт токен входа, как `/auth/login`. Ошибки содержат `code`: `token_invalid` (400), `token_expired` (410), `token_used` (409).
+- `POST /auth/resend-verification` — не чаще одного письма в минуту и пяти в час на аккаунт (считается и письмо при регистрации). Иначе 429, `code: too_many_emails`, заголовок `Retry-After` в секундах.
+- `email_verified` есть только в ответах самому пользователю (`/auth/*`, `/users/me`), в публичном профиле продавца его нет. Почта в логах — только маской `i***@gmail.com`.
+- С `EMAIL_VERIFICATION_REQUIRED=true` неподтверждённый пользователь входит и смотрит всё, но `POST /listings` отвечает 403 `{"detail": "Подтвердите почту, чтобы размещать объявления", "code": "email_not_verified"}`. По умолчанию флаг выключен.
+- `GET /health` содержит `features`: `email_verification` (письма реально уходят — задан `EMAIL_PROVIDER`), `email_verification_required`, `photo_search`.
 
 ## Оценка
 

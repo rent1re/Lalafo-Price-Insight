@@ -23,6 +23,12 @@ def normalize_email(email: str) -> str:
     return email
 
 
+def mask_email(email: str) -> str:
+    """i***@gmail.com: enough to tell addresses apart in logs, not enough to read one."""
+    local, at, domain = email.partition("@")
+    return (local[:1] or "*") + "***" + at + domain if at else "***"
+
+
 def clean_profile(display_name: str, city: str, about: str) -> tuple[str, str, str]:
     """Trimmed profile fields, or ValueError naming the field that breaks the rules."""
     display_name, city, about = display_name.strip(), city.strip(), about.strip()
@@ -50,6 +56,12 @@ class User:
     about: str = ""
     created_at: datetime = field(default_factory=_now)
     avatar_url: str = ""
+    # None until the user opens the link from the confirmation email.
+    email_verified_at: datetime | None = None
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
 
     def __post_init__(self):
         if normalize_email(self.email) != self.email or not self.password_hash:
