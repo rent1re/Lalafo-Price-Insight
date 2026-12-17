@@ -14,6 +14,13 @@ from .upload_photo import MEDIA_TYPES, detect_extension
 
 MAX_QUERY_BYTES = 5_000_000  # a phone photo; it is shrunk before the model sees it
 TOP = 12
+# Only results close to the best match: «похожие», not «всё остальное по убыванию».
+# Measured on the demo photos (ml/photo_search/bench.py queries): a listing of the same category
+# is within 0.085 of the best match in 95% of cases, another category is further than 0.10 in 95%.
+MAX_GAP = 0.10
+# Below this even the best match is a different thing (noise 0.48, a page of text 0.49);
+# a photo of a listed item scores 0.72 and more. Kept low: real photos look less like the demo art.
+MIN_SCORE = 0.50
 SEARCHES_PER_MINUTE = 10
 
 
@@ -63,6 +70,9 @@ class SearchByPhoto:
         }
         found = sorted(
             self.repo.with_photos(list(urls)), key=lambda x: -urls[x.photo_url]
-        )[:top]
+        )
+        if found:
+            floor = max(MIN_SCORE, urls[found[0].photo_url] - MAX_GAP)
+            found = [x for x in found if urls[x.photo_url] >= floor][:top]
         views = with_sellers([self.pricing.view(x) for x in found], self.users)
         return [(v, round(urls[v.listing.photo_url], 3)) for v in views]
