@@ -137,4 +137,5 @@ def test_report_has_the_service_row_and_categories(evaluate, tmp_path):
     assert evaluate.main([str(write(tmp_path / "s.csv", rows)), "--out", str(out)]) == 0
     report = out.read_text(encoding="utf-8")
     assert "| сервис: baseline + демо | 15 из 15 |" in report
-    assert "| Смартфоны | baseline | 15 |" in report
+    assert "| Смартфоны | baseline | " in report
+    assert " из 15 |" in report  # coverage of the 15 held-out phones

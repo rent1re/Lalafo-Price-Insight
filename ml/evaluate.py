@@ -202,13 +202,13 @@ def table(report: dict) -> str:
 
 def category_table(report: dict) -> str:
     lines = [
-        "| Категория | Оценщик | Отложено | MAPE | В пределах ±15% |",
+        "| Категория | Оценщик | Оценено из отложенных | MAPE | В пределах ±15% |",
         "| --- | --- | ---: | ---: | ---: |",
     ]
     for name, cats in report["by_category"].items():
         for category, m in sorted(cats.items()):
             lines.append(
-                f"| {category} | {name} | {m['total']} | {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} |"
+                f"| {category} | {name} | {m['covered']} из {m['total']} | {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} |"
             )
     return "\n".join(lines)
 

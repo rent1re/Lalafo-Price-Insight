@@ -28,7 +28,10 @@ COLUMNS = [
     "price",
 ]
 # Must match StaticCategories in backend/app/infrastructure/db/seed.py.
-CATEGORIES = {"Смартфоны", "Ноутбуки", "Наушники"}
+CATEGORIES = {
+    "Смартфоны", "Ноутбуки", "Наушники", "Планшеты", "Смарт-часы", "Игровые приставки",
+    "Шины", "Велосипеды", "Детские коляски",
+}
 CONDITIONS = {"new", "like_new", "used", "broken"}
 STORAGE = {"", "64", "128", "256", "512", "1024"}
 MAX_PRICE = 10**12

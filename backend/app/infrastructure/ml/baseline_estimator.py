@@ -79,11 +79,13 @@ class BaselineEstimator(PriceEstimator):
         return key
 
     def summary(self, key):
-        """The estimate for a resolved key; a brand group (categories without models) says so."""
+        """The estimate for a resolved key. A brand group (tyres, bicycles, strollers) mixes
+        different items of one brand: measured on held-out listings its error is several times
+        the phones' (docs/validation.md), so it is always low confidence and says so."""
         found = self.summaries[key]
         if len(key) == 5:
             return found
-        return replace(found, match="brand")
+        return replace(found, match="brand", confidence="low")
 
     def estimate(self, category, brand, condition, title="", description=""):
         return self.summary(

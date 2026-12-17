@@ -49,10 +49,23 @@ WORDS = {
     "плюс": "plus", "мини": "mini", "ультра": "ultra", "галакси": "galaxy",
     "самсунг": "samsung", "редми": "redmi", "поко": "poco", "сяоми": "xiaomi",
     "аирподс": "airpods", "эирподс": "airpods", "макбук": "macbook", "эйр": "air",
+    "айпад": "ipad", "ps": "playstation", "пс": "playstation", "плейстейшн": "playstation",
+    "плейстейшен": "playstation", "сони": "sony", "иксбокс": "xbox", "нинтендо": "nintendo",
+    "вотч": "watch", "часы": "watch", "эпл": "apple",
 }
 # A model name followed by one of these is a different model (iPhone 14 + Plus = iPhone 14 Plus).
-VARIANTS = {"pro", "max", "plus", "mini", "ultra", "fe", "lite", "air", "e", "neo", "xl", "fold", "flip"}
+VARIANTS = {"pro", "max", "plus", "mini", "ultra", "fe", "lite", "air", "e", "neo", "xl", "fold", "flip", "classic"}
 PREFIXES = {"iphone", "galaxy"}
+# Categories whose listings name no model (tyres, bicycles, strollers): a row is the brand and
+# the condition, and the title must name the item itself, so a car «на шинах Michelin» or a
+# stroller «как велосипед» is not taken. Search queries are «<word> <brand>».
+BRAND_ONLY = {
+    "Шины": (re.compile(r"шин[аыу]?\b|резин|покрышк", re.I), "шины"),
+    "Велосипеды": (re.compile(r"велосипед|\bвелик", re.I), "велосипед"),
+    "Детские коляски": (re.compile(r"коляск", re.I), "коляска"),
+}
+# Tyres sold with rims are a different item.
+NOT_THE_ITEM = {"Шины": re.compile(r"диск", re.I)}
 # Brand words that make «13 Pro» or «S24» someone else's model, not an iPhone or a Galaxy.
 BRANDS = {
     "apple", "iphone", "samsung", "galaxy", "xiaomi", "redmi", "poco", "mi", "note", "google",
@@ -69,7 +82,7 @@ class Blocked(Exception):
 # Screen sizes between model words: «MacBook Air 13" M2», «15-inch MacBook Air».
 SCREEN = re.compile(r"\b\d{2}(?:[.,]\d)?\s*(?:\"|″|”|''|-?\s*inch\w*|дюйм\w*)", re.I)
 # Words sellers put inside a model name that do not change it: «MacBook Air на чипе Apple M2».
-FILLER = {"apple", "на", "чипе", "чип", "chip"}
+FILLER = {"apple", "на", "чипе", "чип", "chip", "series"}
 # Not an item for sale at a price: swaps, buy-ups, jobs, repairs.
 NOT_A_SALE = re.compile(r"обмен|скупк|скупаю|куплю|требуется|ремонт|аренд", re.I)
 
@@ -116,20 +129,25 @@ class Catalog:
     def __init__(self, path: Path = ML / "data" / "catalog.csv"):
         with path.open(encoding="utf-8-sig", newline="") as source:
             self.rows = list(csv.DictReader(source))
-        self.models = {}
+        self.models, self.brands = {}, []
         for row in self.rows:
             key = (row["category"], row["brand"], row["model"])
             self.models.setdefault(key, set()).add(row["storage_gb"])
+            if not row["model"]:
+                self.brands.append((tokens(row["brand"]), key))
         # Longest names first: «iPhone 14 Pro Max» before «iPhone 14 Pro» before «iPhone 14».
         self.names = sorted(
-            ((tokens(model), key) for key in self.models for model in [key[2]]),
+            ((tokens(model), key) for key in self.models for model in [key[2]] if model),
             key=lambda item: -len(item[0]),
         )
 
     def queries(self) -> list[str]:
         seen, out = set(), []
         for row in self.rows:
-            q = f"{row['model']} {row['storage_gb']}".strip()
+            if row["model"]:
+                q = f"{row['model']} {row['storage_gb']}".strip()
+            else:
+                q = f"{BRAND_ONLY[row['category']][1]} {row['brand']}"
             if q not in seen:
                 seen.add(q)
                 out.append(q)
@@ -137,9 +155,11 @@ class Catalog:
 
     def match(self, title: str):
         words = tokens(title)
+        # Filler words («apple») are dropped from tokens, but they still name a brand.
+        named = set(words) | set(re.findall(r"[a-z]+", title.casefold()))
         for name, key in self.names:
             # «14 про макс» means an iPhone only when the title names no brand at all.
-            short = name[0] in PREFIXES and len(name) > 2 and not BRANDS & set(words)
+            short = name[0] in PREFIXES and len(name) > 2 and not BRANDS & named
             for alias in (name, name[1:] if short else None):
                 if not alias:
                     continue
@@ -150,7 +170,21 @@ class Catalog:
                     if following in VARIANTS:
                         continue
                     return key
-        return None
+        return self.match_brand(title, words)
+
+    def match_brand(self, title: str, words: list[str]):
+        """A brand-only category: the title names one such item and exactly one known brand."""
+        items = [c for c, (word, _) in BRAND_ONLY.items() if word.search(title)]
+        if len(items) != 1:
+            return None  # «коляска для велосипеда»: not sure what is sold
+        found = {
+            key
+            for brand, key in self.brands
+            if BRAND_ONLY[key[0]][0].search(title)
+            and not (key[0] in NOT_THE_ITEM and NOT_THE_ITEM[key[0]].search(title))
+            and any(words[i : i + len(brand)] == brand for i in range(len(words)))
+        }
+        return found.pop() if len(found) == 1 else None
 
 
 def page_items(html: str) -> list[dict]:
