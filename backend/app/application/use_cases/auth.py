@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Callable
 from app.application.ports import (
     EmailTaken,
     LoginAttempts,
@@ -38,8 +39,14 @@ class Session:
 
 
 class RegisterUser:
-    def __init__(self, users: UserRepository, hasher: PasswordHasher):
-        self.users, self.hasher = users, hasher
+    def __init__(
+        self,
+        users: UserRepository,
+        hasher: PasswordHasher,
+        on_registered: Callable[[User], None] | None = None,
+    ):
+        # on_registered: the confirmation email (SendVerification.after_registration).
+        self.users, self.hasher, self.on_registered = users, hasher, on_registered
 
     def execute(
         self, email: str, password: str, display_name: str | None = None
@@ -58,9 +65,12 @@ class RegisterUser:
             )
         if self.users.by_email(email) is not None:
             raise EmailTaken(email)
-        return self.users.add(
+        user = self.users.add(
             User(email, self.hasher.hash(password), display_name=name)
         )
+        if self.on_registered is not None:
+            self.on_registered(user)
+        return user
 
 
 class LoginUser:

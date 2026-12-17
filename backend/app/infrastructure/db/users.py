@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import timezone
 from threading import Lock
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -17,7 +18,13 @@ def _user(row: UserRow) -> User:
         about=row.about,
         created_at=row.created_at,
         avatar_url=row.avatar_url,
+        email_verified_at=_utc(row.email_verified_at),
     )
+
+
+def _utc(at):
+    # SQLite returns naive datetimes; they were stored in UTC.
+    return at.replace(tzinfo=timezone.utc) if at and at.tzinfo is None else at
 
 
 class SQLUserRepository(UserRepository):
@@ -37,6 +44,7 @@ class SQLUserRepository(UserRepository):
                         about=user.about,
                         created_at=user.created_at,
                         avatar_url=user.avatar_url,
+                        email_verified_at=user.email_verified_at,
                     )
                 )
         except IntegrityError:
@@ -57,6 +65,15 @@ class SQLUserRepository(UserRepository):
         with self.sessions() as session:
             rows = session.scalars(select(UserRow).where(UserRow.id.in_(ids)))
             return {row.id: _user(row) for row in rows}
+
+    def mark_verified(self, id, at):
+        with self.sessions.begin() as session:
+            row = session.get(UserRow, id)
+            if row is None:
+                return None
+            if row.email_verified_at is None:
+                row.email_verified_at = at
+            return _user(row)
 
     def update_profile(self, user):
         with self.sessions.begin() as session:
@@ -89,6 +106,15 @@ class InMemoryUserRepository(UserRepository):
     def get_many(self, ids):
         with self.lock:
             return {i: self.items[i] for i in ids if i in self.items}
+
+    def mark_verified(self, id, at):
+        with self.lock:
+            stored = self.items.get(id)
+            if stored is None:
+                return None
+            if stored.email_verified_at is None:
+                self.items[id] = replace(stored, email_verified_at=at)
+            return self.items[id]
 
     def update_profile(self, user):
         with self.lock:

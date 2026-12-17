@@ -5,8 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import Settings
-from app.application.dto import DataSource, ListingSource
+from app.application.dto import DataSource, Features, ListingSource
 from app.application.ports import (
+    EmailDeliveryFailed,
     EmailTaken,
     EstimateUnavailable,
     InvalidPhoto,
@@ -37,6 +38,14 @@ from app.application.use_cases.sellers import (
     GetSellerProfile,
     InvalidProfile,
     UpdateProfile,
+)
+from app.application.use_cases.verify_email import (
+    AlreadyVerified,
+    EmailNotVerified,
+    SendVerification,
+    TooManyEmails,
+    VerificationFailed,
+    VerifyEmail,
 )
 from app.domain.services import PriceLabeler
 from app.infrastructure.auth.attempts import InMemoryLoginAttempts
@@ -134,9 +143,34 @@ def build_tokens(settings: Settings) -> JwtTokenService:
         raise RuntimeError(f"JWT_SECRET is too short: {exc}") from None
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def build_email_sender(settings: Settings):
+    """Brevo when EMAIL_PROVIDER=brevo; otherwise the log (development, tests, no key yet).
+
+    EMAIL_PROVIDER=console also writes to the log but turns the confirmation UI on: for local checks.
+    """
+    from app.infrastructure.email.senders import BrevoEmailSender, ConsoleEmailSender
+
+    if settings.email_provider == "brevo":
+        return BrevoEmailSender(
+            settings.brevo_api_key, settings.email_from, settings.email_from_name
+        )
+    if settings.email_provider not in ("", "console"):
+        raise ValueError("EMAIL_PROVIDER must be brevo, console or empty")
+    return ConsoleEmailSender(
+        show_text=settings.email_provider == "console" or settings.app_env == "development"
+    )
+
+
+def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
     config = settings or Settings.from_env()
     tokens = build_tokens(config)
+    sender = email_sender or build_email_sender(config)
+    features = Features(
+        email_verification=bool(config.email_provider) or email_sender is not None,
+        email_verification_required=config.email_verification_required,
+    )
+    if features.email_verification_required and not features.email_verification:
+        log.warning("EMAIL_VERIFICATION_REQUIRED without EMAIL_PROVIDER: links go to the log only")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -156,7 +190,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             users = SQLUserRepository(sessions)
             market = SQLMarketData(sessions)
             photos = SQLPhotoStorage(sessions)
+            from app.infrastructure.db.verification import SQLVerificationStore
+
+            verifications = SQLVerificationStore(sessions)
         else:
+            from app.infrastructure.db.verification import InMemoryVerificationStore
+
+            verifications = InMemoryVerificationStore()
             from app.infrastructure.db.photos import InMemoryPhotoStorage
 
             repo = InMemoryListingRepository()
@@ -172,20 +212,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tuple(rest),
         )
         hasher = ScryptPasswordHasher()
+        send_verification = SendVerification(verifications, sender, config.app_url)
         try:
             app.state.cases = UseCases(
-                CreateListing(repo, pricing, users),
+                CreateListing(
+                    repo, pricing, users, config.email_verification_required
+                ),
                 DeleteListing(repo),
                 ListListings(repo, pricing, users),
                 pricing,
                 GetCategories(cats),
-                RegisterUser(users, hasher),
+                RegisterUser(users, hasher, send_verification.after_registration),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
                 UploadPhoto(photos),
                 GetListing(repo, pricing, users),
                 GetSellerProfile(users, repo),
                 UpdateProfile(users, photos),
+                send_verification,
+                VerifyEmail(verifications, users, tokens),
+                features,
             )
             yield
         finally:
@@ -246,6 +292,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.add_exception_handler(
         Unauthorized,
         error(401, "Войдите, чтобы продолжить", {"WWW-Authenticate": "Bearer"}),
+    )
+    api.add_exception_handler(
+        EmailNotVerified,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Подтвердите почту, чтобы размещать объявления",
+                "code": "email_not_verified",
+            },
+            403,
+        ),
+    )
+    verification_errors = {
+        "token_invalid": (400, "Ссылка недействительна. Запросите новое письмо"),
+        "token_expired": (410, "Ссылка устарела. Запросите новое письмо"),
+        "token_used": (409, "Ссылка уже использована. Если почта подтверждена, просто войдите"),
+    }
+    api.add_exception_handler(
+        VerificationFailed,
+        lambda request, exc: JSONResponse(
+            {"detail": verification_errors[exc.code][1], "code": exc.code},
+            verification_errors[exc.code][0],
+        ),
+    )
+    api.add_exception_handler(
+        EmailDeliveryFailed,
+        error(502, "Не удалось отправить письмо. Попробуйте через минуту"),
+    )
+    api.add_exception_handler(
+        AlreadyVerified,
+        lambda request, exc: JSONResponse(
+            {"detail": "Почта уже подтверждена", "code": "already_verified"}, 409
+        ),
+    )
+    api.add_exception_handler(
+        TooManyEmails,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Письмо уже отправлено. Повторить можно чуть позже",
+                "code": "too_many_emails",
+            },
+            429,
+            {"Retry-After": str(exc.retry_after)},
+        ),
     )
     return api
 

@@ -94,6 +94,18 @@ class SellerProfile:
     listings_count: int
 
 
+
+@dataclass(frozen=True)
+class Features:
+    """Switches from the environment that the UI needs to know about (GET /api/health)."""
+
+    # Confirmation emails really go out (a provider is set), so the UI may ask for them.
+    email_verification: bool = False
+    # Publishing waits for a confirmed address (EMAIL_VERIFICATION_REQUIRED).
+    email_verification_required: bool = False
+    photo_search: bool = False
+
+
 __all__ = [
     "Condition",
     "DataSource",
@@ -107,6 +119,7 @@ __all__ = [
     "SellerView",
     "SellerProfile",
     "User",
+    "Features",
     "EstimateView",
     "FeedFilter",
     "FeedSort",
