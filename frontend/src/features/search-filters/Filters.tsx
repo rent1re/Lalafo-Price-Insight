@@ -5,12 +5,11 @@ import { ChevronIcon, SearchIcon } from "../../shared/ui/icons";
 export type FilterValue = { q: string; category: string; label: Label | "" };
 
 // Search applies itself after a short pause in typing (or on Enter); the selects apply at once.
+// Categories are chosen in the CategoryBar above.
 export function Filters({
-  categories,
   value,
   change,
 }: {
-  categories: string[];
   value: FilterValue;
   change: (next: FilterValue) => void;
 }) {
@@ -39,21 +38,6 @@ export function Filters({
           placeholder="Поиск по названию товара"
           aria-label="Поиск по названию товара"
         />
-      </label>
-      <label className="select">
-        <select
-          value={value.category}
-          aria-label="Категория"
-          onChange={(e) => change({ ...value, category: e.target.value })}
-        >
-          <option value="">Категория: все</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <ChevronIcon size={18} />
       </label>
       <label className="select">
         <select
