@@ -213,3 +213,38 @@ def test_clean_rechecks_conditions():
     wrong = row(20000, "https://lalafo.kg/a/1", condition="new", title="iPhone 14 128 батарея новая")
     kept, report = clean_listings.clean([wrong], condition=lalafo.condition_of)
     assert kept == [] and report["mismatch"] == 1
+
+
+def ad(title, description="", price=70000, label="Ноутбуки"):
+    return dict(title=title, description=description, price=price, currency="KGS", ad_label=label,
+                url="/bishkek/ads/x-id-1")
+
+
+def test_laptop_model_and_storage_from_the_description_are_named_in_the_title(catalog):
+    item = ad("Для программирования, Б/у, Apple M2, ОЗУ, RAM: 16 ГБ",
+              "Срочно! MacBook Air M2 (16/256), звоните 0700 000 000")
+    r = lalafo.to_row(item, catalog, "2026-12-17")
+    assert (r["model"], r["storage_gb"], r["condition"]) == ("MacBook Air M2", "256", "used")
+    assert r["title"].endswith("· MacBook Air M2 256 ГБ") and r["description"] == ""
+    assert "0700" not in repr(r)
+
+
+@pytest.mark.parametrize("title, model, storage", [
+    ('Apple MacBook Air 13" M2 (2022) 8/256 ГБ, б/у', "MacBook Air M2", "256"),
+    ("MacBook Air на чипе Apple M2, 8/512, новый", "MacBook Air M2", "512"),
+])
+def test_screen_sizes_and_filler_words_inside_laptop_names(catalog, title, model, storage):
+    r = lalafo.to_row(ad(title), catalog, "2026-12-17")
+    assert (r["model"], r["storage_gb"]) == (model, storage)
+
+
+@pytest.mark.parametrize("title", [
+    "Обмен на айфон 13 про, б/у", "Скупка iPhone 14 128 б/у дорого", "Куплю iPhone 15 128 б/у",
+])
+def test_swaps_and_buy_ups_are_not_prices(catalog, title):
+    assert lalafo.to_row(ad(title, label="Мобильные телефоны"), catalog, "2026-12-17") is None
+
+
+def test_condition_is_never_read_from_the_description(catalog):
+    item = ad("Samsung Galaxy A55 128 ГБ", "Идеальный смартфон для тех, кто любит фото", label="Мобильные телефоны")
+    assert lalafo.to_row(item, catalog, "2026-12-17") is None
