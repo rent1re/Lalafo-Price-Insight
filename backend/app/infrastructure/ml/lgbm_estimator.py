@@ -31,7 +31,7 @@ class LgbmEstimator(PriceEstimator):
 
     def estimate(self, category, brand, condition, title="", description=""):
         key = self.baseline.resolve(category, brand, condition, title, description)
-        summary = self.baseline.summaries[key]
+        summary = self.baseline.summary(key)
         if len(key) != 5:
             return summary
         _, condition, _, model, storage = key

@@ -2,6 +2,7 @@ import csv
 from os import PathLike
 import re
 from collections import defaultdict
+from dataclasses import replace
 from statistics import quantiles, median
 from app.application.ports import PriceEstimator, EstimateUnavailable
 from app.domain.value_objects import PriceEstimate
@@ -101,7 +102,18 @@ class BaselineEstimator(PriceEstimator):
             return key[:2]
         raise EstimateUnavailable(category)
 
+    def summary(self, key):
+        """The estimate for a resolved key. A fallback to the whole brand or category mixes
+        different models: however many listings it has, its price says little about this item,
+        so its confidence is always low and it says what it matched."""
+        found = self.summaries[key]
+        if len(key) == 5:
+            return found
+        return replace(
+            found, confidence="low", match="brand" if len(key) == 3 else "category"
+        )
+
     def estimate(self, category, brand, condition, title="", description=""):
-        return self.summaries[
+        return self.summary(
             self.resolve(category, brand, condition, title, description)
-        ]
+        )

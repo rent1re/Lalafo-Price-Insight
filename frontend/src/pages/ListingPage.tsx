@@ -181,9 +181,11 @@ export function ListingPage({ id }: { id: string }) {
               label={item.label}
             />
             <p>
-              Для быстрой продажи: {money(item.quick_sale_price)}. Оценка по{" "}
-              {item.sample_size} похожим, надёжность{" "}
-              {confidence[item.confidence]}. {dataNotes[item.data_source]}.
+              Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
+              {item.match === "brand" || item.match === "category"
+                ? `Модель не распознана: ориентир по всем объявлениям ${item.match === "brand" ? "бренда" : "категории"}, надёжность низкая.`
+                : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
+              {dataNotes[item.data_source]}.
             </p>
           </section>
 

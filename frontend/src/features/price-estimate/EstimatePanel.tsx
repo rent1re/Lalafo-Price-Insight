@@ -120,11 +120,20 @@ function Numbers({
         price={estimate.label ? price : undefined}
         label={estimate.label}
       />
-      {estimate.confidence === "low" && (
+      {estimate.match === "brand" || estimate.match === "category" ? (
         <p className="estimate__low">
-          Мало данных: оценка по {estimate.sample_size} похожим объявлениям,
-          ориентируйтесь на диапазон.
+          Точную модель не нашли: это ориентир по всем объявлениям{" "}
+          {estimate.match === "brand" ? "бренда" : "категории"}, разброс
+          большой. Укажите модель и память в названии, например «iPhone 13 128
+          ГБ».
         </p>
+      ) : (
+        estimate.confidence === "low" && (
+          <p className="estimate__low">
+            Мало данных: оценка по {estimate.sample_size} похожим объявлениям,
+            ориентируйтесь на диапазон.
+          </p>
+        )
       )}
       <div className="estimate__actions">
         <button
