@@ -66,10 +66,18 @@ class Blocked(Exception):
     """The site said stop (403, 429, 503, captcha): the run ends, nothing is retried."""
 
 
+# Screen sizes between model words: «MacBook Air 13" M2», «15-inch MacBook Air».
+SCREEN = re.compile(r"\b\d{2}(?:[.,]\d)?\s*(?:\"|″|”|''|-?\s*inch\w*|дюйм\w*)", re.I)
+# Words sellers put inside a model name that do not change it: «MacBook Air на чипе Apple M2».
+FILLER = {"apple", "на", "чипе", "чип", "chip"}
+# Not an item for sale at a price: swaps, buy-ups, jobs, repairs.
+NOT_A_SALE = re.compile(r"обмен|скупк|скупаю|куплю|требуется|ремонт|аренд", re.I)
+
+
 def tokens(text: str) -> list[str]:
-    text = text.casefold().replace("ё", "е").replace("+", " plus ")
+    text = SCREEN.sub(" ", text.casefold().replace("ё", "е")).replace("+", " plus ")
     words = re.findall(r"[a-z]+|\d+|[а-я]+", text)
-    return [WORDS.get(w, w) for w in words]
+    return [w for w in (WORDS.get(w, w) for w in words) if w not in FILLER]
 
 
 def storage_of(text: str) -> str:
@@ -77,6 +85,9 @@ def storage_of(text: str) -> str:
     match = re.search(r"\b(1|2)\s*(?:tb|тб)\b", text)
     if match:
         return "1024" if match.group(1) == "1" else ""
+    match = re.search(r"\b\d{1,2}\s*(?:gb|гб)?\s*/\s*(128|256|512|1024)\b", text)  # RAM/SSD: «8/256»
+    if match:
+        return match.group(1)
     for match in re.finditer(r"\b(64|128|256|512|1024)\s*(?:gb|гб|g|г)?\b", text):
         return match.group(1)
     return ""
@@ -166,14 +177,21 @@ def to_row(item: dict, catalog: Catalog, today: str) -> dict | None:
         return None
     if not isinstance(price, int) or price <= 0:
         return None
-    if SKIP_LABELS.search(item.get("ad_label") or ""):
+    if SKIP_LABELS.search(item.get("ad_label") or "") or NOT_A_SALE.search(title):
         return None
+    # Lalafo builds some titles from form fields («Для программирования, Б/у, Apple M2, ОЗУ…»):
+    # then the model and storage are only in the description. It is read, never stored.
+    description = PHONE.sub("", item.get("description") or "")[:400]
     key = catalog.match(title)
+    from_description = key is None
+    if from_description:
+        key = catalog.match(description[:150])
     if key is None:
         return None
     category, brand, model = key
-    storage = storage_of(title)
     sizes = catalog.models[key]
+    storage = storage_of(title) or storage_of(description)
+    from_description = from_description or (sizes != {""} and not storage_of(title))
     if sizes != {""} and storage not in STORAGE:
         return None  # a phone or laptop without stated storage: the price says too little
     if sizes == {""}:
@@ -182,6 +200,9 @@ def to_row(item: dict, catalog: Catalog, today: str) -> dict | None:
     if condition is None:
         return None
     title = re.sub(r"\s+", " ", PHONE.sub("", title)).strip()[:200]
+    if from_description:
+        # Keep the dataset self-checking: the title then names what was read from the description.
+        title = f"{title} · {model}" + (f" {storage} ГБ" if storage else "")
     return dict(
         source_url=BASE + url.split("?")[0], collected_at=today, category=category,
         brand=brand, model=model, storage_gb=storage, condition=condition,

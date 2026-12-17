@@ -53,12 +53,22 @@ class MarketDataRepository(ABC):
 
 
 class SimilarListings(ABC):
-    """Market listings to compare with, closest in price to the estimate first."""
+    """Market listings to compare with: the same model first, then closest in price."""
 
     @abstractmethod
     def find(
-        self, category: str, brand: str, condition: str, near: int, limit: int
-    ) -> list[SimilarListing]: ...
+        self,
+        category: str,
+        brand: str,
+        condition: str,
+        near: int,
+        limit: int,
+        title: str = "",
+        description: str = "",
+        same_model_only: bool = False,
+    ) -> list[SimilarListing]:
+        """With same_model_only, only listings of the model named in title or description;
+        none if it names no model these listings have."""
 
 
 class CategoryRepository(ABC):

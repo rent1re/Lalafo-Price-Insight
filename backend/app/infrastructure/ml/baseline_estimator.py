@@ -1,31 +1,11 @@
 import csv
 from os import PathLike
-import re
 from collections import defaultdict
 from dataclasses import replace
 from statistics import quantiles, median
 from app.application.ports import PriceEstimator, EstimateUnavailable
 from app.domain.value_objects import PriceEstimate
-
-
-def normalize(text):
-    text = (
-        text.casefold()
-        .replace("айфон", "iphone")
-        .replace("про", "pro")
-        .replace("макс", "max")
-    )
-    return " ".join(re.findall(r"[a-zа-яё]+|\d+", text))
-
-
-def capacity(text):
-    match = re.search(r"\b(1|64|128|256|512|1024)\s*(tb|тб|gb|гб)?\b", text.casefold())
-    if not match:
-        return None
-    size, unit = match.groups()
-    if size == "1":
-        return "1024" if unit in ("tb", "тб") else None
-    return size
+from app.infrastructure.ml.models import ModelIndex, brand_key, capacity, normalize  # noqa: F401
 
 
 def read_csv(path) -> list[dict]:
@@ -39,21 +19,17 @@ class BaselineEstimator(PriceEstimator):
     def __init__(self, data):
         rows = read_csv(data) if isinstance(data, (str, PathLike)) else data
         groups = defaultdict(list)
-        self.catalog = defaultdict(dict)
+        self.index = ModelIndex(rows)
         for row in rows:
             category, brand, condition = (
                 row["category"],
-                row["brand"].casefold(),
+                brand_key(row["brand"]),
                 row["condition"],
             )
             model, storage = row.get("model") or "", row.get("storage_gb") or ""
             price = int(row["price"])
             if price <= 0:
                 raise ValueError("Expected positive prices")
-            self.catalog[category, brand].setdefault(model, [])
-            sizes = self.catalog[category, brand][model]
-            if storage not in sizes:
-                sizes.append(storage)
             groups[category, condition].append(price)
             groups[category, condition, brand].append(price)
             groups[category, condition, brand, model, storage].append(price)
@@ -78,23 +54,12 @@ class BaselineEstimator(PriceEstimator):
         )
 
     def resolve(self, category, brand, condition, title, description):
-        brand = brand.strip().casefold()
-        models = self.catalog.get((category, brand), {})
-        for text in (title, description):
-            normalized = " " + normalize(text) + " "
-            for model in sorted(models, key=len, reverse=True):
-                name = normalize(model)
-                aliases = [name]
-                if name.startswith(("iphone ", "galaxy ")):
-                    aliases.append(name.split(" ", 1)[1])
-                if any(f" {alias} " in normalized for alias in aliases):
-                    sizes = models[model]
-                    size = capacity(title) or capacity(description)
-                    if size not in sizes:
-                        size = sizes[0]
-                    key = (category, condition, brand, model, size)
-                    if key in self.summaries:
-                        return key
+        brand = brand_key(brand)
+        found = self.index.identify(category, brand, title, description)
+        if found:
+            key = (category, condition, brand, *found)
+            if key in self.summaries:
+                return key
         key = (category, condition, brand)
         if key in self.summaries:
             return key

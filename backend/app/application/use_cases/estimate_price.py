@@ -93,18 +93,30 @@ class EstimatePrice:
             if data.price is None
             else self.labeler.label(data.price, estimate.market_price)
         )
-        similar = ()
-        if market.similar is not None:
-            similar = tuple(
-                market.similar.find(
-                    data.category,
-                    data.brand,
-                    data.condition.value,
-                    estimate.market_price,
-                    SIMILAR_LIMIT,
-                )
-            )
+        similar = self._similar(data, estimate, market)
         return EstimateView(estimate, label, market.data_source, similar)
+
+    def _similar(self, data, estimate, market) -> tuple:
+        """Listings of the same model from the best data that has them (real Lalafo listings
+        with links first), even when the price came from another market; otherwise the
+        pricing market's listings closest to the estimate."""
+        args = (
+            data.category,
+            data.brand,
+            data.condition.value,
+            estimate.market_price,
+            SIMILAR_LIMIT,
+        )
+        texts = dict(title=data.title, description=data.description)
+        for other in self.markets:
+            if other.similar is None:
+                continue
+            same = other.similar.find(*args, **texts, same_model_only=True)
+            if same:
+                return tuple(same)
+        if market.similar is None:
+            return ()
+        return tuple(market.similar.find(*args, **texts))
 
     def view(self, listing: Listing) -> ListingView:
         market = self.execute(listing).market_price
