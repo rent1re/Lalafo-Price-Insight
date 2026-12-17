@@ -21,6 +21,11 @@ class InMemoryListingRepository(ListingRepository):
         with self.lock:
             return self.items.pop(id, None) is not None
 
+    def with_photos(self, photo_urls):
+        wanted = set(photo_urls)
+        with self.lock:
+            return [x for x in self.items.values() if x.photo_url in wanted]
+
     def count_by_owner(self, owner_id):
         with self.lock:
             return sum(x.owner_id == owner_id for x in self.items.values())

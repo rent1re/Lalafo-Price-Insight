@@ -72,6 +72,8 @@ docs/                api.md (контракт), architecture.md
 4. Метка: `price / market_price` < 0.85 → `below_market`, > 1.15 → `overpriced`, иначе `fair`. Границы входят в `fair`.
 5. Ошибки: неизвестная категория и невалидный ввод дают 422, отсутствие данных для оценки 503, удаление несуществующего или чужого объявления 404, нет или неверный токен 401, занятый email 409, слишком много попыток входа 429.
 6. Авторизация: `RegisterUser`, `LoginUser`, `GetCurrentUser` в `application/use_cases/auth.py`. Порты `UserRepository`, `PasswordHasher` (scrypt), `TokenService` (PyJWT HS256, 24 ч, секрет ≥ 32 байт), `LoginAttempts` (5 неудач за 15 минут, в памяти). Реализации лежат в `infrastructure/auth` и `infrastructure/db/users.py`.
+6a. Подтверждение почты (`application/use_cases/verify_email.py`): регистрация шлёт ссылку `APP_URL/verify-email?token=…` через порт `EmailSender` (`BrevoEmailSender` или `ConsoleEmailSender`). В БД только SHA-256 токена (`email_verifications`), 24 ч, одноразовый. `POST /auth/verify-email` подтверждает и выдаёт токен входа, `POST /auth/resend-verification` — не чаще раза в минуту и 5 в час. Вход без подтверждения разрешён. Миграция 0006 пометила всех прежних пользователей подтверждёнными. Почту в логах пишем только маской `mask_email` (i***@gmail.com). `/api/health` отдаёт `features`, чтобы UI не показывал выключенное.
+6b. Векторы фото (`application/use_cases/photo_vectors.py`): при включённом поиске `UploadPhoto` сразу считает вектор через порт `ImageEmbedder` (`infrastructure/vision/onnx_embedder.py`, MobileNetV2, 1280 float16 в `photos.embedding`). Ошибка модели не ломает загрузку. Старые фото индексирует `python -m app.backfill_photo_vectors` (start.sh запускает его в фоне при включённом флаге). numpy, Pillow и onnxruntime разрешены только слою infrastructure.
 7. Рыночные данные: одна таблица `listings` с полем `source`: `user` (обязателен `owner_id`), `lalafo` (уникальный `source_url`), `synthetic`. `python -m app.seed_market` идемпотентно грузит `demo.csv` и `listings.csv`. `main.market_rows` берёт `lalafo`, если таких строк ≥ 50, иначе `synthetic`. Объявления пользователей в оценку и `similar` не попадают. Без `DATABASE_URL` строки берутся из CSV `DATASET`.
 
 ### Оценщики (`ESTIMATOR`)
@@ -116,6 +118,7 @@ python ml/train.py                         # создаёт ml/artifacts/model.j
 cd backend && python -m pytest -q
 cd backend && alembic upgrade head          # схема PostgreSQL, нужен DATABASE_URL
 cd backend && python -m app.seed_market      # рыночные данные в БД, идемпотентно
+cd backend && python scripts/seed_demo_listings.py --api-url http://localhost:8000 [--dry-run | --delete-demo]  # демо-лента, см. ниже
 cd backend && python -m uvicorn app.main:app --reload
 python ml/analyze_survey.py ml/data/raw/survey.csv   # сводка опроса → docs/evidence/survey-summary.md
 cd frontend && npm ci && npm run dev
@@ -134,11 +137,16 @@ cd frontend && npm run build               # tsc + vite, обязательно 
 | бэкенд | `PORT` | Порт uvicorn в Docker, по умолчанию 8000 |
 | бэкенд | `JWT_SECRET` | Обязателен вне разработки, от 32 байт. В разработке генерируется случайный при старте |
 | бэкенд | `APP_ENV` | `development` по умолчанию; на Render `production` |
+| бэкенд | `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `APP_URL` | Письма подтверждения через Brevo (HTTP API, `docs/email.md`). Пустой `EMAIL_PROVIDER` — ссылка печатается в лог с маской адреса |
+| бэкенд | `PHOTO_SEARCH_ENABLED`, `PHOTO_MODEL` | Поиск по фото (`docs/photo-search.md`). По умолчанию `false`: модель не загружается. Модель готовит стадия `model` в Dockerfile; без неё флаг ничего не включает |
+| бэкенд | `EMAIL_VERIFICATION_REQUIRED` | `true` — публикация только с подтверждённой почтой (403 `email_not_verified`). По умолчанию `false` |
 | фронтенд | `VITE_API_URL` | Адрес бэкенда без слэша. Пусто означает относительный `/api`. Вшивается при сборке |
 
 `GET /api/health` возвращает `{"status":"ok","data_source":"demo"}` и служит health check для хостинга. По `data_source` фронтенд выбирает пометку в шапке.
 
 ## 7. Данные и обучение
+
+- **Демо-объявления** (`backend/scripts/seed_demo_listings.py`): 45 объявлений, по 5 на категорию, от аккаунта «Демо продавец» (Бишкек) через публичный API. Учётные данные только из окружения: `DEMO_SELLER_EMAIL` + `DEMO_SELLER_PASSWORD` или `DEMO_SELLER_TOKEN`. Повторный запуск пропускает заголовки, которые уже есть у демо-продавца. `--dry-run` только печатает план, `--delete-demo` удаляет объявления демо-продавца; скрипт отказывается работать с аккаунтом под другим именем. Фото рисует сам скрипт (Pillow, только в `requirements-dev.txt`), чужие фото, в том числе с Lalafo, не используем. Это `source=user`, в оценку и обучение они не попадают. Засев прода — только с «да» лида: `--api-url https://lalafo-price-insight-api.onrender.com`.
 
 - Колонки CSV: `category, brand, model, storage_gb, condition, title, description, price`. `condition` принимает значения `new | like_new | used | broken`, цена целая, больше нуля, в сомах.
 - Категории в CSV должны совпадать с `StaticCategories` в `infrastructure/db/seed.py` и `CATEGORIES` в `ml/validate_dataset.py`: Смартфоны, Ноутбуки, Наушники, Планшеты, Смарт-часы, Игровые приставки, Шины, Велосипеды, Детские коляски. Новую категорию добавляй во все места, модели — в `ml/data/catalog.csv`.

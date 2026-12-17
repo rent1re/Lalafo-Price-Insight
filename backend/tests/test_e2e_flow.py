@@ -143,7 +143,11 @@ def test_e2e_chain_with_listings_csv_baseline(tmp_path):
         dataset="listings.csv",
     )
     with TestClient(create_app(settings)) as client:
-        assert client.get("/api/health").json() == {"status": "ok", "data_source": "real"}
+        assert client.get("/api/health").json() == {
+            "status": "ok",
+            "data_source": "real",
+            "features": {"email_verification": False, "email_verification_required": False, "photo_search": False},
+        }
         _run_e2e_chain(client)
 
 
