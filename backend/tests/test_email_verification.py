@@ -210,7 +210,7 @@ def test_brevo_request(monkeypatch):
         def __exit__(self, *a):
             return False
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, context=None):
         seen["url"], seen["headers"], seen["body"] = request.full_url, request.headers, request.data
         return Response()
 

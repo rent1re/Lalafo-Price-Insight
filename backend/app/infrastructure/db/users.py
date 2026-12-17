@@ -1,10 +1,10 @@
 from dataclasses import replace
 from datetime import timezone
 from threading import Lock
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from app.application.ports import EmailTaken, UserRepository
-from app.domain.entities import User
+from app.domain.entities import VIA_EMAIL, VIA_MIGRATION, User
 from .models import UserRow
 
 
@@ -19,6 +19,7 @@ def _user(row: UserRow) -> User:
         created_at=row.created_at,
         avatar_url=row.avatar_url,
         email_verified_at=_utc(row.email_verified_at),
+        email_verified_via=row.email_verified_via or "",
     )
 
 
@@ -45,6 +46,7 @@ class SQLUserRepository(UserRepository):
                         created_at=user.created_at,
                         avatar_url=user.avatar_url,
                         email_verified_at=user.email_verified_at,
+                        email_verified_via=user.email_verified_via or None,
                     )
                 )
         except IntegrityError:
@@ -73,7 +75,25 @@ class SQLUserRepository(UserRepository):
                 return None
             if row.email_verified_at is None:
                 row.email_verified_at = at
+            row.email_verified_via = VIA_EMAIL
             return _user(row)
+
+    def verified_by_migration(self):
+        with self.sessions() as session:
+            stmt = (
+                select(UserRow)
+                .where(UserRow.email_verified_via == VIA_MIGRATION)
+                .order_by(UserRow.created_at)
+            )
+            return [_user(r) for r in session.scalars(stmt)]
+
+    def set_verification(self, id, at, via):
+        with self.sessions.begin() as session:
+            session.execute(
+                update(UserRow)
+                .where(UserRow.id == id)
+                .values(email_verified_at=at, email_verified_via=via or None)
+            )
 
     def update_profile(self, user):
         with self.sessions.begin() as session:
@@ -112,9 +132,23 @@ class InMemoryUserRepository(UserRepository):
             stored = self.items.get(id)
             if stored is None:
                 return None
-            if stored.email_verified_at is None:
-                self.items[id] = replace(stored, email_verified_at=at)
+            self.items[id] = replace(
+                stored,
+                email_verified_at=stored.email_verified_at or at,
+                email_verified_via=VIA_EMAIL,
+            )
             return self.items[id]
+
+    def verified_by_migration(self):
+        with self.lock:
+            return [u for u in self.items.values() if u.email_verified_via == VIA_MIGRATION]
+
+    def set_verification(self, id, at, via):
+        with self.lock:
+            if id in self.items:
+                self.items[id] = replace(
+                    self.items[id], email_verified_at=at, email_verified_via=via
+                )
 
     def update_profile(self, user):
         with self.lock:

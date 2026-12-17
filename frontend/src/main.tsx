@@ -116,15 +116,12 @@ function App() {
     }
   }, [route.name, user]);
   useEffect(() => setMenu(false), [route.name]);
-  // Sessions saved before profiles, avatars or email confirmation lack those fields: fetch once.
+  // The saved session is a snapshot from login: the name, avatar or the email confirmation may
+  // have changed since (old accounts are asked to confirm later). Refresh once per account load.
+  const refreshed = useRef("");
   useEffect(() => {
-    if (
-      !user ||
-      (user.display_name &&
-        user.avatar_url !== undefined &&
-        user.email_verified !== undefined)
-    )
-      return;
+    if (!user || refreshed.current === user.id) return;
+    refreshed.current = user.id;
     api
       .me()
       .then((me) =>
@@ -280,7 +277,7 @@ function App() {
                 : "Подтвердите почту: ссылка в письме, которое мы отправили."}
             </span>
             <a className="link" {...linkTo("/check-email")}>
-              Письмо не пришло?
+              Отправить письмо ещё раз
             </a>
           </div>
         )}
