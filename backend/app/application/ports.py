@@ -44,6 +44,21 @@ class MarketDataRepository(ABC):
     def rows(self, source: ListingSource) -> list[dict]:
         """Rows with category, brand, model, storage_gb, condition, title, description, price."""
 
+    def upsert_rows(self, rows: list[dict]) -> int:
+        return 0
+
+
+class LiveMarketTracker(ABC):
+    """Tracks live device prices across external sites in real time."""
+
+    @abstractmethod
+    def search(
+        self, category: str, brand: str, title: str, limit: int = 8
+    ) -> list[dict]: ...
+
+    @abstractmethod
+    def sync_catalog(self, delay: float = 0.35, max_pages: int = 50) -> list[dict]: ...
+
 
 class SimilarListings(ABC):
     """Market listings to compare with, closest in price to the estimate first."""

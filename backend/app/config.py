@@ -14,6 +14,8 @@ class Settings:
     jwt_secret: str = ""
     # "development" allows a random per-process JWT secret; any other value requires JWT_SECRET.
     app_env: str = "development"
+    live_market_tracking: bool = False
+    live_sync_interval_minutes: int = 30
 
     @property
     def dataset_path(self) -> Path:
@@ -53,4 +55,9 @@ class Settings:
             frontend_url=os.getenv("FRONTEND_URL", ""),
             jwt_secret=os.getenv("JWT_SECRET", ""),
             app_env=os.getenv("APP_ENV", cls.app_env),
+            live_market_tracking=os.getenv("LIVE_MARKET_TRACKING", "").lower()
+            in ("1", "true", "yes"),
+            live_sync_interval_minutes=max(
+                5, int(os.getenv("LIVE_SYNC_INTERVAL_MINUTES", "30"))
+            ),
         )

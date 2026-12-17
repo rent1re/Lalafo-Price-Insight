@@ -7,7 +7,7 @@ description, price), and writes to ml/data/raw/.
 
 Usage (from repository root):
     python ml/scrape_bishkek.py
-    python ml/scrape_bishkek.py --limit 450 --out ml/data/raw/bishkek_listings.csv
+    python ml/scrape_bishkek.py --out ml/data/raw/bishkek_listings.csv
     python ml/validate_dataset.py ml/data/raw/bishkek_listings.csv --out ml/data/listings.csv
 """
 
@@ -170,6 +170,34 @@ def fetch_html(url: str, timeout: float = 15.0) -> str:
     return text
 
 
+ACCESSORY_KEYWORDS = (
+    "чехол",
+    "бампер",
+    "стекло",
+    "пленка",
+    "плёнка",
+    "кабель",
+    "переходник",
+    "адаптер",
+    "зарядное",
+    "аккумулятор",
+    "батарея",
+    "блок питания",
+    "подставка",
+    "сумка",
+    "рюкзак",
+    "держатель",
+    "ремешок",
+    "амбушюр",
+)
+
+
+def is_accessory(title: str) -> bool:
+    """Filter out phone cases, cables, batteries, bags, etc. from device prices."""
+    low = title.casefold()
+    return any(word in low for word in ACCESSORY_KEYWORDS)
+
+
 def clean_text(raw_html: str) -> str:
     """Strip HTML tags, decode entities, and collapse whitespace."""
     no_tags = re.sub(r"<[^>]+>", " ", raw_html)
@@ -249,6 +277,8 @@ def _build_listing(
 ) -> ScrapedListing | None:
     """Shared normalizer turning parsed site fields into a validated ScrapedListing."""
     cleaned_title = clean_text(title)[:160]
+    if is_accessory(cleaned_title):
+        return None
     digits = re.sub(r"\D", "", price_raw)
     if not cleaned_title or not digits:
         return None
@@ -380,69 +410,84 @@ def parse_softech_kg(
     return items
 
 
-# Interleaved across 4 sites and all 3 categories so partial limits stay balanced.
-DEFAULT_TARGETS = [
-    ("myphone.kg", "Смартфоны", "https://www.myphone.kg/ru/catalog/cell", parse_myphone_kg),
-    ("softech.kg", "Смартфоны", "https://softech.kg/phones/apple-smartphone/", parse_softech_kg),
-    ("enter.kg", "Ноутбуки", "https://enter.kg/computers/noutbuki_bishkek", parse_enter_kg),
-    ("kivano.kg", "Ноутбуки", "https://www.kivano.kg/noutbuki", parse_kivano_kg),
-    ("softech.kg", "Наушники", "https://softech.kg/naushniki/", parse_softech_kg),
-    ("kivano.kg", "Наушники", "https://www.kivano.kg/besprovodnye-naushniki-i-bluetooth-garnitury", parse_kivano_kg),
-    ("enter.kg", "Наушники", "https://enter.kg/naushniki_bishkek", parse_enter_kg),
-    ("myphone.kg", "Наушники", "https://www.myphone.kg/ru/catalog/audio", parse_myphone_kg),
-    ("softech.kg", "Смартфоны", "https://softech.kg/phones/smartfony-samsung/", parse_softech_kg),
-    ("softech.kg", "Смартфоны", "https://softech.kg/phones/xiaomiphones/", parse_softech_kg),
-    ("myphone.kg", "Смартфоны", "https://www.myphone.kg/ru/catalog/cell?page=2", parse_myphone_kg),
-    ("softech.kg", "Ноутбуки", "https://softech.kg/noutbuki/", parse_softech_kg),
-    ("softech.kg", "Ноутбуки", "https://softech.kg/noutbuki/apple-macbook/", parse_softech_kg),
-    ("kivano.kg", "Ноутбуки", "https://www.kivano.kg/noutbuki?page=2", parse_kivano_kg),
-    ("myphone.kg", "Смартфоны", "https://www.myphone.kg/ru/catalog/cell?page=3", parse_myphone_kg),
-    ("enter.kg", "Ноутбуки", "https://enter.kg/computers/noutbuki_bishkek/results,101-100", parse_enter_kg),
-    ("enter.kg", "Наушники", "https://enter.kg/naushniki_bishkek/results,101-100", parse_enter_kg),
-    ("kivano.kg", "Наушники", "https://www.kivano.kg/besprovodnye-naushniki-i-bluetooth-garnitury?page=2", parse_kivano_kg),
+def _paginated_urls(base_url: str, style: str, max_pages: int = 50):
+    """Yield catalog page URLs until stopped by caller when no new items appear."""
+    for page in range(1, max_pages + 1):
+        if style == "page":
+            sep = "&" if "?" in base_url else "?"
+            yield base_url if page == 1 else f"{base_url}{sep}page={page}"
+        elif style == "virtuemart":
+            start = (page - 1) * 100 + 1
+            yield base_url if page == 1 else f"{base_url}/results,{start}-100"
+        else:
+            yield base_url
+
+
+CATALOG_SOURCES = [
+    ("myphone.kg", "Смартфоны", "https://www.myphone.kg/ru/catalog/cell", "page", parse_myphone_kg),
+    ("softech.kg", "Смартфоны", "https://softech.kg/phones/apple-smartphone/", "page", parse_softech_kg),
+    ("softech.kg", "Смартфоны", "https://softech.kg/phones/smartfony-samsung/", "page", parse_softech_kg),
+    ("softech.kg", "Смартфоны", "https://softech.kg/phones/xiaomiphones/", "page", parse_softech_kg),
+    ("enter.kg", "Ноутбуки", "https://enter.kg/computers/noutbuki_bishkek", "virtuemart", parse_enter_kg),
+    ("kivano.kg", "Ноутбуки", "https://www.kivano.kg/noutbuki", "page", parse_kivano_kg),
+    ("softech.kg", "Ноутбуки", "https://softech.kg/noutbuki/", "page", parse_softech_kg),
+    ("softech.kg", "Наушники", "https://softech.kg/naushniki/", "page", parse_softech_kg),
+    ("kivano.kg", "Наушники", "https://www.kivano.kg/besprovodnye-naushniki-i-bluetooth-garnitury", "page", parse_kivano_kg),
+    ("enter.kg", "Наушники", "https://enter.kg/naushniki_bishkek", "virtuemart", parse_enter_kg),
+    ("myphone.kg", "Наушники", "https://www.myphone.kg/ru/catalog/audio", "page", parse_myphone_kg),
 ]
 
 
 def scrape_all(
     *,
-    limit: int = 400,
-    delay: float = 0.8,
+    limit: int | None = None,
+    delay: float = 0.5,
     collected_at: str | None = None,
+    max_pages: int = 50,
 ) -> list[ScrapedListing]:
-    """Scrape listings across Bishkek sites with deduplication and polite pauses."""
+    """Scrape all available catalog pages across Bishkek sites with no arbitrary item cap."""
     day = collected_at or date.today().isoformat()
     seen_urls: set[str] = set()
     results: list[ScrapedListing] = []
     blocked_sites: set[str] = set()
+    cap = limit if limit and limit > 0 else None
 
-    for idx, (site, category, url, parser) in enumerate(DEFAULT_TARGETS):
-        if len(results) >= limit:
+    for site, category, base_url, style, parser in CATALOG_SOURCES:
+        if cap is not None and len(results) >= cap:
             break
         if site in blocked_sites:
             continue
-        if idx > 0 and delay > 0:
-            time.sleep(delay)
-        try:
-            page_html = fetch_html(url)
-        except ScrapeBlockedError as exc:
-            print(f"[STOP] {site}: {exc}", file=sys.stderr)
-            blocked_sites.add(site)
-            continue
-        except Exception as exc:
-            print(f"[WARN] {site} ({url}): {exc}", file=sys.stderr)
-            continue
-
-        parsed = parser(page_html, category, url, day)
-        added = 0
-        for item in parsed:
-            if item.source_url in seen_urls:
-                continue
-            seen_urls.add(item.source_url)
-            results.append(item)
-            added += 1
-            if len(results) >= limit:
+        site_added = 0
+        for page_idx, url in enumerate(_paginated_urls(base_url, style, max_pages)):
+            if cap is not None and len(results) >= cap:
                 break
-        print(f"[{site}] {category}: +{added} (total {len(results)})")
+            if page_idx > 0 and delay > 0:
+                time.sleep(delay)
+            try:
+                page_html = fetch_html(url)
+            except ScrapeBlockedError as exc:
+                print(f"[STOP] {site}: {exc}", file=sys.stderr)
+                blocked_sites.add(site)
+                break
+            except Exception as exc:
+                print(f"[WARN] {site} ({url}): {exc}", file=sys.stderr)
+                break
+
+            parsed = parser(page_html, category, url, day)
+            added = 0
+            for item in parsed:
+                if item.source_url in seen_urls:
+                    continue
+                seen_urls.add(item.source_url)
+                results.append(item)
+                added += 1
+                site_added += 1
+                if cap is not None and len(results) >= cap:
+                    break
+            if added == 0:
+                break
+        if site_added:
+            print(f"[{site}] {category}: +{site_added} (total {len(results)})")
 
     return results
 
@@ -459,12 +504,17 @@ def write_csv(rows: list[ScrapedListing], out_path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--limit", type=int, default=400, help="Maximum rows to collect")
-    parser.add_argument("--delay", type=float, default=0.8, help="Pause in seconds between HTTP requests")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Optional cap on rows (0 = unlimited, track all available pages)",
+    )
+    parser.add_argument("--delay", type=float, default=0.5, help="Pause in seconds between HTTP requests")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Output CSV path inside ml/data/raw/")
     args = parser.parse_args(argv)
 
-    rows = scrape_all(limit=args.limit, delay=args.delay)
+    rows = scrape_all(limit=args.limit or None, delay=args.delay)
     if not rows:
         print("No listings collected.", file=sys.stderr)
         return 1

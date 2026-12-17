@@ -106,3 +106,52 @@ class SQLMarketData(MarketDataRepository):
         with self.sessions() as session:
             result = session.execute(select(*columns).where(Row.source == source.value))
             return [dict(zip(MARKET_COLUMNS, r)) for r in result]
+
+    def upsert_rows(self, rows: list[dict]) -> int:
+        if not rows:
+            return 0
+        from uuid import NAMESPACE_URL, uuid5
+
+        changed = 0
+        with self.sessions.begin() as session:
+            urls = [r["source_url"] for r in rows if r.get("source_url")]
+            existing = {
+                row.source_url: row
+                for row in session.scalars(select(Row).where(Row.source_url.in_(urls)))
+            }
+            for item in rows:
+                url = item.get("source_url") or ""
+                if not url:
+                    continue
+                price = int(item["price"])
+                if price <= 0:
+                    continue
+                if url in existing:
+                    row = existing[url]
+                    if row.price != price or row.title != item["title"]:
+                        row.price = price
+                        row.title = item["title"]
+                        row.model = item.get("model") or ""
+                        row.storage_gb = item.get("storage_gb") or ""
+                        row.condition = item["condition"]
+                        changed += 1
+                else:
+                    session.add(
+                        Row(
+                            id=uuid5(NAMESPACE_URL, f"lalafo-price-insight:lalafo:{url}"),
+                            category=item["category"],
+                            brand=item["brand"],
+                            model=item.get("model") or "",
+                            storage_gb=item.get("storage_gb") or "",
+                            condition=item["condition"],
+                            title=item["title"],
+                            description=item.get("description") or "",
+                            price=price,
+                            source=ListingSource.LALAFO.value,
+                            source_url=url,
+                            photo_url="",
+                            owner_id=None,
+                        )
+                    )
+                    changed += 1
+        return changed

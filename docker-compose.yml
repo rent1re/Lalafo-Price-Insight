@@ -21,6 +21,7 @@ services:
       DATABASE_URL: postgresql+psycopg://lalafo:local_demo@db/lalafo
       ESTIMATOR: baseline
       DATASET: ${DATASET:-demo.csv}
+      LIVE_MARKET_TRACKING: "true"
     depends_on:
       db:
         condition: service_healthy

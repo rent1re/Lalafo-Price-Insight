@@ -86,3 +86,59 @@ def test_baseline_scales_condition_when_real_catalog_only_has_new():
     assert used.market_price == 60000
     like_new = est.estimate("Смартфоны", "Apple", "like_new", "iPhone 15 128")
     assert like_new.market_price == 67200
+
+
+def test_live_market_tracker_caches_and_enriches_estimate():
+    from app.application.dto import EstimatePriceDTO
+    from app.application.use_cases.estimate_price import EstimatePrice
+    from app.domain.services import PriceLabeler
+    from app.domain.value_objects import Condition
+    from app.infrastructure.db.seed import StaticCategories
+    from app.infrastructure.ml.live_tracker import SiteLiveMarketTracker
+    from app.infrastructure.ml.stub_estimator import StubEstimator
+
+    calls = []
+
+    def fake_fetch(url, timeout=4.5):
+        calls.append(url)
+        if "myphone.kg" in url:
+            return """
+            <div class="title"><h3><a href="/ru/catalog/cell/i500/pixel_9">Google<br/> Pixel 9 128GB</a></h3></div>
+            <div class="price"><span class="price_sp">62 500</span></div>
+            """
+        if "softech.kg" in url:
+            return """
+            <a href="https://softech.kg/pixel-9-128/" class="ds-module-title fw-500">Смартфон Google Pixel 9 128GB</a>
+            <div class="ds-price-new">63 500сом</div>
+            """
+        return ""
+
+    tracker = SiteLiveMarketTracker(ttl_seconds=60.0, fetch_fn=fake_fetch)
+    saved = []
+    uc = EstimatePrice(
+        StubEstimator(),
+        StaticCategories(),
+        PriceLabeler(),
+        tracker=tracker,
+        on_live_rows=saved.append,
+    )
+    dto = EstimatePriceDTO(
+        category="Смартфоны",
+        brand="Google",
+        condition=Condition.USED,
+        title="Pixel 9 128",
+        price=48000,
+    )
+    view = uc.quote(dto)
+    assert view.data_source.value == "real"
+    # new (62500 & 63500 -> median 63000) * 0.80 (used/new) = 50400
+    assert view.estimate.market_price == 50400
+    assert {s.source_url for s in view.similar} == {
+        "https://www.myphone.kg/ru/catalog/cell/i500/pixel_9",
+        "https://softech.kg/pixel-9-128/",
+    }
+    assert len(saved) == 1 and len(saved[0]) == 2
+    first_call_count = len(calls)
+    # Cached hit skips network calls
+    uc.quote(dto)
+    assert len(calls) == first_call_count

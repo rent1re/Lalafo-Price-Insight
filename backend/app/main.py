@@ -1,5 +1,6 @@
 import logging
 import secrets
+import threading
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +12,6 @@ from app.application.ports import (
     EstimateUnavailable,
     InvalidPhoto,
     MarketDataRepository,
-    PriceEstimator,
 )
 from app.application.use_cases.auth import (
     GetCurrentUser,
@@ -149,6 +149,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
             photos = InMemoryPhotoStorage()
+        tracker = None
+        stop_sync = threading.Event()
+        sync_thread = None
+        if config.live_market_tracking and config.estimator != "stub":
+            from app.infrastructure.ml.live_tracker import SiteLiveMarketTracker
+
+            tracker = SiteLiveMarketTracker()
+
+        def persist_live_rows(rows: list[dict]) -> None:
+            if market is None or not rows:
+                return
+
+            def _save():
+                try:
+                    changed = market.upsert_rows(rows)
+                    if changed:
+                        pricing.replace_markets(tuple(build_markets(config, market)))
+                except Exception as exc:
+                    log.debug("Live market upsert skipped: %s", exc)
+
+            threading.Thread(target=_save, daemon=True).start()
+
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
             first.estimator,
@@ -157,7 +179,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             first.data_source,
             first.similar,
             tuple(rest),
+            tracker=tracker,
+            on_live_rows=persist_live_rows if market is not None else None,
         )
+        if tracker is not None and market is not None:
+
+            def _periodic_sync():
+                interval = config.live_sync_interval_minutes * 60
+                while not stop_sync.wait(interval):
+                    try:
+                        rows = tracker.sync_catalog()
+                        changed = market.upsert_rows(rows)
+                        if changed:
+                            pricing.replace_markets(tuple(build_markets(config, market)))
+                            log.info("Live market sync updated %d rows", changed)
+                    except Exception as exc:
+                        log.warning("Live market sync failed: %s", exc)
+
+            sync_thread = threading.Thread(target=_periodic_sync, daemon=True)
+            sync_thread.start()
         hasher = ScryptPasswordHasher()
         try:
             app.state.cases = UseCases(
@@ -174,6 +214,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             yield
         finally:
+            stop_sync.set()
+            if sync_thread is not None:
+                sync_thread.join(timeout=1.0)
             if engine is not None:
                 engine.dispose()
 
