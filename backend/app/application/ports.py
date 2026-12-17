@@ -152,6 +152,34 @@ class PhotoStorage(ABC):
     def count(self, owner_id: UUID) -> int: ...
 
 
+class EmbeddingFailed(Exception):
+    """The image could not be read or the model failed. Never fatal for an upload."""
+
+
+class ImageEmbedder(ABC):
+    """Turns a photo into a fixed-size vector; similar photos get close vectors (photo search)."""
+
+    @abstractmethod
+    def embed(self, content: bytes) -> bytes: ...
+    @abstractmethod
+    def nearest(
+        self, query: bytes, vectors: dict[UUID, bytes], top: int
+    ) -> list[tuple[UUID, float]]:
+        """The closest vectors to query, best first, with a similarity from 0 to 1."""
+
+
+class PhotoVectorStore(ABC):
+    """Vectors of stored photos, kept next to the photos."""
+
+    @abstractmethod
+    def set(self, photo_id: UUID, vector: bytes) -> None: ...
+    @abstractmethod
+    def all(self) -> dict[UUID, bytes]: ...
+    @abstractmethod
+    def without_vector(self, limit: int) -> list[UUID]:
+        """Photos stored before photo search was on (for the backfill)."""
+
+
 class EmailDeliveryFailed(Exception):
     """The provider did not accept the message. The text never contains the address."""
 

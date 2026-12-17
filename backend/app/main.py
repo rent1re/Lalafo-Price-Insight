@@ -33,6 +33,7 @@ from app.application.use_cases.estimate_price import (
 )
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
+from app.application.use_cases.photo_vectors import IndexPhoto
 from app.application.use_cases.get_listing import GetListing
 from app.application.use_cases.sellers import (
     GetSellerProfile,
@@ -161,13 +162,30 @@ def build_email_sender(settings: Settings):
     )
 
 
-def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
+def build_embedder(settings: Settings):
+    """The photo search model when PHOTO_SEARCH_ENABLED is set and the model file exists."""
+    if not settings.photo_search_enabled:
+        return None
+    from app.infrastructure.vision.onnx_embedder import OnnxImageEmbedder
+
+    embedder = OnnxImageEmbedder(settings.photo_model_path)
+    if not embedder.ready():
+        log.warning("PHOTO_SEARCH_ENABLED but no model at %s: photo search stays off", settings.photo_model_path)
+        return None
+    return embedder
+
+
+def create_app(
+    settings: Settings | None = None, email_sender=None, embedder=None
+) -> FastAPI:
     config = settings or Settings.from_env()
     tokens = build_tokens(config)
     sender = email_sender or build_email_sender(config)
+    embedder = embedder or build_embedder(config)
     features = Features(
         email_verification=bool(config.email_provider) or email_sender is not None,
         email_verification_required=config.email_verification_required,
+        photo_search=embedder is not None,
     )
     if features.email_verification_required and not features.email_verification:
         log.warning("EMAIL_VERIFICATION_REQUIRED without EMAIL_PROVIDER: links go to the log only")
@@ -190,6 +208,9 @@ def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
             users = SQLUserRepository(sessions)
             market = SQLMarketData(sessions)
             photos = SQLPhotoStorage(sessions)
+            from app.infrastructure.db.photos import SQLPhotoVectors
+
+            vectors = SQLPhotoVectors(sessions)
             from app.infrastructure.db.verification import SQLVerificationStore
 
             verifications = SQLVerificationStore(sessions)
@@ -202,6 +223,9 @@ def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
             repo = InMemoryListingRepository()
             users = InMemoryUserRepository()
             photos = InMemoryPhotoStorage()
+            from app.infrastructure.db.photos import InMemoryPhotoVectors
+
+            vectors = InMemoryPhotoVectors(photos)
         first, *rest = build_markets(config, market)
         pricing = EstimatePrice(
             first.estimator,
@@ -212,6 +236,8 @@ def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
             tuple(rest),
         )
         hasher = ScryptPasswordHasher()
+        index = IndexPhoto(photos, vectors, embedder) if embedder else None
+        app.state.photo_vectors = vectors
         send_verification = SendVerification(verifications, sender, config.app_url)
         try:
             app.state.cases = UseCases(
@@ -225,7 +251,7 @@ def create_app(settings: Settings | None = None, email_sender=None) -> FastAPI:
                 RegisterUser(users, hasher, send_verification.after_registration),
                 LoginUser(users, hasher, tokens, InMemoryLoginAttempts()),
                 GetCurrentUser(users, tokens),
-                UploadPhoto(photos),
+                UploadPhoto(photos, index),
                 GetListing(repo, pricing, users),
                 GetSellerProfile(users, repo),
                 UpdateProfile(users, photos),

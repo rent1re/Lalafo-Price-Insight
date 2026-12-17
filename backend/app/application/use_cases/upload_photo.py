@@ -45,8 +45,9 @@ def strip_jpeg_metadata(content: bytes) -> bytes:
 class UploadPhoto:
     """Checks and stores listing photos; serves them back by their public name."""
 
-    def __init__(self, storage: PhotoStorage):
-        self.storage = storage
+    def __init__(self, storage: PhotoStorage, index=None):
+        # index: IndexPhoto when photo search is on, so new photos are searchable at once.
+        self.storage, self.index = storage, index
 
     def save(self, owner_id: UUID, content: bytes) -> str:
         if not content:
@@ -60,6 +61,8 @@ class UploadPhoto:
             raise InvalidPhoto("Слишком много фото: не больше 50 на аккаунт")
         photo = StoredPhoto(uuid4(), owner_id, MEDIA_TYPES[ext], content)
         self.storage.add(photo)
+        if self.index is not None:
+            self.index.execute(photo.id, content)
         return f"/api/photos/{photo.id}.{ext}"
 
     def get(self, name: str) -> StoredPhoto | None:

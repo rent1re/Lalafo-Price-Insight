@@ -17,3 +17,6 @@ ml/data/*
 !ml/data/catalog.csv
 !ml/data/listings.csv
 !ml/data/real_sample.template.csv
+
+# Photo search model: prepared at Docker build (ml/photo_search/prepare_model.py)
+ml/models/

@@ -5,3 +5,7 @@ psycopg[binary]>=3.2,<4
 PyJWT>=2.10,<3
 alembic>=1.14,<2
 python-multipart>=0.0.12,<1
+# Photo search (imported only when PHOTO_SEARCH_ENABLED=true), see docs/photo-search.md
+numpy>=2,<3
+pillow>=11,<13
+onnxruntime>=1.20,<2

@@ -25,6 +25,10 @@ ROOT = Path(__file__).parents[1] / "app"
                 "joblib",
                 "pandas",
                 "jwt",
+                # Photo search only (infrastructure/vision), see docs/photo-search.md.
+                "numpy",
+                "PIL",
+                "onnxruntime",
             },
         ),
     ],

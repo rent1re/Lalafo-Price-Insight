@@ -1,7 +1,7 @@
 from threading import Lock
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from app.application.dto import StoredPhoto
-from app.application.ports import PhotoStorage
+from app.application.ports import PhotoStorage, PhotoVectorStore
 from .models import PhotoRow
 
 
@@ -51,3 +51,47 @@ class InMemoryPhotoStorage(PhotoStorage):
 
     def count(self, owner_id):
         return sum(p.owner_id == owner_id for p in list(self.items.values()))
+
+
+class SQLPhotoVectors(PhotoVectorStore):
+    def __init__(self, sessions):
+        self.sessions = sessions
+
+    def set(self, photo_id, vector):
+        with self.sessions.begin() as session:
+            session.execute(
+                update(PhotoRow).where(PhotoRow.id == photo_id).values(embedding=vector)
+            )
+
+    def all(self):
+        with self.sessions() as session:
+            rows = session.execute(
+                select(PhotoRow.id, PhotoRow.embedding).where(PhotoRow.embedding.is_not(None))
+            )
+            return {photo_id: vector for photo_id, vector in rows}
+
+    def without_vector(self, limit):
+        with self.sessions() as session:
+            stmt = (
+                select(PhotoRow.id)
+                .where(PhotoRow.embedding.is_(None))
+                .order_by(PhotoRow.created_at)
+                .limit(limit)
+            )
+            return list(session.scalars(stmt))
+
+
+class InMemoryPhotoVectors(PhotoVectorStore):
+    def __init__(self, photos: InMemoryPhotoStorage):
+        self.photos = photos
+        self.items: dict = {}
+
+    def set(self, photo_id, vector):
+        if photo_id in self.photos.items:
+            self.items[photo_id] = vector
+
+    def all(self):
+        return dict(self.items)
+
+    def without_vector(self, limit):
+        return [i for i in list(self.photos.items) if i not in self.items][:limit]
