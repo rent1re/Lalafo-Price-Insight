@@ -44,3 +44,14 @@
 - `onnxruntime`, `numpy`, `Pillow` разрешаются только слою infrastructure (`test_architecture.py`), как раньше `jwt`; домен и приложение работают с портом `ImageEmbedder` и про них не знают.
 
 Ограничение замера: демо-фото — иллюстрации, а не настоящие снимки. Фото с Lalafo по условиям задачи не используем, поэтому после включения флага качество стоит проверить на нескольких своих снимках.
+
+## Как включить
+
+1. Сборка образа (стадия `model` в `backend/Dockerfile`) сама скачивает модель и сверяет SHA-256. Если в логе сборки Render есть `model ready: /srv/ml/models/mobilenetv2-emb.onnx`, модель на месте. Без неё флаг ничего не включает, в логе API будет `PHOTO_SEARCH_ENABLED but no model`.
+2. Render → сервис API → Environment: `PHOTO_SEARCH_ENABLED=true`, затем перезапуск.
+3. При старте `start.sh` в фоне считает векторы уже загруженных фото: в логе `Photo vectors: {'indexed': N, 'failed': 0}`. Новые фото индексируются сразу при загрузке.
+4. Проверка: `GET /api/health` → `"photo_search": true`, в ленте появилась камера в поле поиска.
+
+Выключить: `PHOTO_SEARCH_ENABLED=false` и перезапуск. Векторы в базе остаются и не мешают; модель не загружается.
+
+Локально: `pip install onnx && python ml/photo_search/prepare_model.py ml/models/mobilenetv2-emb.onnx`, затем бэкенд с `PHOTO_SEARCH_ENABLED=true`. Тест с настоящей моделью: `PHOTO_MODEL=ml/models/mobilenetv2-emb.onnx pytest backend/tests/test_photo_vectors.py`.
