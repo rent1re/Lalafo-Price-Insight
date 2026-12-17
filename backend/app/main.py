@@ -175,7 +175,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             app.state.cases = UseCases(
                 CreateListing(repo, pricing, users),
-                DeleteListing(repo),
+                DeleteListing(repo, photos, users),
                 ListListings(repo, pricing, users),
                 pricing,
                 GetCategories(cats),
