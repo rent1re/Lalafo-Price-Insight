@@ -1844,3 +1844,87 @@ form [role="alert"] a.link {
 .verify__note:empty {
   display: none;
 }
+
+/* Photo search (KAN-127): the camera button inside the search field and the results panel. */
+.filters__search--photo input {
+  padding-right: 60px;
+}
+.filters__search .filters__photo {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--action);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.filters__search .filters__photo svg {
+  position: static;
+  transform: none;
+}
+.filters__search .filters__photo:hover {
+  background: var(--highlight);
+}
+.photo-search {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+.photo-search__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.photo-search__preview {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}
+.photo-search__text {
+  flex: 1 1 200px;
+}
+.photo-search__text h2 {
+  font: var(--t-section);
+}
+.photo-search__text p {
+  color: var(--muted);
+  font: var(--t-caption);
+}
+.photo-search__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.photo-search__actions .button--secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.photo-search__actions .icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}

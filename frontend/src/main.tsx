@@ -358,7 +358,12 @@ function App() {
         ) : route.name === "create" && user ? (
           <Form categories={categories} done={() => navigate("/")} />
         ) : route.name === "feed" ? (
-          <FeedPage categories={categories} userId={user?.id} create={create} />
+          <FeedPage
+            categories={categories}
+            userId={user?.id}
+            create={create}
+            photoSearch={features.photo_search}
+          />
         ) : null}
         <p className="data-note">Демоверсия · {dataNotes[dataSource]}</p>
       </main>

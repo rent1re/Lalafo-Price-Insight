@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { conditions, labels, type Label } from "../../entities";
-import { ChevronIcon, SearchIcon } from "../../shared/ui/icons";
+import { CameraIcon, ChevronIcon, SearchIcon } from "../../shared/ui/icons";
 
 export const sorts = {
   new: "Сначала новые",
@@ -36,10 +36,14 @@ export const EMPTY: FilterValue = {
 export function Filters({
   value,
   change,
+  byPhoto,
 }: {
   value: FilterValue;
   change: (next: FilterValue, typing?: boolean) => void;
+  // Set only when photo search is on (/api/health): shows the camera button.
+  byPhoto?: (file: File) => void;
 }) {
+  const file = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState({
     q: value.q,
     price_min: value.price_min,
@@ -77,7 +81,11 @@ export function Filters({
         change({ ...value, ...typed });
       }}
     >
-      <label className="filters__search">
+      <div
+        className={
+          "filters__search" + (byPhoto ? " filters__search--photo" : "")
+        }
+      >
         <SearchIcon size={20} />
         <input
           type="search"
@@ -86,7 +94,31 @@ export function Filters({
           placeholder="Поиск по названию товара"
           aria-label="Поиск по названию товара"
         />
-      </label>
+        {byPhoto && (
+          <>
+            <button
+              type="button"
+              className="filters__photo"
+              aria-label="Найти по фото"
+              title="Найти по фото"
+              onClick={() => file.current?.click()}
+            >
+              <CameraIcon size={22} />
+            </button>
+            <input
+              ref={file}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                e.target.value = ""; // the same photo again is a new search
+                if (chosen) byPhoto(chosen);
+              }}
+            />
+          </>
+        )}
+      </div>
       <div className="filters__price" role="group" aria-label="Цена, сом">
         <input
           inputMode="numeric"
