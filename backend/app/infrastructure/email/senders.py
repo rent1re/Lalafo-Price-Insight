@@ -30,10 +30,17 @@ class ConsoleEmailSender(EmailSender):
 class BrevoEmailSender(EmailSender):
     """Brevo transactional API over HTTPS: Render's free plan blocks outgoing SMTP."""
 
-    def __init__(self, api_key: str, sender_email: str, sender_name: str, timeout: float = 10):
+    def __init__(
+        self,
+        api_key: str,
+        sender_email: str,
+        sender_name: str,
+        timeout: float = 10,
+        context=None,  # ssl.SSLContext; scripts on Windows pass certifi's CA bundle
+    ):
         if not api_key or not sender_email:
             raise ValueError("BREVO_API_KEY and EMAIL_FROM are required for EMAIL_PROVIDER=brevo")
-        self.api_key, self.timeout = api_key, timeout
+        self.api_key, self.timeout, self.context = api_key, timeout, context
         self.sender = {"email": sender_email, "name": sender_name}
 
     def send(self, to, subject, text, html):
@@ -57,7 +64,9 @@ class BrevoEmailSender(EmailSender):
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(
+                request, timeout=self.timeout, context=self.context
+            ) as response:
                 status = response.status
         except urllib.error.HTTPError as exc:
             # Brevo's error text names the problem (bad key, unverified sender), not the recipient.

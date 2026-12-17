@@ -46,6 +46,10 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+VIA_EMAIL = "email"
+VIA_MIGRATION = "migration"
+
+
 @dataclass(frozen=True)
 class User:
     email: str
@@ -58,6 +62,9 @@ class User:
     avatar_url: str = ""
     # None until the user opens the link from the confirmation email.
     email_verified_at: datetime | None = None
+    # How it was confirmed: VIA_EMAIL (the link), VIA_MIGRATION (accounts older than
+    # confirmation, marked by migration 0006) or "" while not confirmed.
+    email_verified_via: str = ""
 
     @property
     def email_verified(self) -> bool:
