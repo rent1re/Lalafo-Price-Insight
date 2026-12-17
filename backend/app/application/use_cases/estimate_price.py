@@ -33,7 +33,7 @@ class Market:
 
 
 class EstimatePrice:
-    """Estimates from the first market that can price the item.
+    """Estimates from the first market that knows the exact model, else the first that can price it.
 
     With real listings for only some categories, the rest falls back to demo data
     instead of failing; every answer says which data it used.
@@ -59,6 +59,10 @@ class EstimatePrice:
     def _price(self, data: EstimatePriceDTO | Listing) -> tuple[PriceEstimate, Market]:
         if data.category not in self.categories.list():
             raise UnknownCategory(data.category)
+        # Markets go best data first (real, then demo). A market that knows the exact model wins;
+        # a fallback to the whole brand or category is used only when no market knows the model,
+        # so a small real sample never hides an exact demo match behind a category average.
+        fallback = None
         for market in self.markets:
             try:
                 estimate = market.estimator.estimate(
@@ -68,11 +72,15 @@ class EstimatePrice:
                     data.title,
                     data.description,
                 )
-                return estimate, market
             except EstimateUnavailable:
-                if market is self.markets[-1]:
-                    raise
-        raise AssertionError("unreachable")
+                continue
+            if estimate.match == "model":
+                return estimate, market
+            if fallback is None:
+                fallback = estimate, market
+        if fallback is None:
+            raise EstimateUnavailable(data.category)
+        return fallback
 
     def execute(self, data: EstimatePriceDTO | Listing) -> PriceEstimate:
         return self._price(data)[0]

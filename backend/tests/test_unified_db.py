@@ -144,3 +144,15 @@ def test_real_data_for_one_category_falls_back_to_demo_for_the_rest(tmp_path):
         assert c.post("/api/listings", json=LAPTOP | {"price": 50000}, headers=h).status_code == 201
         for params in ({"category": "Ноутбуки"}, {"label": "fair"}, {}):
             assert c.get("/api/listings", params=params).status_code == 200
+
+
+def test_exact_demo_model_beats_a_real_category_average(tmp_path):
+    # 50 real rows know only iPhone 15 Pro Max; an iPhone 13 would get the real category average.
+    with TestClient(app_for(tmp_path, real_rows=50)) as c:
+        body = c.post("/api/estimate", json=ESTIMATE | {"title": "iPhone 13 128"}).json()
+        assert body["data_source"] == "demo" and body["match"] == "model"
+        assert body["market_price"] != 70000
+        real = c.post("/api/estimate", json=ESTIMATE).json()
+        assert real["data_source"] == "real" and real["match"] == "model"
+        unknown = c.post("/api/estimate", json=ESTIMATE | {"title": "Телефон Apple"}).json()
+        assert unknown["data_source"] == "real" and unknown["match"] != "model"
