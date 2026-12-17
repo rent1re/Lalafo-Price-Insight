@@ -87,7 +87,8 @@ def test_evaluate_refuses_synthetic_and_small_samples(evaluate, tmp_path):
 
 def test_evaluate_writes_report(evaluate, tmp_path):
     rows = [
-        GOOD | {"source_url": f"https://example.com/ad/{i}", "price": str(55000 + 500 * (i % 20))}
+        GOOD | {"source_url": f"https://example.com/ad/{i}", "price": str(55000 + 500 * (i % 20)),
+                "title": f"{GOOD['title']} #{i}"}
         for i in range(60)
     ]
     sample = write(tmp_path / "s.csv", rows)
@@ -100,3 +101,15 @@ def test_evaluate_writes_report(evaluate, tmp_path):
     result = evaluate.evaluate(sample)["results"]["baseline"]
     assert 0 <= result["mape"] < 0.2 and 0 <= result["within"] <= 1
     assert 0 <= result["in_range"] <= 1
+
+
+def test_evaluate_keeps_repeated_posts_on_one_side(evaluate):
+    import pandas as pd
+
+    titles = [f"iPhone 15 Pro Max 256 продавец {i % 12}" for i in range(60)]
+    titles[:10] = ["IPhone 15 Pro Max, Новый, 256 ГБ!"] * 5 + ["iphone 15 pro max новый 256 гб"] * 5
+    df = pd.DataFrame(dict(title=titles, source_url=[f"https://example.com/ad/{i}" for i in range(60)]))
+    train, test = evaluate.split(df)
+    groups = lambda part: {evaluate.same_post(t) for t in part.title}
+    assert not groups(train) & groups(test)
+    assert len(train) + len(test) == 60 and 0 < len(test) < 30
