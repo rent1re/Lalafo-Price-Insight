@@ -50,6 +50,8 @@ class EstimateView:
     label: PriceLabel | None
     data_source: DataSource
     similar: tuple[SimilarListing, ...] = ()
+    fair_min: int = 0  # prices from fair_min to fair_max in som count as «в рынке»
+    fair_max: int = 0
 
 
 @dataclass(frozen=True)
@@ -65,8 +67,8 @@ class SellerView:
 @dataclass(frozen=True)
 class ListingView:
     listing: Listing
-    market_price: int
-    label: PriceLabel
+    market_price: int | None  # None: too few similar listings to estimate («нет данных»)
+    label: PriceLabel | None
     seller: SellerView | None = None  # None for market data and for a deleted account
 
 

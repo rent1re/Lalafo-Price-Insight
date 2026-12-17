@@ -14,7 +14,7 @@ def confidence(sample_size: int, price: int, low: int, high: int) -> str:
     width = (high - low) / price
     if sample_size >= 50 and width <= 0.3:
         return "high"
-    if sample_size >= 10 and width <= 0.5:
+    if sample_size >= 5 and width <= 0.5:
         return "medium"
     return "low"
 

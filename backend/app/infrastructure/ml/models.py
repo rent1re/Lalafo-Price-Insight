@@ -53,6 +53,9 @@ class ModelIndex:
             if storage not in sizes:
                 sizes.append(storage)
 
+    def has_models(self, category) -> bool:
+        return any(c == category and models for (c, _), models in self.catalog.items())
+
     def identify(self, category, brand, title, description="") -> tuple[str, str] | None:
         """(model, storage) named in the title, else in the description; None if neither names one.
 

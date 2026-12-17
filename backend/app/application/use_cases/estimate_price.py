@@ -94,7 +94,8 @@ class EstimatePrice:
             else self.labeler.label(data.price, estimate.market_price)
         )
         similar = self._similar(data, estimate, market)
-        return EstimateView(estimate, label, market.data_source, similar)
+        fair_min, fair_max = self.labeler.fair_bounds(estimate.market_price)
+        return EstimateView(estimate, label, market.data_source, similar, fair_min, fair_max)
 
     def _similar(self, data, estimate, market) -> tuple:
         """Listings of the same model from the best data that has them (real Lalafo listings
@@ -119,5 +120,10 @@ class EstimatePrice:
         return tuple(market.similar.find(*args, **texts))
 
     def view(self, listing: Listing) -> ListingView:
-        market = self.execute(listing).market_price
+        """A listing with its market price and label; without them when there is too little
+        data to estimate it, so one such listing never breaks the feed."""
+        try:
+            market = self.execute(listing).market_price
+        except EstimateUnavailable:
+            return ListingView(listing, None, None)
         return ListingView(listing, market, self.labeler.label(listing.price, market))

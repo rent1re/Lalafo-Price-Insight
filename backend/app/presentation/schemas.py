@@ -31,6 +31,8 @@ class EstimateOutput(BaseModel):
     data_source: DataSource
     similar: list[SimilarOutput]
     label: PriceLabel | None = None
+    fair_min: int  # prices from fair_min to fair_max (som, inclusive) are «в рынке»
+    fair_max: int
 
     @classmethod
     def from_view(cls, view):
@@ -40,6 +42,8 @@ class EstimateOutput(BaseModel):
             data_source=view.data_source,
             similar=[SimilarOutput(**vars(s)) for s in view.similar],
             label=view.label,
+            fair_min=view.fair_min,
+            fair_max=view.fair_max,
         )
 
 
@@ -74,8 +78,8 @@ class ListingOutput(ListingInput):
     storage_gb: str
     source: ListingSource
     source_url: str
-    market_price: int
-    label: PriceLabel
+    market_price: int | None  # None with label None: too few similar listings («нет данных»)
+    label: PriceLabel | None
 
     @classmethod
     def from_view(cls, view):
@@ -90,32 +94,48 @@ class ListingOutput(ListingInput):
 class ListingDetailOutput(ListingOutput):
     """GET /listings/{id}: the feed fields plus the estimate range, similar and is_owner."""
 
-    range_min: int
-    range_max: int
-    sample_size: int
-    confidence: str
-    match: str
-    quick_sale_price: int
-    data_source: DataSource
+    # All None (similar empty) when there is too little data to estimate the listing.
+    range_min: int | None
+    range_max: int | None
+    sample_size: int | None
+    confidence: str | None
+    match: str | None
+    quick_sale_price: int | None
+    data_source: DataSource | None
     similar: list[SimilarOutput]
+    fair_min: int | None
+    fair_max: int | None
     is_owner: bool
 
     @classmethod
     def from_detail(cls, detail):
         e = detail.estimate
+        estimate = (
+            dict(
+                range_min=e.estimate.range_min,
+                range_max=e.estimate.range_max,
+                sample_size=e.estimate.sample_size,
+                confidence=e.estimate.confidence,
+                match=e.estimate.match,
+                quick_sale_price=e.estimate.quick_sale_price,
+                data_source=e.data_source,
+                similar=[SimilarOutput(**vars(s)) for s in e.similar],
+                fair_min=e.fair_min,
+                fair_max=e.fair_max,
+            )
+            if e
+            else dict.fromkeys(
+                ("range_min", "range_max", "sample_size", "confidence", "match",
+                 "quick_sale_price", "data_source", "fair_min", "fair_max")
+            )
+            | dict(similar=[])
+        )
         return cls(
             **vars(detail.view.listing),
             seller=_seller(detail.view),
             market_price=detail.view.market_price,
             label=detail.view.label,
-            range_min=e.estimate.range_min,
-            range_max=e.estimate.range_max,
-            sample_size=e.estimate.sample_size,
-            confidence=e.estimate.confidence,
-            match=e.estimate.match,
-            quick_sale_price=e.estimate.quick_sale_price,
-            data_source=e.data_source,
-            similar=[SimilarOutput(**vars(s)) for s in e.similar],
+            **estimate,
             is_owner=detail.is_owner,
         )
 

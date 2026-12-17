@@ -154,5 +154,27 @@ def test_exact_demo_model_beats_a_real_category_average(tmp_path):
         assert body["market_price"] != 70000
         real = c.post("/api/estimate", json=ESTIMATE).json()
         assert real["data_source"] == "real" and real["match"] == "model"
-        unknown = c.post("/api/estimate", json=ESTIMATE | {"title": "Телефон Apple"}).json()
-        assert unknown["data_source"] == "real" and unknown["match"] != "model"
+        unknown = c.post("/api/estimate", json=ESTIMATE | {"title": "Телефон Apple"})
+        assert unknown.status_code == 503  # no model named: no invented price
+
+
+def test_listing_without_enough_data_shows_no_price_and_never_breaks_the_feed(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=0)) as c:
+        h = auth(c)
+        odd = ESTIMATE | {"brand": "HyperX", "title": "HyperX Cloud III", "price": 9000}
+        created = c.post("/api/listings", json=odd, headers=h)
+        assert created.status_code == 201, created.text
+        assert created.json()["market_price"] is None and created.json()["label"] is None
+        priced = c.post("/api/listings", json=ESTIMATE | {"price": 40000}, headers=h).json()
+        feed = c.get("/api/listings").json()
+        assert {r["id"] for r in feed} == {created.json()["id"], priced["id"]}
+        assert [r["id"] for r in c.get("/api/listings", params={"label": "below_market"}).json()] == [priced["id"]]
+        page = c.get("/api/listings/" + created.json()["id"]).json()
+        assert page["market_price"] is None and page["range_min"] is None and page["similar"] == []
+        assert c.post("/api/estimate", json=odd).status_code == 503
+
+
+def test_estimate_says_which_prices_are_in_the_market(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=50)) as c:
+        body = c.post("/api/estimate", json=ESTIMATE | {"price": 70000}).json()
+    assert body["market_price"] == 70000 and (body["fair_min"], body["fair_max"]) == (59500, 80500)

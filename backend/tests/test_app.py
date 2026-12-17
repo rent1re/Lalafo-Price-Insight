@@ -72,14 +72,15 @@ def test_api(sql, tmp_path):
 
 def test_baseline():
     with TestClient(create_app(Settings(estimator="baseline"))) as c:
-        for brand, count in [("APPLE", 150), ("Other", 225)]:
-            estimate = c.post(
-                "/api/estimate",
-                json=dict(category="Смартфоны", brand=brand, condition="new"),
-            ).json()
-            assert estimate["sample_size"] == count
-            assert (
-                estimate["range_min"]
-                <= estimate["market_price"]
-                <= estimate["range_max"]
+        estimate = c.post(
+            "/api/estimate",
+            json=dict(category="Смартфоны", brand="APPLE", condition="new", title="iPhone 13 128"),
+        ).json()
+        assert estimate["sample_size"] == 5 and estimate["match"] == "model"
+        assert estimate["range_min"] <= estimate["market_price"] <= estimate["range_max"]
+        # No model named: no average over other models is passed off as this item's price.
+        for brand in ("APPLE", "Other"):
+            response = c.post(
+                "/api/estimate", json=dict(category="Смартфоны", brand=brand, condition="new")
             )
+            assert response.status_code == 503

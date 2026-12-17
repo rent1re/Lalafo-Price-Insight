@@ -13,6 +13,12 @@ def read_csv(path) -> list[dict]:
         return list(csv.DictReader(source))
 
 
+# Fewer listings than this in a group: no estimate at all («нет данных»).
+MIN_SAMPLE = 3
+# Fewer than this: an estimate marked «мало данных, оценка приблизительная» (confidence low).
+FEW = 5
+
+
 class BaselineEstimator(PriceEstimator):
     """Medians by group. `data` is a CSV path or rows (dicts) from MarketDataRepository."""
 
@@ -50,33 +56,34 @@ class BaselineEstimator(PriceEstimator):
             int(low),
             int(high),
             n,
-            "high" if n >= 50 else "medium" if n >= 10 else "low",
+            "high" if n >= 50 else "medium" if n >= FEW else "low",
         )
 
+    def _enough(self, key) -> bool:
+        found = self.summaries.get(key)
+        return found is not None and found.sample_size >= MIN_SAMPLE
+
     def resolve(self, category, brand, condition, title, description):
+        """The group an estimate comes from: the same model, storage and condition; in a
+        category whose listings name no models (tyres, bicycles), the same brand and condition.
+        A group with fewer than MIN_SAMPLE listings gives no estimate: no averages over other
+        models are passed off as this item's price."""
         brand = brand_key(brand)
-        found = self.index.identify(category, brand, title, description)
-        if found:
-            key = (category, condition, brand, *found)
-            if key in self.summaries:
-                return key
-        key = (category, condition, brand)
-        if key in self.summaries:
-            return key
-        if key[:2] in self.summaries:
-            return key[:2]
-        raise EstimateUnavailable(category)
+        if self.index.has_models(category):
+            found = self.index.identify(category, brand, title, description)
+            key = (category, condition, brand, *found) if found else None
+        else:
+            key = (category, condition, brand)
+        if key is None or not self._enough(key):
+            raise EstimateUnavailable(category)
+        return key
 
     def summary(self, key):
-        """The estimate for a resolved key. A fallback to the whole brand or category mixes
-        different models: however many listings it has, its price says little about this item,
-        so its confidence is always low and it says what it matched."""
+        """The estimate for a resolved key; a brand group (categories without models) says so."""
         found = self.summaries[key]
         if len(key) == 5:
             return found
-        return replace(
-            found, confidence="low", match="brand" if len(key) == 3 else "category"
-        )
+        return replace(found, match="brand")
 
     def estimate(self, category, brand, condition, title="", description=""):
         return self.summary(
