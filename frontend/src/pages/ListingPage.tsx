@@ -205,9 +205,11 @@ export function ListingPage({ id }: { id: string }) {
               />
               <p>
                 Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
-                {item.confidence === "low"
-                  ? `Мало данных, оценка приблизительная: ${item.sample_size} похожих.`
-                  : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
+                {item.match === "brand"
+                  ? `Оценка приблизительная: по бренду и состоянию, без модели (${item.sample_size} объявлений).`
+                  : item.confidence === "low"
+                    ? `Мало данных, оценка приблизительная: ${item.sample_size} похожих.`
+                    : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
                 {dataNotes[item.data_source]}.
               </p>
             </section>
