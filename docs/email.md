@@ -29,3 +29,23 @@ Render на бесплатном плане закрывает исходящи�
 Без `EMAIL_PROVIDER` бэкенд не шлёт письма, а печатает ссылку подтверждения в лог (`ConsoleEmailSender`): так работают разработка, тесты и прод до появления ключа.
 
 Источники: [Brevo Email API](https://www.brevo.com/features/email-api/), [лимиты бесплатного плана Brevo](https://help.brevo.com/hc/en-us/articles/208580669), [квоты Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits), [подтверждение отправителя Mailjet](https://dev.mailjet.com/docs/email-api/senders-domains/sender-validation).
+
+## Как это выглядит и как проверить без ключа
+
+Режимы `EMAIL_PROVIDER`:
+
+| Значение | Письма | Интерфейс |
+|---|---|---|
+| пусто (по умолчанию) | не отправляются; в логе только маска адреса, ссылку видно лишь при `APP_ENV=development` | о подтверждении ничего не показывает |
+| `console` | не отправляются; ссылка печатается в лог сервера | экран «Проверьте почту», плашка, страница ссылки |
+| `brevo` | уходят через Brevo | то же |
+
+Локальная проверка: запустите бэкенд с `EMAIL_PROVIDER=console` (и при желании `EMAIL_VERIFICATION_REQUIRED=true`), зарегистрируйтесь, скопируйте ссылку `http://localhost:5173/verify-email?token=…` из лога uvicorn и откройте её.
+
+Экраны:
+
+- После регистрации: «Проверьте почту», кнопка «Отправить ещё раз» с отсчётом 60 с — `screens/verify-check-email.png`.
+- Плашка в шапке для неподтверждённых (только если письма реально уходят) — `screens/verify-banner.png`, телефон — `screens/verify-banner-mobile.png`.
+- Ссылка открыта: почта подтверждена, пользователь вошёл — `screens/verify-done.png`. Токен сразу убирается из адресной строки.
+- Ошибки ссылки: недействительна, устарела, уже использована — `screens/verify-link-error.png`.
+- С `EMAIL_VERIFICATION_REQUIRED=true` страница «Разместить объявление» показывает «Проверьте почту» вместо формы, а ответ 403 `email_not_verified` в форме ведёт на повторную отправку.

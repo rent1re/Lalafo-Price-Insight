@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { api } from "./api";
 import { Form } from "./features/create-listing/Form";
 import { AuthForm } from "./features/auth/AuthForm";
+import { CheckEmail, VerifyEmailPage } from "./features/auth/EmailVerification";
 import { FeedPage } from "./pages/FeedPage";
 import { ListingPage } from "./pages/ListingPage";
 import { SellerPage } from "./pages/SellerPage";
@@ -10,9 +11,21 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { FavoritesPage } from "./pages/FavoritesPage";
 import { session, SESSION_EXPIRED } from "./shared/session";
 import { linkTo, match, navigate, usePath } from "./shared/router";
-import { HeartIcon, SearchIcon, TrendIcon, UserIcon } from "./shared/ui/icons";
+import {
+  HeartIcon,
+  MailIcon,
+  SearchIcon,
+  TrendIcon,
+  UserIcon,
+} from "./shared/ui/icons";
 import { Avatar } from "./shared/ui/Avatar";
-import { dataNotes, type DataSource, type User } from "./entities";
+import {
+  dataNotes,
+  NO_FEATURES,
+  type DataSource,
+  type Features,
+  type User,
+} from "./entities";
 import "./style.css";
 
 const titles = {
@@ -33,6 +46,8 @@ function App() {
   const [categories, set] = useState<string[]>([]);
   const [error, fail] = useState("");
   const [dataSource, setDataSource] = useState<DataSource>("demo");
+  // Off until /api/health says otherwise: nothing about email shows while emails are not sent.
+  const [features, setFeatures] = useState<Features>(NO_FEATURES);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -57,7 +72,10 @@ function App() {
   useEffect(() => {
     api
       .health()
-      .then((h) => setDataSource(h.data_source))
+      .then((h) => {
+        setDataSource(h.data_source);
+        if (h.features) setFeatures(h.features);
+      })
       .catch(() => undefined);
   }, []);
   useEffect(() => {
@@ -80,20 +98,33 @@ function App() {
   }, []);
   // /new or /profile/edit opened without an account: ask to log in, then come back.
   useEffect(() => {
-    if ((route.name === "create" || route.name === "profile") && !user) {
+    if (
+      (route.name === "create" ||
+        route.name === "profile" ||
+        route.name === "check-email") &&
+      !user
+    ) {
       setNotice(
         route.name === "create"
           ? "Войдите, чтобы разместить объявление"
-          : "Войдите, чтобы изменить профиль",
+          : route.name === "profile"
+            ? "Войдите, чтобы изменить профиль"
+            : "Войдите, чтобы подтвердить почту",
       );
       setNext(location.pathname);
       navigate("/login", true);
     }
   }, [route.name, user]);
   useEffect(() => setMenu(false), [route.name]);
-  // Sessions saved before profiles or avatars existed lack those fields: fetch them once.
+  // Sessions saved before profiles, avatars or email confirmation lack those fields: fetch once.
   useEffect(() => {
-    if (!user || (user.display_name && user.avatar_url !== undefined)) return;
+    if (
+      !user ||
+      (user.display_name &&
+        user.avatar_url !== undefined &&
+        user.email_verified !== undefined)
+    )
+      return;
     api
       .me()
       .then((me) =>
@@ -101,6 +132,7 @@ function App() {
           ...user,
           display_name: me.display_name,
           avatar_url: me.avatar_url,
+          email_verified: me.email_verified,
         }),
       )
       .catch(() => undefined);
@@ -235,6 +267,23 @@ function App() {
           )}
         </div>
       </header>
+      {user &&
+        user.email_verified === false &&
+        features.email_verification &&
+        route.name !== "check-email" &&
+        route.name !== "verify-email" && (
+          <div className="verify-banner" role="status">
+            <MailIcon size={20} />
+            <span>
+              {features.email_verification_required
+                ? "Подтвердите почту, чтобы размещать объявления."
+                : "Подтвердите почту: ссылка в письме, которое мы отправили."}
+            </span>
+            <a className="link" {...linkTo("/check-email")}>
+              Письмо не пришло?
+            </a>
+          </div>
+        )}
       <main>
         {route.name in titles && (
           <div className="page-head">
@@ -273,12 +322,25 @@ function App() {
               К ленте
             </button>
           </section>
+        ) : route.name === "verify-email" ? (
+          <VerifyEmailPage user={user} verified={remember} />
+        ) : route.name === "check-email" ? (
+          user ? (
+            <CheckEmail
+              user={user}
+              required={features.email_verification_required}
+              verified={remember}
+            />
+          ) : null
         ) : route.name === "login" ? (
           <AuthForm
             notice={notice}
-            done={(u) => {
+            done={(u, registered) => {
               remember(u);
               setNotice("");
+              // Right after signing up: say where the confirmation link went.
+              if (registered && features.email_verification && !u.email_verified)
+                return navigate("/check-email", true);
               navigate(next, true);
             }}
           />
@@ -288,6 +350,11 @@ function App() {
           <p className="loading-note" role="status">
             Загрузка…
           </p>
+        ) : route.name === "create" &&
+          user &&
+          user.email_verified === false &&
+          features.email_verification_required ? (
+          <CheckEmail user={user} required verified={remember} />
         ) : route.name === "create" && user ? (
           <Form categories={categories} done={() => navigate("/")} />
         ) : route.name === "feed" ? (

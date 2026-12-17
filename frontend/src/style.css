@@ -1799,3 +1799,48 @@ a.similar-list__row small {
     justify-content: center;
   }
 }
+
+/* Email confirmation: the header banner and the «Проверьте почту» screen. */
+.verify-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2) var(--s4);
+  background: var(--over-bg);
+  color: var(--over);
+  font: var(--t-caption);
+  text-align: center;
+}
+.verify-banner .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--over);
+  text-decoration: underline;
+}
+.verify__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3) var(--s6);
+}
+.verify__actions .link,
+form [role="alert"] a.link {
+  color: var(--action);
+  font-weight: 600;
+}
+.verify__actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s4);
+}
+.verify__hint {
+  font: var(--t-caption);
+}
+.verify__note:empty {
+  display: none;
+}
