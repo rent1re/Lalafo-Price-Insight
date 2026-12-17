@@ -1564,7 +1564,18 @@ form:not(.filters) > label {
   background: var(--surface);
 }
 .filters {
-  grid-template-columns: 222px 1fr;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+}
+.filters__price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.filters__price input {
+  min-width: 0;
+  border-color: var(--border);
+  border-radius: var(--r-sm);
 }
 .chips {
   display: flex;
@@ -1638,7 +1649,10 @@ form:not(.filters) > label {
     min-width: 84px;
   }
   .filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters__price {
+    grid-column: 1 / -1;
   }
   .breadcrumbs [aria-current] {
     max-width: 20ch;

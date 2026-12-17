@@ -1,4 +1,5 @@
 from sqlalchemy import select, delete, or_, func
+from app.application.dto import FeedFilter, FeedSort
 from app.application.ports import ListingRepository, MarketDataRepository
 from app.domain.entities import Listing
 from app.domain.value_objects import Condition, ListingSource
@@ -77,8 +78,15 @@ class SQLListingRepository(ListingRepository):
                 select(func.count()).select_from(Row).where(Row.owner_id == owner_id)
             )
 
-    def list(self, category, q, limit, offset, owner_id=None):
+    def list(self, category, q, limit, offset, owner_id=None, feed=None):
+        feed = feed or FeedFilter()
         stmt = select(Row).where(Row.source == ListingSource.USER.value)
+        if feed.condition:
+            stmt = stmt.where(Row.condition == feed.condition.value)
+        if feed.price_min is not None:
+            stmt = stmt.where(Row.price >= feed.price_min)
+        if feed.price_max is not None:
+            stmt = stmt.where(Row.price <= feed.price_max)
         if owner_id is not None:
             stmt = stmt.where(Row.owner_id == owner_id)
         if category:
@@ -92,7 +100,9 @@ class SQLListingRepository(ListingRepository):
                     )
                 )
             )
-        stmt = stmt.order_by(Row.created_at.desc(), Row.id).limit(limit).offset(offset)
+        by_price = {FeedSort.CHEAP: (Row.price,), FeedSort.EXPENSIVE: (Row.price.desc(),)}
+        order = (*by_price.get(feed.sort, ()), Row.created_at.desc(), Row.id)
+        stmt = stmt.order_by(*order).limit(limit).offset(offset)
         with self.sessions() as session:
             return [_listing(r) for r in session.scalars(stmt)]
 

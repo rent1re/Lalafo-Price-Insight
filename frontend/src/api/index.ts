@@ -6,7 +6,6 @@ import type {
   SellerProfile,
   Draft,
   Estimate,
-  Label,
   User,
   DataSource,
 } from "../entities";
@@ -79,14 +78,13 @@ const post = (data: unknown) => ({
 export const api = {
   categories: () => request<string[]>("categories"),
   health: () => request<{ status: string; data_source: DataSource }>("health"),
-  listings: (q: string, category: string, label: Label | "", offset: number) =>
+  // filter: the feed filters as strings, "" = not set (see search-filters/Filters.tsx).
+  listings: (filter: Record<string, string>, offset: number) =>
     request<Listing[]>(
       "listings?" +
         new URLSearchParams({
-          q,
-          category,
+          ...Object.fromEntries(Object.entries(filter).filter(([, v]) => v)),
           offset: String(offset),
-          ...(label && { label }),
         }),
     ),
   sellerListings: (ownerId: string, offset: number) =>

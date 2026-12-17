@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from uuid import UUID
 from app.domain.entities import Listing, User
 from app.domain.value_objects import ListingSource, PriceEstimate
-from app.application.dto import SimilarListing, StoredPhoto
+from app.application.dto import FeedFilter, SimilarListing, StoredPhoto
 
 
 class PriceEstimator(ABC):
@@ -30,8 +30,11 @@ class ListingRepository(ABC):
         limit: int,
         offset: int,
         owner_id: UUID | None = None,
+        feed: FeedFilter | None = None,
     ) -> list[Listing]:
-        """The feed: listings published by users, newest first; owner_id narrows it to one seller.
+        """The feed: listings published by users, newest first unless feed.sort says otherwise;
+        owner_id narrows it to one seller, feed by condition and price (both bounds inclusive).
+        Ties keep a stable order (newest, then id), so pages never repeat or skip a listing.
 
         Market data (seeded lalafo and synthetic rows) only feeds the estimator and
         the similar listings; it never shows up here.
