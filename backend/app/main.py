@@ -34,6 +34,7 @@ from app.application.use_cases.estimate_price import (
 from app.application.use_cases.get_categories import GetCategories
 from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.photo_vectors import IndexPhoto
+from app.application.use_cases.search_by_photo import SearchByPhoto, TooManySearches
 from app.application.use_cases.get_listing import GetListing
 from app.application.use_cases.sellers import (
     GetSellerProfile,
@@ -66,6 +67,7 @@ from app.presentation.routers import (
     estimate,
     health,
     photos,
+    search,
     sellers,
 )
 
@@ -258,6 +260,17 @@ def create_app(
                 send_verification,
                 VerifyEmail(verifications, users, tokens),
                 features,
+                SearchByPhoto(
+                    embedder,
+                    vectors,
+                    repo,
+                    pricing,
+                    users,
+                    # Every search runs the model: 10 a minute per client address.
+                    InMemoryLoginAttempts(limit=10, window=60),
+                )
+                if embedder
+                else None,
             )
             yield
         finally:
@@ -283,6 +296,7 @@ def create_app(
         health.router,
         auth.router,
         photos.router,
+        search.router,
         sellers.router,
     ]:
         api.include_router(router, prefix="/api")
@@ -310,6 +324,17 @@ def create_app(
     api.add_exception_handler(
         InvalidCredentials,
         error(401, "Неверный email или пароль", {"WWW-Authenticate": "Bearer"}),
+    )
+    api.add_exception_handler(
+        TooManySearches,
+        lambda request, exc: JSONResponse(
+            {
+                "detail": "Слишком много поисков по фото. Попробуйте через минуту",
+                "code": "too_many_searches",
+            },
+            429,
+            {"Retry-After": str(exc.retry_after)},
+        ),
     )
     api.add_exception_handler(
         TooManyAttempts,
