@@ -27,6 +27,7 @@ FROM api AS test
 COPY backend/requirements-dev.txt .
 RUN pip install --no-cache-dir -r requirements-dev.txt
 COPY backend/tests tests
+COPY backend/scripts scripts
 CMD ["python","-m","pytest","-q"]
 
 # Hosts build the last stage by default, so the production image comes last.

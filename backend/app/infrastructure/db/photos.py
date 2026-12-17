@@ -36,6 +36,12 @@ class SQLPhotoStorage(PhotoStorage):
             stmt = select(func.count()).where(PhotoRow.owner_id == owner_id)
             return session.scalar(stmt.select_from(PhotoRow))
 
+    def delete(self, id):
+        with self.sessions.begin() as session:
+            row = session.get(PhotoRow, id)
+            if row is not None:
+                session.delete(row)
+
 
 class InMemoryPhotoStorage(PhotoStorage):
     def __init__(self):
@@ -52,6 +58,9 @@ class InMemoryPhotoStorage(PhotoStorage):
     def count(self, owner_id):
         return sum(p.owner_id == owner_id for p in list(self.items.values()))
 
+    def delete(self, id):
+        with self.lock:
+            self.items.pop(id, None)
 
 class SQLPhotoVectors(PhotoVectorStore):
     def __init__(self, sessions):

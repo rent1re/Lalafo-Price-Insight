@@ -246,7 +246,7 @@ def create_app(
                 CreateListing(
                     repo, pricing, users, config.email_verification_required
                 ),
-                DeleteListing(repo),
+                DeleteListing(repo, photos, users),
                 ListListings(repo, pricing, users),
                 pricing,
                 GetCategories(cats),
