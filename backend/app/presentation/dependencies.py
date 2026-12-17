@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Annotated
 from fastapi import Request, Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from app.application.dto import User
+from app.application.dto import Features, User
 from app.application.use_cases.auth import GetCurrentUser, LoginUser, RegisterUser
 from app.application.use_cases.create_listing import CreateListing
 from app.application.use_cases.delete_listing import DeleteListing
@@ -13,6 +13,7 @@ from app.application.use_cases.upload_photo import UploadPhoto
 from app.application.use_cases.get_listing import GetListing
 from app.application.use_cases.auth import Unauthorized
 from app.application.use_cases.sellers import GetSellerProfile, UpdateProfile
+from app.application.use_cases.verify_email import SendVerification, VerifyEmail
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,9 @@ class UseCases:
     listing: GetListing
     seller: GetSellerProfile
     update_profile: UpdateProfile
+    send_verification: SendVerification
+    verify_email: VerifyEmail
+    features: Features
 
 
 def get_cases(request: Request) -> UseCases:

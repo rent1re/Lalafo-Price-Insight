@@ -28,6 +28,17 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false
+      # Email confirmation (docs/email.md): the key and sender are entered in the dashboard.
+      - key: EMAIL_VERIFICATION_REQUIRED
+        value: "false"
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: APP_URL
+        sync: false
 
 databases:
   - name: lalafo-price-insight-db

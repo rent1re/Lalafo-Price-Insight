@@ -1,7 +1,15 @@
 from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, LargeBinary, MetaData, String
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    LargeBinary,
+    MetaData,
+    String,
+)
 
 # Stable constraint names, so Alembic migrations can refer to them (taken from feature/database).
 NAMING_CONVENTION = {
@@ -31,6 +39,20 @@ class UserRow(Base):
     city: Mapped[str] = mapped_column(String(50), server_default="")
     about: Mapped[str] = mapped_column(String(300), server_default="")
     avatar_url: Mapped[str] = mapped_column(String(80), server_default="")
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class EmailVerificationRow(Base):
+    """A confirmation link: only the SHA-256 of its token, so a database leak opens nothing."""
+
+    __tablename__ = "email_verifications"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ListingRow(Base):
