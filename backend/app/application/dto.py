@@ -12,6 +12,22 @@ class DataSource(StrEnum):
     DEMO = "demo"
 
 
+class FeedSort(StrEnum):
+    NEW = "new"  # newest first
+    CHEAP = "cheap"  # lowest price first
+    EXPENSIVE = "expensive"  # highest price first
+
+
+@dataclass(frozen=True, kw_only=True)
+class FeedFilter:
+    """What narrows and orders the feed besides the search text and the category."""
+
+    condition: Condition | None = None
+    price_min: int | None = None
+    price_max: int | None = None
+    sort: FeedSort = FeedSort.NEW
+
+
 @dataclass(frozen=True)
 class StoredPhoto:
     id: UUID
@@ -92,4 +108,6 @@ __all__ = [
     "SellerProfile",
     "User",
     "EstimateView",
+    "FeedFilter",
+    "FeedSort",
 ]

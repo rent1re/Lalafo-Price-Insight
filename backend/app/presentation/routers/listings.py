@@ -1,6 +1,6 @@
 from uuid import UUID
 from fastapi import APIRouter, Query, HTTPException
-from app.application.dto import CreateListingDTO, PriceLabel
+from app.application.dto import Condition, CreateListingDTO, FeedFilter, FeedSort, PriceLabel
 from ..dependencies import Cases, CurrentUser, OptionalUser
 from ..schemas import ListingDetailOutput, ListingInput, ListingOutput
 
@@ -24,11 +24,20 @@ def listings(
     offset: int = Query(0, ge=0),
     label: PriceLabel | None = None,
     owner_id: UUID | None = None,
+    condition: Condition | None = None,
+    price_min: int | None = Query(None, ge=0, le=10**12),
+    price_max: int | None = Query(None, ge=0, le=10**12),
+    sort: FeedSort = FeedSort.NEW,
 ) -> list[ListingOutput]:
+    if price_min is not None and price_max is not None and price_min > price_max:
+        raise HTTPException(422, "Цена «от» больше цены «до»")
+    feed = FeedFilter(
+        condition=condition, price_min=price_min, price_max=price_max, sort=sort
+    )
     return [
         ListingOutput.from_view(v)
         for v in cases.listings.execute(
-            category, q.strip(), limit, offset, label, owner_id
+            category, q.strip(), limit, offset, label, owner_id, feed
         )
     ]
 

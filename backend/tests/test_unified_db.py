@@ -178,3 +178,19 @@ def test_estimate_says_which_prices_are_in_the_market(tmp_path):
     with TestClient(app_for(tmp_path, real_rows=50)) as c:
         body = c.post("/api/estimate", json=ESTIMATE | {"price": 70000}).json()
     assert body["market_price"] == 70000 and (body["fair_min"], body["fair_max"]) == (59500, 80500)
+
+
+def test_feed_sort_and_filters_in_the_database(tmp_path):
+    with TestClient(app_for(tmp_path, real_rows=0)) as c:
+        h = auth(c)
+        for condition, price in (("used", 24000), ("new", 41000), ("used", 18000)):
+            body = ESTIMATE | {"condition": condition, "price": price}
+            assert c.post("/api/listings", json=body, headers=h).status_code == 201
+
+        def prices(**params):
+            return [r["price"] for r in c.get("/api/listings", params=params).json()]
+
+        assert prices(sort="cheap") == [18000, 24000, 41000]
+        assert prices(sort="expensive", limit=2) == [41000, 24000]
+        assert prices(condition="used", price_min=20000) == [24000]
+        assert prices(price_max=24000, sort="expensive") == [24000, 18000]
