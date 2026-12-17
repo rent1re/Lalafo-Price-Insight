@@ -28,12 +28,16 @@ class PriceEstimate:
     range_max: int
     sample_size: int
     confidence: str
+    # What the estimate was built from: the exact model, or a fallback to all listings
+    # of the brand or the category when the model is not recognized.
+    match: str = "model"
 
     def __post_init__(self):
         if (
             not 0 < self.range_min <= self.market_price <= self.range_max
             or self.sample_size < 0
             or self.confidence not in {"low", "medium", "high"}
+            or self.match not in {"model", "brand", "category"}
         ):
             raise ValueError("Invalid price estimate")
 

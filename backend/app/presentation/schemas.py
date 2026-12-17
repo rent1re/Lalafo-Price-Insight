@@ -26,6 +26,7 @@ class EstimateOutput(BaseModel):
     range_max: int
     sample_size: int
     confidence: str
+    match: str
     quick_sale_price: int
     data_source: DataSource
     similar: list[SimilarOutput]
@@ -93,6 +94,7 @@ class ListingDetailOutput(ListingOutput):
     range_max: int
     sample_size: int
     confidence: str
+    match: str
     quick_sale_price: int
     data_source: DataSource
     similar: list[SimilarOutput]
@@ -110,6 +112,7 @@ class ListingDetailOutput(ListingOutput):
             range_max=e.estimate.range_max,
             sample_size=e.estimate.sample_size,
             confidence=e.estimate.confidence,
+            match=e.estimate.match,
             quick_sale_price=e.estimate.quick_sale_price,
             data_source=e.data_source,
             similar=[SimilarOutput(**vars(s)) for s in e.similar],

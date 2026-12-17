@@ -23,6 +23,8 @@ export type Estimate = {
   range_max: number;
   sample_size: number;
   confidence: "low" | "medium" | "high";
+  // "brand" or "category": the model was not recognized, the numbers mix different models.
+  match?: "model" | "brand" | "category";
   quick_sale_price: number;
   data_source: DataSource;
   similar: Similar[];
@@ -90,6 +92,7 @@ export type ListingDetail = Listing & {
   range_max: number;
   sample_size: number;
   confidence: Estimate["confidence"];
+  match?: Estimate["match"];
   quick_sale_price: number;
   data_source: DataSource;
   similar: Similar[];
