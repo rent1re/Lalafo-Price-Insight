@@ -123,11 +123,19 @@ function Numbers({
         price={price}
         label={estimate.label}
       />
-      {estimate.confidence === "low" && (
+      {estimate.match === "brand" ? (
         <p className="estimate__low">
-          Мало данных, оценка приблизительная: всего {estimate.sample_size}{" "}
-          похожих объявления. Ориентируйтесь на диапазон.
+          Оценка приблизительная: в этой категории цену считаем по бренду и
+          состоянию, без модели ({estimate.sample_size} объявлений), разброс
+          большой. Ориентируйтесь на диапазон.
         </p>
+      ) : (
+        estimate.confidence === "low" && (
+          <p className="estimate__low">
+            Мало данных, оценка приблизительная: всего {estimate.sample_size}{" "}
+            похожих объявления. Ориентируйтесь на диапазон.
+          </p>
+        )
       )}
       <div className="estimate__actions">
         <button
