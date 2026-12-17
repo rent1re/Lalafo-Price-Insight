@@ -45,6 +45,19 @@ export type User = {
   email: string;
   display_name?: string;
   avatar_url?: string; // "" or a path under /api/photos
+  // Sessions saved before email confirmation existed lack it: treated as confirmed.
+  email_verified?: boolean;
+};
+// GET /api/health → features: which switchable parts are on.
+export type Features = {
+  email_verification: boolean; // confirmation emails really go out
+  email_verification_required: boolean; // publishing waits for a confirmed email
+  photo_search: boolean;
+};
+export const NO_FEATURES: Features = {
+  email_verification: false,
+  email_verification_required: false,
+  photo_search: false,
 };
 // What a listing shows about its seller: only public fields, never the email.
 export type Seller = {

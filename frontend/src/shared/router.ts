@@ -58,6 +58,8 @@ export type Route =
   | { name: "seller"; id: string }
   | { name: "profile" }
   | { name: "favorites" }
+  | { name: "check-email" }
+  | { name: "verify-email" }
   | { name: "missing" };
 
 export function match(path: string): Route {
@@ -66,6 +68,8 @@ export function match(path: string): Route {
   if (path === "/login") return { name: "login" };
   if (path === "/profile/edit") return { name: "profile" };
   if (path === "/favorites") return { name: "favorites" };
+  if (path === "/check-email") return { name: "check-email" };
+  if (path === "/verify-email") return { name: "verify-email" };
   const seller = /^\/sellers\/([0-9a-fA-F-]{36})\/?$/.exec(path);
   if (seller) return { name: "seller", id: seller[1].toLowerCase() };
   const listing = /^\/listings\/([0-9a-fA-F-]{36})\/?$/.exec(path);

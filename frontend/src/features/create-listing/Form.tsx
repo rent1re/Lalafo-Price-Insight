@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../../api";
+import { linkTo } from "../../shared/router";
+import { api, HttpError } from "../../api";
 import { conditions, hints, type Draft } from "../../entities";
 import { useEstimatePrice } from "../price-estimate/useEstimatePrice";
 import { EstimatePanel } from "../price-estimate/EstimatePanel";
@@ -21,6 +22,7 @@ export function Form({
     description: "",
   });
   const [error, fail] = useState("");
+  const [unverified, setUnverified] = useState(false);
   const [busy, wait] = useState(false);
   const [price, setPrice] = useState("");
   const [photo, setPhoto] = useState<Blob | null>(null);
@@ -61,6 +63,7 @@ export function Form({
           await api.create({ ...data, price: typed, photo_url });
           done();
         } catch (e) {
+          setUnverified(e instanceof HttpError && e.code === "email_not_verified");
           fail((e as Error).message);
           wait(false);
         }
@@ -173,7 +176,19 @@ export function Form({
           <b>{hints[label]}</b> · {difference(typed, ready.market_price)}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error}
+          {unverified && (
+            <>
+              {" "}
+              <a className="link" {...linkTo("/check-email")}>
+                Отправить письмо ещё раз
+              </a>
+            </>
+          )}
+        </p>
+      )}
       <button disabled={busy || compressing}>Опубликовать</button>
     </form>
   );

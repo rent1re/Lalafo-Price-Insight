@@ -22,7 +22,7 @@ export function AuthForm({
   done,
 }: {
   notice?: string;
-  done: (user: User) => void;
+  done: (user: User, registered: boolean) => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [errors, setErrors] = useState<Errors>({});
@@ -50,7 +50,7 @@ export function AuthForm({
       if (registering) await api.register(email, password, name);
       const { access_token, user } = await api.login(email, password);
       session.set({ token: access_token, user });
-      done(user);
+      done(user, registering);
     } catch (e) {
       wait(false);
       if (e instanceof NetworkError)
