@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { api } from "./api";
 import { Form } from "./features/create-listing/Form";
 import { AuthForm } from "./features/auth/AuthForm";
@@ -34,6 +34,26 @@ function App() {
   const [error, fail] = useState("");
   const [dataSource, setDataSource] = useState<DataSource>("demo");
   const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  // The profile menu closes on Esc (focus goes back to its button) and on a click elsewhere.
+  useEffect(() => {
+    if (!menu) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      menuButton.current?.focus();
+    };
+    const click = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener("keydown", key);
+    document.addEventListener("mousedown", click);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("mousedown", click);
+    };
+  }, [menu]);
   useEffect(() => {
     api
       .health()
@@ -164,7 +184,7 @@ function App() {
                 >
                   <HeartIcon size={20} />
                 </a>
-                <div className="profile">
+                <div className="profile" ref={menuRef}>
                   {user && (
                     <a
                       className="profile__link"
@@ -175,6 +195,7 @@ function App() {
                     </a>
                   )}
                   <button
+                    ref={menuButton}
                     type="button"
                     className="profile__button"
                     aria-label={
@@ -194,14 +215,14 @@ function App() {
                   {user && menu && (
                     <div className="profile__menu">
                       {/* The public name, not the email: the header is seen over the shoulder too. */}
-                      <a
-                        className="profile__name"
-                        {...linkTo(`/sellers/${user.id}`)}
-                      >
+                      <span className="profile__name">
                         {user.display_name ?? "Моя страница"}
+                      </span>
+                      <a className="link" {...linkTo(`/sellers/${user.id}`)}>
+                        Мои объявления
                       </a>
                       <a className="link" {...linkTo("/profile/edit")}>
-                        Редактировать профиль
+                        Мой профиль
                       </a>
                       <button type="button" className="link" onClick={logout}>
                         Выйти

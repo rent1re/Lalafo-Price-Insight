@@ -1700,3 +1700,82 @@ form:not(.filters) > label {
     display: inline-grid;
   }
 }
+
+/* Links inside a card sit above the card's stretched link (KAN-115). */
+.badge--link,
+.card-link {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  text-decoration: none;
+}
+.badge--link:hover {
+  filter: brightness(0.95);
+  text-decoration: underline;
+}
+.card-link {
+  color: inherit;
+}
+.card-link:hover,
+.facts__link:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+.facts__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.similar-list li {
+  padding: 0;
+}
+.similar-list__row {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--s4);
+  min-height: 44px;
+  padding: var(--s3) var(--s4);
+  color: inherit;
+  text-decoration: none;
+}
+.similar-list a.similar-list__row {
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+a.similar-list__row:hover {
+  background: var(--fair-bg);
+}
+.similar-list__row small {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+a.similar-list__row small {
+  color: var(--action);
+}
+.profile__menu a,
+.profile__menu .link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .listing-card__meta .card-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* The pill keeps its look; an invisible frame makes the tap area 44 px tall. */
+  .badge--link::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  .similar-list__row {
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s3);
+  }
+}
