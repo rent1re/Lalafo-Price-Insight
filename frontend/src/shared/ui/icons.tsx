@@ -80,3 +80,79 @@ export const EyeIcon = (p: { size?: number; off?: boolean }) => (
     {p.off && <path d="M4 4l16 16" />}
   </Icon>
 );
+export const TabletIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <rect x="4" y="3" width="16" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </Icon>
+);
+export const WatchIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <rect x="6" y="7" width="12" height="10" rx="3" />
+    <path d="M9 7l1-4h4l1 4M9 17l1 4h4l1-4M12 10v2l1.5 1" />
+  </Icon>
+);
+export const GamepadIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M7 8h10a4 4 0 014 4.5l-.6 3.4a2.5 2.5 0 01-4.3 1.2L14 15h-4l-2.1 2.1a2.5 2.5 0 01-4.3-1.2L3 12.5A4 4 0 017 8z" />
+    <path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01" />
+  </Icon>
+);
+export const TireIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v5M12 16v5M3 12h5M16 12h5" />
+  </Icon>
+);
+export const BikeIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <circle cx="6" cy="16" r="3.5" />
+    <circle cx="18" cy="16" r="3.5" />
+    <path d="M6 16l4-7h6l2 7M10 9l3 7h-3M14 6h2.5" />
+  </Icon>
+);
+export const StrollerIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M4 5h2l2 9h10a6 6 0 00-6-6V4" />
+    <circle cx="9" cy="19" r="2" />
+    <circle cx="17" cy="19" r="2" />
+  </Icon>
+);
+export const GridIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+    <rect x="13" y="13" width="7" height="7" rx="1.5" />
+  </Icon>
+);
+export const BoxIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z" />
+    <path d="M3 7.5L12 12l9-4.5M12 12v9" />
+  </Icon>
+);
+export const CloseIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+export const ShareIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+  </Icon>
+);
+export const ChatIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M4 5h16v11H9l-5 4z" />
+  </Icon>
+);
+export const CallIcon = (p: { size?: number }) => (
+  <Icon {...p}>
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" />
+  </Icon>
+);

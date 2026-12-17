@@ -8,6 +8,7 @@ import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
 import { SellerCard } from "../features/seller/SellerCard";
+import { ContactActions } from "../features/contact/ContactActions";
 
 type State =
   | { status: "loading" }
@@ -148,7 +149,15 @@ export function ListingPage({ id }: { id: string }) {
   return (
     <>
       {dialog}
-      <BackLink />
+      <nav className="breadcrumbs" aria-label="Хлебные крошки">
+        <a {...linkTo("/")}>Объявления</a>
+        <span aria-hidden="true">›</span>
+        <a {...linkTo("/?category=" + encodeURIComponent(item.category))}>
+          {item.category}
+        </a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{item.title}</span>
+      </nav>
       <article className="listing-page">
         <ListingMedia
           category={item.category}
@@ -216,6 +225,9 @@ export function ListingPage({ id }: { id: string }) {
           </dl>
 
           {item.seller && <SellerCard seller={item.seller} since={since} />}
+          {!item.is_owner && item.source === "user" && (
+            <ContactActions title={item.title} />
+          )}
 
           {item.source_url && (
             <a
