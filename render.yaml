@@ -31,6 +31,9 @@ services:
       # Email confirmation (docs/email.md): the key and sender are entered in the dashboard.
       - key: EMAIL_VERIFICATION_REQUIRED
         value: "false"
+      # Photo search (docs/photo-search.md): the model is in the image, loaded only when true.
+      - key: PHOTO_SEARCH_ENABLED
+        value: "false"
       - key: EMAIL_PROVIDER
         sync: false
       - key: BREVO_API_KEY

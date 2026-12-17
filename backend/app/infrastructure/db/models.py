@@ -98,3 +98,5 @@ class PhotoRow(Base):
     media_type: Mapped[str] = mapped_column(String(16))
     content: Mapped[bytes] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(default=_now)
+    # Photo search vector: 1280 float16 values (2.5 KB); empty until indexed.
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary)

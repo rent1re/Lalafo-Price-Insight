@@ -22,6 +22,13 @@ class Settings:
     app_url: str = "http://localhost:5173"
     # Off by default: publishing does not wait for a confirmed address until it is switched on.
     email_verification_required: bool = False
+    # Photo search (docs/photo-search.md). Off by default: the model is not even loaded.
+    photo_search_enabled: bool = False
+    photo_model: str = ""  # empty: ml/models/mobilenetv2-emb.onnx
+
+    @property
+    def photo_model_path(self) -> Path:
+        return Path(self.photo_model) if self.photo_model else self.ml_dir / "models" / "mobilenetv2-emb.onnx"
 
     @property
     def dataset_path(self) -> Path:
@@ -68,6 +75,8 @@ class Settings:
             app_url=os.getenv("APP_URL", "") or _first_origin(os.getenv("FRONTEND_URL", ""))
             or cls.app_url,
             email_verification_required=_flag(os.getenv("EMAIL_VERIFICATION_REQUIRED", "")),
+            photo_search_enabled=_flag(os.getenv("PHOTO_SEARCH_ENABLED", "")),
+            photo_model=os.getenv("PHOTO_MODEL", ""),
         )
 
 
