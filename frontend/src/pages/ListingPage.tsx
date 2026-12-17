@@ -8,6 +8,8 @@ import { deleteListing, useConfirm } from "../shared/ui/useConfirm";
 import { AlertIcon, BackIcon, SearchIcon } from "../shared/ui/icons";
 import { linkTo, navigate } from "../shared/router";
 import { SellerCard } from "../features/seller/SellerCard";
+import { ContactActions } from "../features/contact/ContactActions";
+import { FavoriteButton } from "../features/favorites/FavoriteButton";
 
 type State =
   | { status: "loading" }
@@ -148,7 +150,15 @@ export function ListingPage({ id }: { id: string }) {
   return (
     <>
       {dialog}
-      <BackLink />
+      <nav className="breadcrumbs" aria-label="Хлебные крошки">
+        <a {...linkTo("/")}>Объявления</a>
+        <span aria-hidden="true">›</span>
+        <a {...linkTo("/?category=" + encodeURIComponent(item.category))}>
+          {item.category}
+        </a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{item.title}</span>
+      </nav>
       <article className="listing-page">
         <ListingMedia
           category={item.category}
@@ -157,37 +167,57 @@ export function ListingPage({ id }: { id: string }) {
           large
         />
         <div className="listing-page__info">
-          <span className={`badge ${item.label}`}>{labels[item.label]}</span>
-          <h1 className="listing-page__title">{item.title}</h1>
+          {item.label ? (
+            <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+          ) : (
+            <span className="badge none">Нет данных</span>
+          )}
+          <div className="listing-page__head">
+            <h1 className="listing-page__title">{item.title}</h1>
+            <FavoriteButton id={item.id} />
+          </div>
           <strong className="listing-page__price">{money(item.price)}</strong>
 
-          <section className="market" aria-label="Рыночная оценка">
-            <div className="market__row">
-              <div>
-                <small>Рыночная цена</small>
-                <b>{money(item.market_price)}</b>
+          {item.range_min === null ? (
+            <section className="market" aria-label="Рыночная оценка">
+              <p>
+                Похожих объявлений меньше трёх, поэтому рыночную цену не
+                показываем — выдуманная цена хуже честного «мало данных».
+              </p>
+            </section>
+          ) : (
+            <section className="market" aria-label="Рыночная оценка">
+              <div className="market__row">
+                <div>
+                  <small>Рыночная цена</small>
+                  <b>{money(item.market_price)}</b>
+                </div>
+                <div>
+                  <small>Типичный диапазон</small>
+                  <b className="market__range">
+                    {money(item.range_min).replace(" сом", "")}–
+                    {money(item.range_max)}
+                  </b>
+                </div>
               </div>
-              <div>
-                <small>Типичный диапазон</small>
-                <b className="market__range">
-                  {money(item.range_min).replace(" сом", "")}–
-                  {money(item.range_max)}
-                </b>
-              </div>
-            </div>
-            <MarketScale
-              market={item.market_price}
-              price={item.price}
-              label={item.label}
-            />
-            <p>
-              Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
-              {item.match === "brand" || item.match === "category"
-                ? `Модель не распознана: ориентир по всем объявлениям ${item.match === "brand" ? "бренда" : "категории"}, надёжность низкая.`
-                : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
-              {dataNotes[item.data_source]}.
-            </p>
-          </section>
+              <MarketScale
+                market={item.market_price}
+                fairMin={item.fair_min}
+                fairMax={item.fair_max}
+                price={item.price}
+                label={item.label}
+              />
+              <p>
+                Для быстрой продажи: {money(item.quick_sale_price)}.{" "}
+                {item.match === "brand"
+                  ? `Оценка приблизительная: по бренду и состоянию, без модели (${item.sample_size} объявлений).`
+                  : item.confidence === "low"
+                    ? `Мало данных, оценка приблизительная: ${item.sample_size} похожих.`
+                    : `Оценка по ${item.sample_size} похожим, надёжность ${confidence[item.confidence]}.`}{" "}
+                {dataNotes[item.data_source]}.
+              </p>
+            </section>
+          )}
 
           <dl className="facts">
             {details
@@ -201,6 +231,9 @@ export function ListingPage({ id }: { id: string }) {
           </dl>
 
           {item.seller && <SellerCard seller={item.seller} since={since} />}
+          {!item.is_owner && item.source === "user" && (
+            <ContactActions title={item.title} />
+          )}
 
           {item.source_url && (
             <a

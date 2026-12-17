@@ -43,7 +43,7 @@ def test_model():
     with TestClient(create_app(Settings(estimator="lgbm"))) as c:
         response = c.post(
             "/api/estimate",
-            json=dict(category="Ноутбуки", brand="Lenovo", condition="used"),
+            json=dict(category="Ноутбуки", brand="Lenovo", condition="used", title="ThinkPad T480"),
         )
         assert response.status_code == 200
         assert response.json()["market_price"] > 0

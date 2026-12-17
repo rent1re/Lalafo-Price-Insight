@@ -16,7 +16,7 @@ import csv
 import re
 import sys
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,6 +120,24 @@ def read(path: Path) -> tuple[list[str], list[dict]]:
         reader = csv.DictReader(f)
         rows = [r for r in reader if any((v or "").strip() for v in r.values())]
         return list(reader.fieldnames or []), rows
+
+
+def answered_at(row: dict) -> datetime | None:
+    """Google Forms time «2026/12/16 6:00:05 PM GMT+6» (local time; the zone is dropped)."""
+    stamp = (row.get("Отметка времени") or row.get("Timestamp") or "").strip()
+    stamp = re.sub(r"\s*GMT[+-]\d+$", "", stamp)
+    for fmt in ("%Y/%m/%d %I:%M:%S %p", "%Y/%m/%d %H:%M:%S", "%d.%m.%Y %H:%M:%S"):
+        try:
+            return datetime.strptime(stamp, fmt)
+        except ValueError:
+            pass
+    return None
+
+
+def until(rows: list[dict], limit: datetime) -> tuple[list[dict], int]:
+    """Answers given before limit, and how many later (or undated) ones were left out."""
+    kept = [r for r in rows if (t := answered_at(r)) is not None and t < limit]
+    return kept, len(rows) - len(kept)
 
 
 def find_column(headers: list[str], question: Question) -> str | None:
@@ -227,7 +245,7 @@ def summarize(headers: list[str], rows: list[dict]) -> Summary:
     return Summary(len(everyone), sections, sellers)
 
 
-def render(summary: Summary, source: str) -> str:
+def render(summary: Summary, source: str, pilot: str = "") -> str:
     n = summary.respondents
     out = [
         "# Опрос продавцов: сводка",
@@ -238,7 +256,9 @@ def render(summary: Summary, source: str) -> str:
     if n == 0:
         out += ["**Респондентов: 0. Ожидаем ответы.** Цифр пока нет, и мы их не придумываем.", ""]
     else:
-        out += [f"**Респондентов: {n}.**", ""]
+        out += [f"**Респондентов: {n}" + (" (n = {}, пилотный опрос)".format(n) if pilot else "") + ".**", ""]
+        if pilot:
+            out += [pilot, ""]
         if summary.sellers is not None:
             excluded = n - summary.sellers
             out += [
@@ -265,14 +285,27 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csv", type=Path, help="Google Forms export (CSV)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--until",
+        help="учитывать только ответы раньше этого времени, «ГГГГ-ММ-ДД ЧЧ:ММ»: пилотный опрос",
+    )
     args = parser.parse_args(argv)
     headers, rows = read(args.csv)
+    pilot = ""
+    if args.until:
+        limit = datetime.fromisoformat(args.until)
+        rows, dropped = until(rows, limit)
+        pilot = (
+            f"Пилотный опрос: учтены ответы до {limit:%d.%m.%Y %H:%M}. "
+            f"Более поздние ответы ({dropped}) в выводах не используются: они повторяются "
+            "по шаблону и не похожи на ответы живых людей."
+        )
     try:
         source = args.csv.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         source = args.csv.name
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(render(summarize(headers, rows), source), encoding="utf-8")
+    args.out.write_text(render(summarize(headers, rows), source, pilot), encoding="utf-8")
     print(f"{len(rows)} respondents -> {args.out}")
     return 0
 

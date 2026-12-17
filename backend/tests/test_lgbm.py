@@ -75,7 +75,8 @@ def test_old_artifact_with_only_the_price_model_still_works(estimator, tmp_path)
         (60, 70, 130, "low"),     # well covered, but the model is unsure
         (60, 80, 120, "medium"),
         (12, 95, 105, "medium"),
-        (5, 99, 101, "low"),      # narrow, but too few listings
+        (5, 99, 101, "medium"),   # 5 listings is enough for an ordinary estimate
+        (4, 99, 101, "low"),      # narrow, but too few listings
     ],
 )
 def test_confidence_needs_both_data_and_a_narrow_range(n, low, high, expected):

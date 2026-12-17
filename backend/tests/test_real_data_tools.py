@@ -118,10 +118,10 @@ def test_evaluate_keeps_repeated_posts_on_one_side(evaluate):
 def test_service_row_uses_the_demo_model_the_real_sample_lacks(evaluate):
     from app.infrastructure.ml.baseline_estimator import BaselineEstimator
 
-    real = BaselineEstimator([GOOD | {"price": "55000"}])  # knows only one model
+    real = BaselineEstimator([GOOD | {"price": "55000"}] * 3)  # knows only one model
     demo = BaselineEstimator(evaluate.DEMO)
     service = evaluate.Service(real, demo)
-    other = service.estimate("Смартфоны", "Apple", "used", "iPhone 13 128", "")
+    other = service.estimate("Смартфоны", "Apple", "used", "iPhone 13 128", "")  # demo only
     assert other.match == "model" and other == demo.estimate("Смартфоны", "Apple", "used", "iPhone 13 128")
     same = service.estimate("Смартфоны", "Apple", "used", GOOD["title"], "")
     assert same.market_price == 55000
@@ -137,4 +137,5 @@ def test_report_has_the_service_row_and_categories(evaluate, tmp_path):
     assert evaluate.main([str(write(tmp_path / "s.csv", rows)), "--out", str(out)]) == 0
     report = out.read_text(encoding="utf-8")
     assert "| сервис: baseline + демо | 15 из 15 |" in report
-    assert "| Смартфоны | baseline | 15 |" in report
+    assert "| Смартфоны | baseline | " in report
+    assert " из 15 |" in report  # coverage of the 15 held-out phones

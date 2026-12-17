@@ -9,6 +9,9 @@ WORDS = {
     "айфон": "iphone", "айфона": "iphone", "про": "pro", "макс": "max", "плюс": "plus",
     "мини": "mini", "ультра": "ultra", "галакси": "galaxy", "поко": "poco", "редми": "redmi",
     "аирподс": "airpods", "эирподс": "airpods", "макбук": "macbook", "эйр": "air",
+    "айпад": "ipad", "ps": "playstation", "пс": "playstation", "плейстейшн": "playstation",
+    "плейстейшен": "playstation", "иксбокс": "xbox", "нинтендо": "nintendo", "вотч": "watch",
+    "часы": "watch",
 }
 # Sub-brands and spellings sellers pick in the brand field; the data files the parent brand.
 BRANDS = {
@@ -16,7 +19,9 @@ BRANDS = {
     "iphone": "apple", "айфон": "apple", "эпл": "apple", "самсунг": "samsung",
 }
 # Prefixes sellers drop: «14 Pro» for iPhone 14 Pro, «S24» for Galaxy S24, «X6 Pro» for POCO X6 Pro.
-PREFIXES = ("iphone ", "galaxy ", "poco ")
+PREFIXES = ("iphone ", "galaxy ", "poco ", "apple ")
+# Words sellers leave out of a model name: «Apple Watch 9» for Apple Watch Series 9.
+OPTIONAL = (" series",)
 
 
 def normalize(text: str) -> str:
@@ -53,6 +58,9 @@ class ModelIndex:
             if storage not in sizes:
                 sizes.append(storage)
 
+    def has_models(self, category) -> bool:
+        return any(c == category and models for (c, _), models in self.catalog.items())
+
     def identify(self, category, brand, title, description="") -> tuple[str, str] | None:
         """(model, storage) named in the title, else in the description; None if neither names one.
 
@@ -65,8 +73,9 @@ class ModelIndex:
             for model in sorted(models, key=len, reverse=True):
                 name = normalize(model)
                 aliases = [name]
-                if name.startswith(PREFIXES):
-                    aliases.append(name.split(" ", 1)[1])
+                for word in OPTIONAL:
+                    aliases += [a.replace(word, "") for a in aliases if word in a]
+                aliases += [a.split(" ", 1)[1] for a in aliases if a.startswith(PREFIXES)]
                 if any(f" {alias} " in normalized for alias in aliases):
                     sizes = models[model]
                     size = capacity(title) or capacity(description)

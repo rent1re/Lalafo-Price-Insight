@@ -76,7 +76,12 @@ export function Form({
       </label>
       <label>
         Бренд
-        <input required maxLength={80} {...field("brand")} />
+        <input
+          required
+          maxLength={80}
+          placeholder={examples[data.category]?.[0] ?? "Например, Samsung"}
+          {...field("brand")}
+        />
       </label>
       <label>
         Состояние
@@ -93,7 +98,9 @@ export function Form({
         <input
           required
           maxLength={160}
-          placeholder="Например, iPhone 17 Pro Max 256 ГБ"
+          placeholder={
+            examples[data.category]?.[1] ?? "Например, iPhone 17 Pro Max 256 ГБ"
+          }
           {...field("title")}
         />
       </label>
@@ -173,6 +180,20 @@ export function Form({
 }
 
 // Display only: the label itself always comes from the API.
+// What to type for each category: the estimate needs the model (and memory) in the title;
+// tyres, bicycles and strollers are estimated by brand and condition.
+const examples: Record<string, [string, string]> = {
+  Смартфоны: ["Например, Apple", "Например, iPhone 13 128 ГБ"],
+  Ноутбуки: ["Например, Apple", "Например, MacBook Air M2 256 ГБ"],
+  Наушники: ["Например, Apple", "Например, AirPods Pro 2"],
+  Планшеты: ["Например, Apple", "Например, iPad 10 64 ГБ"],
+  "Смарт-часы": ["Например, Apple", "Например, Apple Watch Series 9 45 мм"],
+  "Игровые приставки": ["Например, Sony", "Например, PlayStation 5 Slim"],
+  Шины: ["Например, Michelin", "Например, Шины Michelin 205/55 R16, 4 шт."],
+  Велосипеды: ["Например, Trek", "Например, Велосипед Trek Marlin 7"],
+  "Детские коляски": ["Например, Cybex", "Например, Коляска Cybex Priam"],
+};
+
 function difference(price: number, market: number) {
   const delta = price - market;
   if (delta === 0) return "Совпадает с оценкой";

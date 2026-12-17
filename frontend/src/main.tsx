@@ -7,9 +7,10 @@ import { FeedPage } from "./pages/FeedPage";
 import { ListingPage } from "./pages/ListingPage";
 import { SellerPage } from "./pages/SellerPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { FavoritesPage } from "./pages/FavoritesPage";
 import { session, SESSION_EXPIRED } from "./shared/session";
 import { linkTo, match, navigate, usePath } from "./shared/router";
-import { SearchIcon, TrendIcon, UserIcon } from "./shared/ui/icons";
+import { HeartIcon, SearchIcon, TrendIcon, UserIcon } from "./shared/ui/icons";
 import { Avatar } from "./shared/ui/Avatar";
 import { dataNotes, type DataSource, type User } from "./entities";
 import "./style.css";
@@ -18,6 +19,7 @@ const titles = {
   feed: "Объявления",
   create: "Новое объявление",
   profile: "Мой профиль",
+  favorites: "Избранное",
 };
 
 function App() {
@@ -136,6 +138,13 @@ function App() {
                 >
                   Объявления
                 </a>
+                <a
+                  className="site-nav__link"
+                  aria-current={route.name === "favorites" ? "page" : undefined}
+                  {...linkTo("/favorites")}
+                >
+                  Избранное
+                </a>
               </nav>
               <div className="site-header__actions">
                 {route.name !== "create" && (
@@ -147,6 +156,14 @@ function App() {
                     + Разместить объявление
                   </button>
                 )}
+                <a
+                  className="favorite site-header__fav"
+                  aria-label="Избранное"
+                  title="Избранное"
+                  {...linkTo("/favorites")}
+                >
+                  <HeartIcon size={20} />
+                </a>
                 <div className="profile">
                   {user && (
                     <a
@@ -222,6 +239,8 @@ function App() {
               }
             />
           ) : null
+        ) : route.name === "favorites" ? (
+          <FavoritesPage />
         ) : route.name === "missing" ? (
           <section className="state">
             <span className="state__icon">

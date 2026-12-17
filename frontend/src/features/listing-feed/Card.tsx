@@ -1,3 +1,4 @@
+import { FavoriteButton } from "../favorites/FavoriteButton";
 import { photoSrc } from "../../api";
 import { labels, conditions, type Listing } from "../../entities";
 import { money } from "../../shared/ui/Price";
@@ -16,13 +17,18 @@ export function Card({
 }) {
   return (
     <article className="listing-card">
+      <FavoriteButton id={item.id} className="favorite--card" />
       <ListingMedia
         category={item.category}
         photo={item.photo_url ? photoSrc(item.photo_url) : ""}
         alt={item.title}
       />
       <div className="listing-card__body">
-        <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+        {item.label ? (
+          <span className={`badge ${item.label}`}>{labels[item.label]}</span>
+        ) : (
+          <span className="badge none">Нет данных</span>
+        )}
         <strong className="listing-card__price">{money(item.price)}</strong>
         <h2 className="listing-card__title">
           {/* The link stretches over the whole card (CSS ::after): one tab stop, Enter opens it,
@@ -55,7 +61,11 @@ export function Card({
           </a>
         )}
         <footer className="listing-card__footer">
-          <span>Оценка {money(item.market_price)}</span>
+          <span>
+            {item.market_price === null
+              ? "Оценки нет: мало похожих"
+              : `Оценка ${money(item.market_price)}`}
+          </span>
           {remove && (
             <button
               type="button"

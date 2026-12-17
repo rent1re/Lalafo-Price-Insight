@@ -420,6 +420,10 @@ form:not(.filters) > label {
 }
 
 /* Price badges: below market, market price, above market */
+.badge.none {
+  background: var(--fair-bg);
+  color: var(--muted);
+}
 .badge,
 .hint {
   display: inline-flex;
@@ -550,7 +554,7 @@ form:not(.filters) > label {
   transition: opacity 0.15s;
 }
 .estimate--busy .market__row,
-.estimate--busy .market__bar {
+.estimate--busy .scale__bar {
   opacity: 0.55;
 }
 .estimate__head {
@@ -860,26 +864,85 @@ form:not(.filters) > label {
   color: var(--action);
   font-size: 17px !important;
 }
-.market__bar {
+/* Market scale: fixed 50–150% of the market price, zones from the API (MarketScale.tsx) */
+.scale {
+  display: grid;
+  gap: 4px;
+}
+.scale__zones {
+  display: grid;
+  grid-template-columns: var(--lo) calc(var(--hi) - var(--lo)) 1fr;
+  color: var(--muted);
+  font-size: 12px;
+}
+.scale__zones span {
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.scale__zones span:nth-child(2) {
+  color: var(--action);
+  font-weight: 600;
+}
+.scale__bar {
   position: relative;
-  height: 6px;
-  border-radius: 3px;
+  height: 10px;
+  border-radius: 5px;
   background: linear-gradient(
     90deg,
-    #9fd8b0 0 25%,
-    var(--action) 25% 75%,
-    #f3b88c 75%
+    #9fd8b0 0 var(--lo),
+    var(--action) var(--lo) var(--hi),
+    #f3b88c var(--hi)
   );
+  transition: opacity 0.2s;
 }
-.market__bar span {
+.scale__market {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 2px;
+  background: var(--surface);
+}
+.scale__marker {
   position: absolute;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border: 3px solid var(--surface);
   border-radius: 50%;
   background: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   transform: translate(-50%, -50%);
+  transition: left 0.25s ease-out;
+}
+.scale__marker--low,
+.scale__marker--high {
+  border-radius: 4px;
+}
+.scale__ticks {
+  position: relative;
+  height: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.scale__ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.scale__ticks span:first-child {
+  transform: translateX(-100%);
+  padding-right: 4px;
+}
+.scale__ticks span:last-child {
+  transform: none;
+  padding-left: 4px;
+}
+.scale__out {
+  color: var(--muted);
+  font-size: 12px;
 }
 .facts {
   display: grid;
@@ -974,19 +1037,6 @@ form:not(.filters) > label {
   text-decoration: none;
 }
 
-.market__scale {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  margin-top: -6px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.market__scale span:nth-child(2) {
-  text-align: center;
-}
-.market__scale span:last-child {
-  text-align: right;
-}
 
 /* Seller: name on cards, block on the listing page, seller page, profile form */
 .listing-card__seller {
@@ -1468,4 +1518,185 @@ form:not(.filters) > label {
 .avatar-edit__upload:focus-within {
   outline: 2px solid var(--action);
   outline-offset: 2px;
+}
+
+/* Category strip, filter chips, breadcrumbs, contact buttons (familiar classified-site parts) */
+.category-bar {
+  display: flex;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.category-bar::-webkit-scrollbar {
+  display: none;
+}
+.category-bar__item {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 6px;
+  min-width: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-caption);
+}
+.category-bar__item:hover {
+  background: var(--highlight);
+}
+.category-bar__item[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--highlight);
+  color: var(--action);
+}
+.category-bar__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.category-bar__item[aria-pressed="true"] .category-bar__icon {
+  background: var(--surface);
+}
+.filters {
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+}
+.filters__price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.filters__price input {
+  min-width: 0;
+  border-color: var(--border);
+  border-radius: var(--r-sm);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin: calc(-1 * var(--s3)) 0 var(--s4);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px 4px 14px;
+  border: 1px solid var(--action);
+  border-radius: 16px;
+  background: var(--highlight);
+  color: var(--action);
+  font: var(--t-caption);
+}
+.chip:hover {
+  background: var(--below-bg);
+}
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--s4);
+  color: var(--muted);
+  font-size: 14px;
+}
+.breadcrumbs a {
+  color: var(--action);
+  font-weight: 600;
+  text-decoration: none;
+}
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+.breadcrumbs [aria-current] {
+  overflow: hidden;
+  max-width: 40ch;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.contact {
+  display: grid;
+  gap: 6px;
+}
+.contact__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--s2);
+}
+.contact__buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.contact__share {
+  padding: 10px 14px;
+}
+.contact__note {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .category-bar__item {
+    min-width: 84px;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters__price {
+    grid-column: 1 / -1;
+  }
+  .breadcrumbs [aria-current] {
+    max-width: 20ch;
+  }
+}
+
+/* Favorites (localStorage) */
+.favorite {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+.favorite:hover {
+  background: var(--bg);
+  color: var(--danger);
+}
+.favorite[aria-pressed="true"] {
+  color: var(--danger);
+}
+.listing-card .favorite--card {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+.listing-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.site-header__fav {
+  display: none;
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  .site-header__fav {
+    display: inline-grid;
+  }
 }

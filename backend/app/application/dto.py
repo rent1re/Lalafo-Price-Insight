@@ -12,6 +12,22 @@ class DataSource(StrEnum):
     DEMO = "demo"
 
 
+class FeedSort(StrEnum):
+    NEW = "new"  # newest first
+    CHEAP = "cheap"  # lowest price first
+    EXPENSIVE = "expensive"  # highest price first
+
+
+@dataclass(frozen=True, kw_only=True)
+class FeedFilter:
+    """What narrows and orders the feed besides the search text and the category."""
+
+    condition: Condition | None = None
+    price_min: int | None = None
+    price_max: int | None = None
+    sort: FeedSort = FeedSort.NEW
+
+
 @dataclass(frozen=True)
 class StoredPhoto:
     id: UUID
@@ -50,6 +66,8 @@ class EstimateView:
     label: PriceLabel | None
     data_source: DataSource
     similar: tuple[SimilarListing, ...] = ()
+    fair_min: int = 0  # prices from fair_min to fair_max in som count as «в рынке»
+    fair_max: int = 0
 
 
 @dataclass(frozen=True)
@@ -65,8 +83,8 @@ class SellerView:
 @dataclass(frozen=True)
 class ListingView:
     listing: Listing
-    market_price: int
-    label: PriceLabel
+    market_price: int | None  # None: too few similar listings to estimate («нет данных»)
+    label: PriceLabel | None
     seller: SellerView | None = None  # None for market data and for a deleted account
 
 
@@ -90,4 +108,6 @@ __all__ = [
     "SellerProfile",
     "User",
     "EstimateView",
+    "FeedFilter",
+    "FeedSort",
 ]

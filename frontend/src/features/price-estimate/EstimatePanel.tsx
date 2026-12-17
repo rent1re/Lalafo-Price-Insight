@@ -66,8 +66,9 @@ export function EstimatePanel({
       )}
       {state.status === "unavailable" && (
         <p className="estimate__note">
-          Для этого товара пока нет похожих объявлений, оценить цену не из чего.
-          Проверьте категорию и бренд или укажите цену сами.
+          Нет данных: похожих объявлений меньше трёх, честно оценить цену не из
+          чего. Укажите модель и память в названии, например «iPhone 13 128 ГБ»,
+          или назначьте цену сами.
         </p>
       )}
       {state.status === "error" && (
@@ -117,21 +118,22 @@ function Numbers({
       </div>
       <MarketScale
         market={estimate.market_price}
-        price={estimate.label ? price : undefined}
+        fairMin={estimate.fair_min}
+        fairMax={estimate.fair_max}
+        price={price}
         label={estimate.label}
       />
-      {estimate.match === "brand" || estimate.match === "category" ? (
+      {estimate.match === "brand" ? (
         <p className="estimate__low">
-          Точную модель не нашли: это ориентир по всем объявлениям{" "}
-          {estimate.match === "brand" ? "бренда" : "категории"}, разброс
-          большой. Укажите модель и память в названии, например «iPhone 13 128
-          ГБ».
+          Оценка приблизительная: в этой категории цену считаем по бренду и
+          состоянию, без модели ({estimate.sample_size} объявлений), разброс
+          большой. Ориентируйтесь на диапазон.
         </p>
       ) : (
         estimate.confidence === "low" && (
           <p className="estimate__low">
-            Мало данных: оценка по {estimate.sample_size} похожим объявлениям,
-            ориентируйтесь на диапазон.
+            Мало данных, оценка приблизительная: всего {estimate.sample_size}{" "}
+            похожих объявления. Ориентируйтесь на диапазон.
           </p>
         )
       )}

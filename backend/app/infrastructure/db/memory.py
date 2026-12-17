@@ -1,4 +1,5 @@
 from threading import Lock
+from app.application.dto import FeedFilter, FeedSort
 from app.application.ports import ListingRepository
 
 
@@ -24,13 +25,19 @@ class InMemoryListingRepository(ListingRepository):
         with self.lock:
             return sum(x.owner_id == owner_id for x in self.items.values())
 
-    def list(self, category, q, limit, offset, owner_id=None):
+    def list(self, category, q, limit, offset, owner_id=None, feed=None):
+        feed = feed or FeedFilter()
         with self.lock:
-            rows = list(reversed(self.items.values()))
+            rows = list(reversed(self.items.values()))  # newest first
+        if feed.sort != FeedSort.NEW:
+            rows.sort(key=lambda x: x.price, reverse=feed.sort == FeedSort.EXPENSIVE)
         return [
             x
             for x in rows
             if (not category or x.category == category)
             and (owner_id is None or x.owner_id == owner_id)
+            and (feed.condition is None or x.condition == feed.condition)
+            and (feed.price_min is None or x.price >= feed.price_min)
+            and (feed.price_max is None or x.price <= feed.price_max)
             and any(q.lower() in s.lower() for s in (x.title, x.brand, x.description))
         ][offset : offset + limit]

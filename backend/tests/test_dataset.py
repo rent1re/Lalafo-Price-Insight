@@ -16,7 +16,7 @@ def test_dataset_selects_csv(tmp_path, monkeypatch):
     settings = Settings.from_env()
     assert settings.dataset_path == tmp_path / "data/custom.csv"
     with TestClient(create_app(settings)) as c:
-        body = dict(category="Ноутбуки", brand="Lenovo", condition="used")
+        body = dict(category="Ноутбуки", brand="Lenovo", condition="used", title="ThinkPad")
         estimate = c.post("/api/estimate", json=body).json()
         assert estimate["market_price"] == 2000
         assert estimate["sample_size"] == 3

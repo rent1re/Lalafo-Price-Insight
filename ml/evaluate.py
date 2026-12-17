@@ -98,8 +98,7 @@ def split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 class Service:
     """What the API answers: real listings first, the demo data's exact model when the real
-    sample lacks the model (or its condition), the real brand or category average last.
-    Mirrors EstimatePrice._price in the backend."""
+    sample has fewer than 3 listings of the model and condition. Mirrors EstimatePrice._price."""
 
     def __init__(self, real, demo):
         self.markets = (real, demo)
@@ -203,13 +202,13 @@ def table(report: dict) -> str:
 
 def category_table(report: dict) -> str:
     lines = [
-        "| Категория | Оценщик | Отложено | MAPE | В пределах ±15% |",
+        "| Категория | Оценщик | Оценено из отложенных | MAPE | В пределах ±15% |",
         "| --- | --- | ---: | ---: | ---: |",
     ]
     for name, cats in report["by_category"].items():
         for category, m in sorted(cats.items()):
             lines.append(
-                f"| {category} | {name} | {m['total']} | {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} |"
+                f"| {category} | {name} | {m['covered']} из {m['total']} | {fmt(m['mape'], '%')} | {fmt(m['within'], '%')} |"
             )
     return "\n".join(lines)
 
@@ -243,7 +242,7 @@ def markdown(report: dict) -> str:
 
 - Выборка: `{dataset}`, {report['rows']} объявлений Lalafo со ссылками на источник ({categories}). Как собраны и очищены: `docs/data-collection.md`.
 - Разбиение: {report['train']} для обучения, {report['test']} отложено (доля {TEST_SHARE:.0%} групп, seed {SEED}). Объявления с одинаковым заголовком (повторы одного продавца) целиком попадают в одну часть, ссылки не пересекаются: оценщики не видели отложенные объявления и их копии.
-- Покрытие: для скольких отложенных объявлений оценщик вернул цену. Остальные дали бы 503 «нет данных».
+- Покрытие: для скольких отложенных объявлений оценщик вернул цену. Остальные дали бы 503 «нет данных»: в их группе меньше 3 объявлений. Метрики считаются только по оценённым.
 
 {table(report)}
 

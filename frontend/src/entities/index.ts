@@ -29,6 +29,9 @@ export type Estimate = {
   data_source: DataSource;
   similar: Similar[];
   label?: Label;
+  // Prices from fair_min to fair_max (som) count as «рыночная»: from the API, not recomputed here.
+  fair_min: number;
+  fair_max: number;
 };
 export type Similar = { title: string; price: number; source_url: string };
 export const hints: Record<Label, string> = {
@@ -81,20 +84,28 @@ export type Listing = Draft & {
   source: "user" | "lalafo" | "synthetic";
   source_url: string;
   photo_url: string;
-  market_price: number;
-  label: Label;
+  // null: fewer than 3 similar listings, the service gives no price («нет данных»).
+  market_price: number | null;
+  label: Label | null;
 };
 // GET /api/listings/{id}: the feed fields plus the estimate range, similar and is_owner.
 export type ListingDetail = Listing & {
   model: string;
   storage_gb: string;
-  range_min: number;
-  range_max: number;
-  sample_size: number;
-  confidence: Estimate["confidence"];
-  match?: Estimate["match"];
-  quick_sale_price: number;
-  data_source: DataSource;
   similar: Similar[];
   is_owner: boolean;
-};
+} & (
+    | (Pick<
+        Estimate,
+        | "range_min"
+        | "range_max"
+        | "sample_size"
+        | "confidence"
+        | "match"
+        | "quick_sale_price"
+        | "data_source"
+        | "fair_min"
+        | "fair_max"
+      > & { market_price: number })
+    | { market_price: null; range_min: null }
+  );

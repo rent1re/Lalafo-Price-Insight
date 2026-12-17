@@ -1,3 +1,5 @@
+import math
+
 from .value_objects import PriceLabel
 
 
@@ -12,3 +14,7 @@ class PriceLabeler:
         if ratio > self.high:
             return PriceLabel.OVERPRICED
         return PriceLabel.FAIR
+
+    def fair_bounds(self, market_price: int) -> tuple[int, int]:
+        """The lowest and highest price in som that still counts as fair (both inclusive)."""
+        return math.ceil(market_price * self.low), math.floor(market_price * self.high)

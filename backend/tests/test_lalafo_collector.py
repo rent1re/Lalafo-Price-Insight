@@ -248,3 +248,30 @@ def test_swaps_and_buy_ups_are_not_prices(catalog, title):
 def test_condition_is_never_read_from_the_description(catalog):
     item = ad("Samsung Galaxy A55 128 ГБ", "Идеальный смартфон для тех, кто любит фото", label="Мобильные телефоны")
     assert lalafo.to_row(item, catalog, "2026-12-17") is None
+
+
+@pytest.mark.parametrize(
+    "title, expected",
+    [
+        ("Apple Watch 9 45mm б/у", ("Смарт-часы", "Apple", "Apple Watch Series 9")),
+        ("Apple Watch 6 б/у", None),  # not Galaxy Watch 6: the title names Apple
+        ("Galaxy Watch 6 classic б/у", None),  # Classic is another model
+        ("PS5 slim б/у", ("Игровые приставки", "Sony", "PlayStation 5")),
+        ("PS4 Pro б/у", ("Игровые приставки", "Sony", "PlayStation 4 Pro")),
+        ("Айпад 10 поколения 64гб б/у", ("Планшеты", "Apple", "iPad 10")),
+        ("Шины Michelin 205/55 R16 б/у", ("Шины", "Michelin", "")),
+        ("Toyota Camry на шинах Michelin б/у", None),  # a car, not tyres
+        ("Шины Bridgestone с дисками б/у", None),  # tyres with rims
+        ("Велосипед Trek Marlin 7 б/у", ("Велосипеды", "Trek", "")),
+        ("Коляска Anex m/type б/у", ("Детские коляски", "Anex", "")),
+        ("Коляска для велосипеда Trek б/у", None),  # two categories: not sure what it is
+    ],
+)
+def test_new_categories(catalog, title, expected):
+    assert catalog.match(title) == expected
+
+
+def test_brand_only_categories_search_by_word_and_brand(catalog):
+    queries = catalog.queries()
+    assert "шины Michelin" in queries and "коляска Cybex" in queries
+    assert "Apple Watch Series 9" in queries
