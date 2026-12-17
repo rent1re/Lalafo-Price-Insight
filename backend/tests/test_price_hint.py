@@ -66,3 +66,15 @@ def test_fallback_to_brand_or_category_is_low_confidence_and_says_so():
     category = est.estimate("Смартфоны", "Nokia", "used", "3310")
     assert category.match == "category" and category.confidence == "low"
     assert category.sample_size == 120
+
+
+def test_model_words_are_replaced_only_as_whole_words():
+    from app.infrastructure.ml.baseline_estimator import BaselineEstimator
+    from pathlib import Path
+
+    from app.infrastructure.ml.models import normalize
+
+    assert normalize("Продаю айфон 14 про макс") == "продаю iphone 14 pro max"
+    demo = BaselineEstimator(Path(__file__).resolve().parents[2] / "ml/data/demo.csv")
+    key = demo.resolve("Смартфоны", "Poco", "used", "x6 pro 256", "")
+    assert key[2:4] == ("xiaomi", "POCO X6 Pro")
